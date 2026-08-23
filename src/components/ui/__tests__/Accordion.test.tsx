@@ -111,17 +111,23 @@ describe("Accordion", () => {
 		expect(trigger.getAttribute("aria-controls")).toBe(region.id);
 		expect(region.getAttribute("aria-labelledby")).toBe(trigger.id);
 	});
-	it("applies grid-row transition classes for smooth height", () => {
+	it("hides closed regions and marks open state via data-state", () => {
 		render(
 			<Accordion defaultValue="one">
 				<Accordion.Item value="one">
 					<Accordion.Trigger>One</Accordion.Trigger>
 					<Accordion.Content>Content one</Accordion.Content>
 				</Accordion.Item>
+				<Accordion.Item value="two">
+					<Accordion.Trigger>Two</Accordion.Trigger>
+					<Accordion.Content>Content two</Accordion.Content>
+				</Accordion.Item>
 			</Accordion>,
 		);
-		const region=screen.getByRole("region");
-		expect(region.classList.contains("grid-rows-[1fr]")).toBe(true);
-		expect(region.classList.contains("transition-[grid-template-rows]")).toBe(true);
+		const regions=screen.getAllByRole("region", {hidden: true});
+		expect(regions[0]?.hasAttribute("hidden")).toBe(false);
+		expect(regions[0]?.getAttribute("data-state")).toBe("open");
+		expect(regions[1]?.hasAttribute("hidden")).toBe(true);
+		expect(regions[1]?.getAttribute("data-state")).toBe("closed");
 	});
 });

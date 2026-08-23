@@ -1,5 +1,5 @@
 import {describe, it, expect, vi} from "vitest";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {Tabs} from "../Tabs";
 function getTriggers(): HTMLButtonElement[] {
 	return screen.getAllByRole("tab");
@@ -36,7 +36,7 @@ describe("Tabs", () => {
 		expect(screen.getByText("Panel one")).toBeDefined();
 		expect(screen.queryByText("Panel two")).toBeNull();
 	});
-	it("uses roving tabIndex: only active tab is tabbable", () => {
+	it("moves the roving tab stop to the focused trigger", async () => {
 		render(
 			<Tabs defaultValue="one">
 				<Tabs.List>
@@ -48,10 +48,12 @@ describe("Tabs", () => {
 			</Tabs>,
 		);
 		const triggers=getTriggers();
-		expect(triggers[0]?.tabIndex).toBe(0);
+		expect(triggers.every(t => t.tabIndex === -1)).toBe(true);
+		triggers[0]!.focus();
+		await waitFor(() => expect(triggers[0]?.tabIndex).toBe(0));
 		expect(triggers[1]?.tabIndex).toBe(-1);
 	});
-	it("switches panel when trigger is clicked", () => {
+	it("switches panel when trigger is pressed", () => {
 		render(
 			<Tabs defaultValue="one">
 				<Tabs.List>
@@ -62,7 +64,7 @@ describe("Tabs", () => {
 				<Tabs.Content value="two">Panel two</Tabs.Content>
 			</Tabs>,
 		);
-		fireEvent.click(getTriggers()[1]!);
+		fireEvent.mouseDown(getTriggers()[1]!);
 		expect(screen.queryByText("Panel one")).toBeNull();
 		expect(screen.getByText("Panel two")).toBeDefined();
 	});
@@ -78,10 +80,10 @@ describe("Tabs", () => {
 				<Tabs.Content value="two">Panel two</Tabs.Content>
 			</Tabs>,
 		);
-		fireEvent.click(getTriggers()[1]!);
+		fireEvent.mouseDown(getTriggers()[1]!);
 		expect(handleChange).toHaveBeenCalledWith("two");
 	});
-	it("arrow right moves focus and selection to next tab", () => {
+	it("arrow right moves focus and selection to next tab", async () => {
 		render(
 			<Tabs defaultValue="one">
 				<Tabs.List>
@@ -96,12 +98,12 @@ describe("Tabs", () => {
 		);
 		getTriggers()[0]!.focus();
 		fireEvent.keyDown(getTriggers()[0]!, {key: "ArrowRight"});
-		expect(document.activeElement).toBe(getTriggers()[1]);
+		await waitFor(() => expect(document.activeElement).toBe(getTriggers()[1]));
 		expect(getTriggers()[0]?.tabIndex).toBe(-1);
 		expect(getTriggers()[1]?.tabIndex).toBe(0);
-		expect(screen.getByText("Panel two")).toBeDefined();
+		await waitFor(() => expect(screen.getByText("Panel two")).toBeDefined());
 	});
-	it("arrow left wraps focus to last tab", () => {
+	it("arrow left wraps focus to last tab", async () => {
 		render(
 			<Tabs defaultValue="one">
 				<Tabs.List>
@@ -116,10 +118,10 @@ describe("Tabs", () => {
 		);
 		getTriggers()[0]!.focus();
 		fireEvent.keyDown(getTriggers()[0]!, {key: "ArrowLeft"});
-		expect(document.activeElement).toBe(getTriggers()[2]);
-		expect(screen.getByText("Panel three")).toBeDefined();
+		await waitFor(() => expect(document.activeElement).toBe(getTriggers()[2]));
+		await waitFor(() => expect(screen.getByText("Panel three")).toBeDefined());
 	});
-	it("Home focuses first tab and End focuses last tab", () => {
+	it("Home focuses first tab and End focuses last tab", async () => {
 		render(
 			<Tabs defaultValue="two">
 				<Tabs.List>
@@ -134,9 +136,9 @@ describe("Tabs", () => {
 		);
 		getTriggers()[1]!.focus();
 		fireEvent.keyDown(getTriggers()[1]!, {key: "Home"});
-		expect(document.activeElement).toBe(getTriggers()[0]);
+		await waitFor(() => expect(document.activeElement).toBe(getTriggers()[0]));
 		fireEvent.keyDown(getTriggers()[0]!, {key: "End"});
-		expect(document.activeElement).toBe(getTriggers()[2]);
+		await waitFor(() => expect(document.activeElement).toBe(getTriggers()[2]));
 	});
 	it("links triggers and panels via aria attributes", () => {
 		render(

@@ -22,18 +22,19 @@ describe("Tooltip", () => {
 		expect(screen.getByRole("tooltip")).toBeDefined();
 		expect(screen.getByText("Tooltip content")).toBeDefined();
 	});
-	it("opens on mouse enter after delay", async () => {
+	it("opens when the pointer moves over the trigger", async () => {
 		renderTooltip();
 		const trigger=screen.getByRole("button", {name: "Hover me"});
-		fireEvent.mouseEnter(trigger);
+		fireEvent.pointerMove(trigger);
 		await waitFor(() => {
 			expect(screen.queryByRole("tooltip")).not.toBeNull();
 		});
 	});
-	it("closes on mouse leave", async () => {
+	it("closes when the pointer leaves toward the page body", async () => {
 		renderTooltip({defaultOpen: true});
 		const trigger=screen.getByRole("button", {name: "Hover me"});
-		fireEvent.mouseLeave(trigger);
+		fireEvent.pointerLeave(trigger);
+		fireEvent.pointerMove(document.body, {clientX: -200, clientY: -200});
 		await waitFor(() => {
 			expect(screen.queryByRole("tooltip")).toBeNull();
 		});
