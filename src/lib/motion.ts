@@ -1,6 +1,4 @@
 import type {Variants} from "framer-motion";
-/** Spring-based easing used for playful but controlled micro-interactions. */
-const springEase: [number, number, number, number] = [0.34, 1.56, 0.64, 1];
 export const fadeIn: Variants = {
 	hidden: {opacity: 0},
 	visible: {
@@ -37,44 +35,44 @@ export const modalBackdrop: Variants = {
 		opacity: 1,
 		transition: {duration: 0.15, ease: [0.2, 0, 0, 1]},
 	},
+	exit: {opacity: 0, transition: {duration: 0.12, ease: [0.2, 0, 0, 1]}},
 };
+/** Chrome surfaces (modals, drawers) use playful springs; hot paths stay instant. */
 export const modalPanel: Variants = {
 	hidden: {opacity: 0, scale: 0.95, y: 8},
 	visible: {
 		opacity: 1,
 		scale: 1,
 		y: 0,
-		transition: {duration: 0.2, ease: [0.2, 0, 0, 1]},
+		transition: {type: "spring", stiffness: 380, damping: 26},
 	},
+	exit: {opacity: 0, scale: 0.97, y: 4, transition: {duration: 0.12, ease: [0.2, 0, 0, 1]}},
 };
-/** Question card swap: a quick slide-up + fade with a spring settle. */
+/** Question card swap: near-instant so pacing stays snappy (no exit-wait). */
 export const questionSwap: Variants = {
-	hidden: {opacity: 0, y: 16, scale: 0.98},
+	hidden: {opacity: 0, y: 8},
 	visible: {
 		opacity: 1,
 		y: 0,
-		scale: 1,
-		transition: {duration: 0.3, ease: springEase},
+		transition: {duration: 0.1, ease: [0.2, 0, 0, 1]},
 	},
 	exit: {
 		opacity: 0,
-		y: -12,
-		scale: 0.98,
-		transition: {duration: 0.15, ease: [0.2, 0, 0, 1]},
+		transition: {duration: 0.08, ease: [0.2, 0, 0, 1]},
 	},
 };
-/** Feedback panel swap: scale + color entrance. */
+/** Feedback panel swap: spring entrance, instant exit. */
 export const feedbackSwap: Variants = {
 	hidden: {opacity: 0, scale: 0.94},
 	visible: {
 		opacity: 1,
 		scale: 1,
-		transition: {duration: 0.25, ease: springEase},
+		transition: {type: "spring", stiffness: 420, damping: 24},
 	},
 	exit: {
 		opacity: 0,
 		scale: 0.98,
-		transition: {duration: 0.15, ease: [0.2, 0, 0, 1]},
+		transition: {duration: 0.12, ease: [0.2, 0, 0, 1]},
 	},
 };
 /** Gentle horizontal shake for incorrect answers. */
