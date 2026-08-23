@@ -29,4 +29,6 @@ export interface QuestionFilter {
     questionType?: string;
     excludeIds?: string[];
     templateIds?: string[];
+    /** Requested answer presentation, independent of the template's intrinsic type. */
+    inputMode?: "choice" | "free";
 }

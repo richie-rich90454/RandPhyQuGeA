@@ -75,6 +75,8 @@ export interface GeneratedQuestion {
     choices?: string[];
     /** Indices (into `choices`) of the correct answers. Used by multi-select questions. */
     correct_indices?: number[];
+    /** Presentation mode actually applied at generation time (`choice` or `free`). */
+    input_mode?: "choice" | "free";
     solution_text: string;
     solution_latex: string;
     variables: Record<string, unknown>;
