@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {useServices} from "./useServices";
 import {usePracticeStore, selectCurrentQuestion} from "../stores/practiceStore";
 import {useProgressStore} from "../stores/progressStore";
@@ -30,7 +30,9 @@ export interface UseAnswerActionsReturn {
 export function useAnswerActions(): UseAnswerActionsReturn {
 	const {session: sessionService}=useServices();
 	const sessionServiceRef=useRef(sessionService);
-	sessionServiceRef.current=sessionService;
+	useEffect(() => {
+		sessionServiceRef.current=sessionService;
+	}, [sessionService]);
 	const [isSubmitting, setIsSubmitting]=useState(false);
 	const isSubmittingRef=useRef(false);
 	const canSubmit=usePracticeStore(useCallback(state => {
@@ -45,8 +47,10 @@ export function useAnswerActions(): UseAnswerActionsReturn {
 	}, []));
 	const canSubmitRef=useRef(canSubmit);
 	const canAdvanceRef=useRef(canAdvance);
-	canSubmitRef.current=canSubmit;
-	canAdvanceRef.current=canAdvance;
+	useEffect(() => {
+		canSubmitRef.current=canSubmit;
+		canAdvanceRef.current=canAdvance;
+	}, [canSubmit, canAdvance]);
 	const submit=useCallback(async () => {
 		const store=usePracticeStore.getState();
 		const currentQuestion=selectCurrentQuestion(store);
