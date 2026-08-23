@@ -34,7 +34,7 @@ export class QuestionGenerator {
         if (template === undefined) {
             return null;
         }
-        return this.generateFromTemplate(template);
+        return this.generateFromTemplate(template, filter);
     }
     public generateBatch(count: number, filter?: QuestionFilter): GeneratedQuestion[] {
         const results: GeneratedQuestion[] = [];
@@ -66,7 +66,7 @@ export class QuestionGenerator {
                 break;
             }
             usedTemplateIds.add(template.id);
-            results.push(this.generateFromTemplate(template));
+            results.push(this.generateFromTemplate(template, filter));
             attempts++;
         }
         return results;
@@ -110,9 +110,45 @@ export class QuestionGenerator {
         }
         return true;
     }
-    private generateFromTemplate(template: QuestionTemplate): GeneratedQuestion {
+    private generateFromTemplate(template: QuestionTemplate, filter?: QuestionFilter): GeneratedQuestion {
         const variables = this.variableGenerator.generate(template.variable_definitions, this.random);
         const handler = this.registry.getOrDefault(template.question_type);
-        return handler.handle(template, variables, this.evaluator, this.random);
+        const question = handler.handle(template, variables, this.evaluator, this.random);
+        return this.applyInputMode(question, template, filter?.inputMode);
+    }
+    /**
+     * Decouple presentation from the template's intrinsic type: any question
+     * can be presented as multiple choice (choices synthesized from the
+     * template's distractor expressions) or as free input (choices stripped).
+     */
+    private applyInputMode(question: GeneratedQuestion, template: QuestionTemplate, inputMode?: "choice" | "free"): GeneratedQuestion {
+        if (inputMode === undefined || question.question_type === "MS" || question.question_type === "OR") {
+            return question;
+        }
+        if (inputMode === "choice") {
+            if (question.choices !== undefined && question.choices.length > 0) {
+                return {...question, input_mode: "choice"};
+            }
+            const answerFormatted = question.answer;
+            const seen: Set<string> = new Set([answerFormatted]);
+            const choices: string[] = [];
+            for (const expr of template.distractor_expressions) {
+                let val: number;
+                try {
+                    val = this.evaluator.evaluate(expr, question.variables);
+                } catch {
+                    continue;
+                }
+                const formatted = this.evaluator.formatNumeric(val);
+                if (seen.has(formatted)) {
+                    continue;
+                }
+                seen.add(formatted);
+                choices.push(formatted);
+            }
+            choices.push(answerFormatted);
+            return {...question, choices: this.random.shuffle(choices), input_mode: "choice"};
+        }
+        return {...question, choices: undefined, correct_indices: undefined, input_mode: "free"};
     }
 }
