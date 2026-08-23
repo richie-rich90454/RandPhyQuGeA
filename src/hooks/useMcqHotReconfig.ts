@@ -5,7 +5,9 @@ import {QUESTION_TYPES} from "../types/models";
 export function useMcqHotReconfig(): void {
 	let {session: sessionService}=useServices();
 	let sessionServiceRef=useRef(sessionService);
-	sessionServiceRef.current=sessionService;
+	useEffect(() => {
+		sessionServiceRef.current=sessionService;
+	}, [sessionService]);
 	let mcqEnabled=usePracticeStore(state => state.mcqEnabled);
 	let prevMcqEnabledRef=useRef(mcqEnabled);
 	let generationRef=useRef(0);
