@@ -36,6 +36,7 @@ export function useAnswerActions(): UseAnswerActionsReturn {
 	const canSubmit=usePracticeStore(useCallback(state => {
 		const currentQuestion=selectCurrentQuestion(state);
 		if (!state.session || !currentQuestion || state.showFeedback) return false;
+		if (currentQuestion.question_type===QUESTION_TYPES.MS) return state.selectedChoiceIndices.length>0;
 		return state.userAnswer.trim()!=="" || state.selectedChoiceIndex>=0;
 	}, []));
 	const canAdvance=usePracticeStore(useCallback(state => {
@@ -54,8 +55,9 @@ export function useAnswerActions(): UseAnswerActionsReturn {
 		isSubmittingRef.current=true;
 		setIsSubmitting(true);
 		try {
+			const answerArg=currentQuestion.question_type===QUESTION_TYPES.MS ? store.selectedChoiceIndices.join(",") : store.userAnswer;
 			const result=await sessionServiceRef.current.submitAnswer(
-				store.userAnswer,
+				answerArg,
 				store.selectedChoiceIndex>=0 ? store.selectedChoiceIndex : undefined,
 			);
 			useProgressStore.getState().addResults([result]);
@@ -78,6 +80,7 @@ export function useAnswerActions(): UseAnswerActionsReturn {
 				session: sessionServiceRef.current.getSession(),
 				userAnswer: "",
 				selectedChoiceIndex: -1,
+				selectedChoiceIndices: [],
 				showFeedback: false,
 				lastResult: null,
 			});
