@@ -1,6 +1,6 @@
 /** Stateful service that manages a practice session lifecycle and persistence snapshots. */
 import type {IAnalyticsService, IPhysicsService, ISessionService, Session, SessionConfig, SessionSnapshot} from "./contracts";
-import type {GeneratedQuestion, PracticeResult, QuestionType, Specification} from "../types/models";
+import type {GeneratedQuestion, PracticeResult, Specification} from "../types/models";
 import {QUESTION_TYPES} from "../types/models";
 import {storage} from "../runtime/storage";
 const DEFAULT_SNAPSHOT_KEY="physics-session-snapshot";
@@ -135,7 +135,7 @@ export class SessionService implements ISessionService {
 		this.session.questionStartTime=Date.now();
 		return true;
 	}
-	public async regenerateCurrentQuestionAs(questionType: QuestionType): Promise<GeneratedQuestion> {
+	public async regenerateCurrentQuestionAs(inputMode: "choice" | "free"): Promise<GeneratedQuestion> {
 		if (!this.session || !this.session.isActive || this.session.isFinished) {
 			throw new Error("No active session.");
 		}
@@ -148,7 +148,7 @@ export class SessionService implements ISessionService {
 			skillId: currentQuestion.skill_id,
 			minDifficulty: currentQuestion.difficulty,
 			maxDifficulty: currentQuestion.difficulty,
-			questionType,
+			inputMode,
 		});
 		this.session.questions[this.session.currentIndex]=regeneratedQuestion;
 		this.session.questionStartTime=Date.now();
@@ -200,3 +200,4 @@ export class SessionService implements ISessionService {
 		await storage.remove(key);
 	}
 }
+
