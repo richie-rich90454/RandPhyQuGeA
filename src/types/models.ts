@@ -7,13 +7,14 @@
 /** Practice mode for a study session: Single (deep focus) or Mental (timed drill). */
 export type PracticeMode = "Single" | "Mental";
 /** Supported question template types. */
-export type QuestionType = "MC" | "SA" | "TF" | "FB" | "NE";
+export type QuestionType = "MC" | "SA" | "TF" | "FB" | "NE" | "MS";
 export const QUESTION_TYPES = {
     MC: "MC" as const,
     SA: "SA" as const,
     TF: "TF" as const,
     FB: "FB" as const,
     NE: "NE" as const,
+    MS: "MS" as const,
 } satisfies Record<string, QuestionType>;
 /** Supported export formats for the question exporters. */
 export type ExportFormat = "html" | "pdf" | "markdown" | "text" | "json" | "csv" | "latex";
@@ -71,6 +72,8 @@ export interface GeneratedQuestion {
     text: string;
     answer: string;
     choices?: string[];
+    /** Indices (into `choices`) of the correct answers. Used by multi-select questions. */
+    correct_indices?: number[];
     solution_text: string;
     solution_latex: string;
     variables: Record<string, unknown>;
