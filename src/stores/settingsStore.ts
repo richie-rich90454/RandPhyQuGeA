@@ -8,6 +8,7 @@
 import {create} from "zustand";
 import {persist, createJSONStorage} from "zustand/middleware";
 import pkg from "../../package.json";
+import {profileAwareZustandStorage} from "../runtime/storage/zustandStorage";
 import type {PracticeMode} from "../types/models";
 export type ThemeMode = "light" | "dark" | "system";
 export type FontMode = "default" | "opendyslexic";
@@ -190,7 +191,7 @@ export const useSettingsStore=create<SettingsState>()(
 				void _appVersion;
 				return rest;
 			},
-			storage: createJSONStorage(() => localStorage, {
+			storage: createJSONStorage(() => profileAwareZustandStorage, {
 				reviver: (key, value) => {
 					if (key === "" && value && typeof value === "object" && !Array.isArray(value) && typeof (value as {version?: unknown}).version !== "number") {
 						(value as {version: number}).version=0;
