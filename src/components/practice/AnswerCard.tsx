@@ -5,7 +5,6 @@ import {usePracticeStore, selectCurrentQuestion} from "../../stores/practiceStor
 import {MathToolbar} from "./MathToolbar";
 import {MathText} from "../MathText";
 import {QUESTION_TYPES} from "../../types/models";
-import {choiceLetter} from "../../lib/utils";
 import {shake} from "../../lib/motion";
 import {useReducedMotion} from "../../hooks/useReducedMotion";
 /**
@@ -27,7 +26,8 @@ export function AnswerCard() {
     const lastResult = usePracticeStore(state => state.lastResult);
     const {reducedMotion} = useReducedMotion();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const isMcq = (currentQuestion?.question_type === QUESTION_TYPES.MC || currentQuestion?.question_type === QUESTION_TYPES.MS) && currentQuestion.choices && currentQuestion.choices.length > 0;
+    const isMcq = ((currentQuestion?.question_type === QUESTION_TYPES.MC || currentQuestion?.question_type === QUESTION_TYPES.MS) && currentQuestion.choices && currentQuestion.choices.length > 0)
+        || (currentQuestion?.question_type === QUESTION_TYPES.OR && currentQuestion.choices !== undefined);
     const hasQuestion = currentQuestion !== null;
     const inputDisabled = !hasQuestion || showFeedback;
     const shouldShake = showFeedback && lastResult !== null && !lastResult.isCorrect;
@@ -58,6 +58,10 @@ export function AnswerCard() {
             : (selectedChoiceIndex >= 0 ? currentQuestion.choices[selectedChoiceIndex] : null))
         : null;
     const selectedChoicesList = Array.isArray(selectedChoice) ? selectedChoice : (selectedChoice ? [selectedChoice] : []);
+    const orderedItems = currentQuestion?.question_type === QUESTION_TYPES.OR && currentQuestion.choices
+        ? userAnswer.split(",").map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < currentQuestion.choices!.length).map(i => currentQuestion.choices![i]).filter((c): c is string => typeof c === "string")
+        : null;
+    const displayChoices = orderedItems ?? selectedChoicesList;
     return (
         <div className="answer-card card">
             <div className="card-header">
@@ -69,7 +73,7 @@ export function AnswerCard() {
                 initial="initial"
                 animate={reducedMotion || !shouldShake ? "initial" : "shake"}
             >
-                <MathToolbar onInsert={handleInsertSymbol} disabled={inputDisabled || isMcq === true || currentQuestion?.question_type === QUESTION_TYPES.MS} />
+                <MathToolbar onInsert={handleInsertSymbol} disabled={inputDisabled || isMcq === true || currentQuestion?.question_type === QUESTION_TYPES.MS || currentQuestion?.question_type === QUESTION_TYPES.OR} />
                 {isMcq ? (
                     <div className="answer-input-wrapper">
                         <div
@@ -77,9 +81,9 @@ export function AnswerCard() {
                             aria-label="Selected answer"
                             role="status"
                         >
-                        {selectedChoicesList.length > 0 ? (
+                        {displayChoices.length > 0 ? (
                             <>
-                                {selectedChoicesList.map((choice, i) => (
+                                {displayChoices.map((choice, i) => (
                                     <span key={i} className="selected-choice">
                                         <MathText text={choice} />
                                     </span>
