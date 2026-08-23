@@ -1,4 +1,5 @@
 import {createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ForwardRefExoticComponent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefAttributes} from "react";
+import {cva} from "class-variance-authority";
 import {cn} from "../../lib/utils";
 interface ToolbarContextValue {
 	register: () => number;
@@ -146,6 +147,7 @@ export interface ToolbarItemProps extends ButtonHTMLAttributes<HTMLButtonElement
 	/** Whether the item is in an active/pressed state. */
 	active?: boolean;
 }
+const toolbarItemVariants = cva("toolbar-item inline-flex items-center justify-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-fast disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 active:scale-[0.98]", {variants: {active: {true: "bg-accent-600 text-text-inverse", false: "bg-transparent text-text-primary hover:bg-surface-elevated"}}});
 export const ToolbarItem = forwardRef<HTMLButtonElement, ToolbarItemProps>(function ToolbarItem({children, className, active, onFocus, ...props}, forwardedRef) {
 	const ctx = useContext(ToolbarContext);
 	const [id] = useState(() => ctx?.register() ?? -1);
@@ -178,7 +180,7 @@ export const ToolbarItem = forwardRef<HTMLButtonElement, ToolbarItemProps>(funct
 	}, [id, ctx, onFocus]);
 	const tabIndex = ctx ? (isFocused ? 0 : -1) : undefined;
 	return (
-		<button ref={refCallback} type="button" tabIndex={tabIndex} aria-pressed={active} onFocus={handleFocus} className={cn("toolbar-item inline-flex items-center justify-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-fast disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 active:scale-[0.98]", active ? "bg-accent-600 text-text-inverse" : "bg-transparent text-text-primary hover:bg-surface-elevated", className)} {...props}>
+		<button ref={refCallback} type="button" tabIndex={tabIndex} aria-pressed={active} onFocus={handleFocus} className={cn(toolbarItemVariants({active: Boolean(active)}), className)} {...props}>
 			{children}
 		</button>
 	);
@@ -194,10 +196,10 @@ export interface ToolbarRowProps {
 	children?: ReactNode;
 	className?: string;
 }
+const toolbarRowVariants = cva("", {variants: {position: {top: "toolbar-row-top", bottom: "toolbar-row-bottom"}}});
 /** Toolbar row mapped to `.toolbar-row-top` or `.toolbar-row-bottom`. */
 export function ToolbarRow({position = "top", children, className}: ToolbarRowProps) {
-	const rowClass = position === "top" ? "toolbar-row-top" : "toolbar-row-bottom";
-	return <div className={cn(rowClass, className)}>{children}</div>;
+	return <div className={cn(toolbarRowVariants({position}), className)}>{children}</div>;
 }
 export interface ToolbarSectionProps {
 	children?: ReactNode;
