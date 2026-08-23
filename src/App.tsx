@@ -9,11 +9,9 @@
  * launch (when `onboardingCompleted` is still false).
  */
 import {useEffect} from "react";
+import {HashRouter} from "react-router-dom";
 import {AppShell} from "./components/layout/AppShell";
-import {Toolbar} from "./components/ui";
-import {ControlToolbarTop} from "./components/practice/ControlToolbarTop";
-import {ControlToolbarBottom} from "./components/practice/ControlToolbarBottom";
-import {MainContent} from "./components/practice/MainContent";
+import {AppRoutes} from "./app/AppRoutes";
 import {OnboardingModal} from "./components/modals/OnboardingModal";
 import {ShortcutsModal} from "./components/modals/ShortcutsModal";
 import {SettingsModal} from "./components/modals/SettingsModal";
@@ -69,12 +67,10 @@ function App() {
 		);
 	}
 	return (
-		<AppShell>
-			<Toolbar label="Practice controls">
-				<ControlToolbarTop />
-				<ControlToolbarBottom />
-			</Toolbar>
-			<MainContent />
+		<HashRouter>
+			<AppShell>
+				<AppRoutes />
+			</AppShell>
 			<OnboardingModal />
 			<ShortcutsModal />
 			<SettingsModal />
@@ -82,7 +78,7 @@ function App() {
 			<RecommendModal />
 			<ManageDataModal />
 			<ResumeSessionModal snapshot={snapshot} onResume={resume} onDiscard={discard} />
-		</AppShell>
+		</HashRouter>
 	);
 }
 export default App;
