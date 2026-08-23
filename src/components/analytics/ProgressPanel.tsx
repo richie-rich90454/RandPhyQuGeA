@@ -1,7 +1,6 @@
 import {useMemo, useState} from "react";
 import {TrendUp, Flame, Target, Clock, CheckCircle} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader, CardTitle, Badge, EmptyState, ProgressBar, Button} from "../ui";
-import {ScrollReveal} from "../animations";
 import {useProgressStore} from "../../stores/progressStore";
 import {useSpecStore} from "../../stores/specStore";
 import {useServices} from "../../hooks/useServices";
@@ -48,21 +47,19 @@ export function ProgressPanel() {
 	};
 	if (results.length === 0) {
 		return (
-			<ScrollReveal direction="up" distance={12} duration={0.4}>
-				<Card variant="filled" className="progress-empty-card">
-					<CardContent className="progress-empty-content">
-						<EmptyState
-							illustration={<TrendUp className="h-12 w-12" aria-hidden="true" />}
-							title="No progress yet"
-							description="Complete a few questions to see your streak, accuracy, and weak topics."
-						/>
-					</CardContent>
-				</Card>
-			</ScrollReveal>
+			<Card variant="filled" className="progress-empty-card">
+				<CardContent className="progress-empty-content">
+					<EmptyState
+						illustration={<TrendUp className="h-12 w-12" aria-hidden="true" />}
+						title="No progress yet"
+						description="Complete a few questions to see your streak, accuracy, and weak topics."
+					/>
+				</CardContent>
+			</Card>
 		);
 	}
 	return (
-		<ScrollReveal className="progress-panel" direction="up" distance={12} duration={0.4}>
+		<div className="progress-panel">
 			<div className="progress-grid">
 				<Card variant="filled" className="progress-stat-card">
 					<CardHeader className="progress-stat-header">
@@ -156,6 +153,6 @@ export function ProgressPanel() {
 					)}
 				</CardContent>
 			</Card>
-		</ScrollReveal>
+		</div>
 	);
 }
