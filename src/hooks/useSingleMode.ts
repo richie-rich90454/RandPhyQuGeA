@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from "react";
-import {usePracticeStore, selectIsActive} from "../stores/practiceStore";
+import {usePracticeStore, selectIsActive, selectCurrentQuestion} from "../stores/practiceStore";
 import {useSpecStore} from "../stores/specStore";
 import {useServices} from "./useServices";
 import {useToast} from "../components/ui";
@@ -59,9 +59,11 @@ export function useSingleMode(): UseSingleModeReturn {
     const showFeedback = usePracticeStore(state => state.showFeedback);
     const userAnswer = usePracticeStore(state => state.userAnswer);
     const selectedChoiceIndex = usePracticeStore(state => state.selectedChoiceIndex);
+    const selectedChoiceIndices = usePracticeStore(state => state.selectedChoiceIndices);
+    const currentQuestion = usePracticeStore(selectCurrentQuestion);
     const specification = useSpecStore(state => state.specification);
     const {toast} = useToast();
-    const canCheck = isActive && !showFeedback && (userAnswer.trim() !== "" || selectedChoiceIndex >= 0);
+    const canCheck = isActive && !showFeedback && (userAnswer.trim() !== "" || selectedChoiceIndex >= 0 || (currentQuestion?.question_type === QUESTION_TYPES.MS && selectedChoiceIndices.length > 0));
     const [isGenerating, setIsGenerating] = useState(false);
     const isGeneratingRef = useRef(false);
     const generate = useCallback(async () => {
