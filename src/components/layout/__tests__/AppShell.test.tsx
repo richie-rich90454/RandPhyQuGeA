@@ -1,13 +1,16 @@
 import {describe, it, expect} from "vitest";
 import {render, screen} from "@testing-library/react";
+import {MemoryRouter} from "react-router-dom";
 import {AppShell} from "../AppShell";
 import {ToastProvider} from "../../ui";
 import {ServiceProvider} from "../../providers/ServiceProvider";
 function wrapper({children}: {children?: React.ReactNode}) {
 	return (
-		<ToastProvider>
-			<ServiceProvider>{children}</ServiceProvider>
-		</ToastProvider>
+		<MemoryRouter>
+			<ToastProvider>
+				<ServiceProvider>{children}</ServiceProvider>
+			</ToastProvider>
+		</MemoryRouter>
 	);
 }
 describe("AppShell", () => {
@@ -57,7 +60,7 @@ describe("AppShell", () => {
 		expect(footer.textContent).toContain("RandPhyQuGeA v");
 		expect(footer.textContent).toContain("2026 Richard");
 	});
-	it("renders toolbar as first child and remaining children inside main", () => {
+	it("renders all children inside main", () => {
 		render(
 			<AppShell>
 				<div data-testid="toolbar">Toolbar</div>
@@ -65,8 +68,8 @@ describe("AppShell", () => {
 			</AppShell>,
 			{wrapper},
 		);
-		expect(screen.getByTestId("toolbar")).toBeDefined();
 		const main=screen.getByRole("main");
+		expect(main.contains(screen.getByTestId("toolbar"))).toBe(true);
 		expect(main.contains(screen.getByTestId("main-child"))).toBe(true);
 	});
 });
