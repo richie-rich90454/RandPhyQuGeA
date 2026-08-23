@@ -41,23 +41,17 @@ describe("Modal", () => {
 		fireEvent.click(closeButton);
 		expect(onClose).toHaveBeenCalledTimes(1);
 	});
-	it("cycles focus with Tab and Shift+Tab", () => {
+	it("cycles focus with Tab and Shift+Tab (Radix FocusScope listens on the dialog node)", () => {
 		render(<Modal open={true} onClose={vi.fn<() => void>()} title="Title"><button data-testid="first">First</button><button data-testid="second">Second</button></Modal>);
 		const closeButton=screen.getByRole<HTMLButtonElement>("button", {name: /Close dialog/i});
 		const second=screen.getByTestId<HTMLButtonElement>("second");
 		expect(document.activeElement).toBe(closeButton);
-		act(() => {
-			second.focus();
-		});
-		fireEvent.keyDown(document, {key: "Tab"});
+		fireEvent.keyDown(second, {key: "Tab"});
 		expect(document.activeElement).toBe(closeButton);
-		act(() => {
-			closeButton.focus();
-		});
-		fireEvent.keyDown(document, {key: "Tab", shiftKey: true});
+		fireEvent.keyDown(closeButton, {key: "Tab", shiftKey: true});
 		expect(document.activeElement).toBe(second);
 	});
-	it("restores focus to the previously focused element on close", () => {
+	it("restores focus to the previously focused element on close (Radix defers restore via setTimeout)", async () => {
 		const {rerender}=render(<App open={false} />);
 		const trigger=screen.getByTestId<HTMLButtonElement>("trigger");
 		act(() => {
@@ -65,7 +59,7 @@ describe("Modal", () => {
 		});
 		rerender(<App open={true} />);
 		rerender(<App open={false} />);
-		expect(document.activeElement).toBe(trigger);
+		await waitFor(() => expect(document.activeElement).toBe(trigger));
 	});
 	it("uses aria-labelledby pointing to the title", () => {
 		render(<Modal open={true} onClose={vi.fn<() => void>()} title="Hello">Content</Modal>);
@@ -80,10 +74,10 @@ describe("Modal", () => {
 		expect(dialog.getAttribute("aria-label")).toBe("Custom label");
 		expect(dialog.getAttribute("aria-labelledby")).toBeNull();
 	});
-	it("uses Framer Motion AnimatePresence wrappers", async () => {
+	it("unmounts the dialog when closed (Radix replaces Framer Motion AnimatePresence)", () => {
 		const {rerender}=render(<Modal open={true} onClose={vi.fn<() => void>()} title="Title">Content</Modal>);
 		expect(getDialog()).not.toBeNull();
 		rerender(<Modal open={false} onClose={vi.fn<() => void>()} title="Title">Content</Modal>);
-		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {timeout: 500});
+		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 });

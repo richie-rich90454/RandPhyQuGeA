@@ -59,8 +59,8 @@ describe("Input", () => {
 	it("focus ring changes with error", () => {
 		render(<Input label="Username" error="Required" />);
 		const input=getInput();
-		expect(input.classList.contains("border-[var(--danger)]")).toBe(true);
-		expect(input.classList.contains("focus:border-[var(--danger)]")).toBe(true);
-		expect(input.classList.contains("focus:ring-[var(--danger)]")).toBe(true);
+		expect(input.classList.contains("border-danger")).toBe(true);
+		expect(input.classList.contains("focus:border-danger")).toBe(true);
+		expect(input.classList.contains("focus:ring-danger")).toBe(true);
 	});
 });

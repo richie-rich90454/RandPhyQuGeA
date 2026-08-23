@@ -124,7 +124,7 @@ describe("PrintModal", () => {
 		renderWithServices(<PrintModal />);
 		const switchInput=screen.getByRole("switch", {name: /include answer key/i});
 		fireEvent.click(switchInput);
-		await waitFor(() => expect((switchInput as HTMLInputElement).checked).toBe(false));
+		await waitFor(() => expect(switchInput.getAttribute("aria-checked")).toBe("false"));
 	});
 	it("closes the modal when Close is clicked", async () => {
 		useUiStore.getState().openModal("print");
