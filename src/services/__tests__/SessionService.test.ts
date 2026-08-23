@@ -344,7 +344,7 @@ describe("SessionService", () => {
 			await service.startSession(emptySpec(), makeConfig());
 			await service.saveSessionSnapshot();
 			expect(localStorage.getItem("physics-session-snapshot")).not.toBeNull();
-			service.clearSessionSnapshot();
+			await service.clearSessionSnapshot();
 			expect(localStorage.getItem("physics-session-snapshot")).toBeNull();
 		});
 		it("supports a custom storage key", async () => {
@@ -354,7 +354,7 @@ describe("SessionService", () => {
 			physics.generateBatch.mockResolvedValue([makeQuestion()]);
 			await service.startSession(emptySpec(), makeConfig());
 			await service.saveSessionSnapshot("custom-key");
-			service.clearSessionSnapshot("custom-key");
+			await service.clearSessionSnapshot("custom-key");
 			expect(localStorage.getItem("custom-key")).toBeNull();
 		});
 	});
