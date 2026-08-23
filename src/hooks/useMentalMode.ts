@@ -173,8 +173,8 @@ export function useMentalMode(): UseMentalModeReturn {
         if (unlimited) {
             if (!specification) return;
             try {
-                const question = await physicsService.generateQuestion(specification, buildOptions());
-                session.questions.push(question);
+			const question = await physicsService.generateQuestion(specification, buildOptions());
+				await sessionService.appendQuestion(question);
             } catch (err) {
                 const message = err instanceof Error ? err.message : String(err);
                 toast({variant: "error", message: "Failed to generate next question: " + message});
