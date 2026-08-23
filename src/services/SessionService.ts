@@ -2,6 +2,7 @@
 import type {IAnalyticsService, IPhysicsService, ISessionService, Session, SessionConfig, SessionSnapshot} from "./contracts";
 import type {GeneratedQuestion, PracticeResult, QuestionType, Specification} from "../types/models";
 import {QUESTION_TYPES} from "../types/models";
+import {storage} from "../runtime/storage";
 const DEFAULT_SNAPSHOT_KEY="physics-session-snapshot";
 const NUMERIC_TOLERANCE=0.01;
 /** Compare a user answer to the correct answer using numeric tolerance or a normalized text match. */
@@ -116,6 +117,12 @@ export class SessionService implements ISessionService {
 		this.session.results.push(result);
 		return result;
 	}
+	public async appendQuestion(question: GeneratedQuestion): Promise<void> {
+		if (!this.session) {
+			return;
+		}
+		this.session={...this.session, questions: [...this.session.questions, question]};
+	}
 	public async advanceQuestion(): Promise<boolean> {
 		if (!this.session || !this.session.isActive || this.session.isFinished) {
 			return false;
@@ -171,11 +178,11 @@ export class SessionService implements ISessionService {
 			session: this.session,
 			createdAt: new Date().toISOString(),
 		};
-		localStorage.setItem(key, JSON.stringify(snapshot));
+		await storage.set(key, JSON.stringify(snapshot));
 		return snapshot;
 	}
 	public async loadSessionSnapshot(key: string=DEFAULT_SNAPSHOT_KEY): Promise<SessionSnapshot|null> {
-		let raw=localStorage.getItem(key);
+		let raw=await storage.get(key);
 		if (!raw) {
 			return null;
 		}
@@ -189,7 +196,7 @@ export class SessionService implements ISessionService {
 			return null;
 		}
 	}
-	public clearSessionSnapshot(key: string=DEFAULT_SNAPSHOT_KEY): void {
-		localStorage.removeItem(key);
+	public async clearSessionSnapshot(key: string=DEFAULT_SNAPSHOT_KEY): Promise<void> {
+		await storage.remove(key);
 	}
 }
