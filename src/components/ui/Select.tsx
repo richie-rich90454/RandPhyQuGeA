@@ -64,7 +64,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 				aria-describedby={describedBy}
 				disabled={disabled}
 				onChange={handleNativeChange}
-				className={cn("sr-only", variantClass)}
+				className="sr-only"
 				{...props}>
 				{options.map(option => (
 					<option key={option.value} value={option.value}>
@@ -74,15 +74,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 			</select>
 			<span aria-hidden="true" className="relative block">
 				<SelectPrimitive.Root value={currentValue ?? ""} onValueChange={emitChange} disabled={disabled}>
-					<SelectPrimitive.Trigger tabIndex={-1} className={cn("flex w-full items-center justify-between appearance-none rounded-md border border-border bg-surface px-3 py-2 pr-9 text-left text-sm text-text-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50", error && "border-[var(--danger)]", variantClass, className)}>
+					<SelectPrimitive.Trigger tabIndex={-1} className={cn("relative flex items-center justify-between gap-2 appearance-none rounded-md border border-border bg-surface px-3 py-2 pr-9 text-left text-sm text-text-primary transition-colors duration-fast ease-standard focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50", !variantClass && "w-full", error && "select-invalid", variantClass, className)}>
 						<span className="truncate">{selectedLabel}</span>
 						<ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
 					</SelectPrimitive.Trigger>
 					<SelectPrimitive.Portal>
-						<SelectPrimitive.Content position="popper" sideOffset={4} className="z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-surface-elevated text-sm text-text-primary shadow-elevated">
+						<SelectPrimitive.Content position="popper" sideOffset={6} className="select-content">
 							<SelectPrimitive.Viewport className="p-1">
 								{options.map(option => (
-									<SelectPrimitive.Item key={option.value} value={option.value} className="cursor-pointer rounded-sm px-3 py-2 outline-none data-[highlighted]:bg-accent-600/10 data-[state=checked]:font-medium">
+									<SelectPrimitive.Item key={option.value} value={option.value} className="select-item">
 										<SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
 									</SelectPrimitive.Item>
 								))}
