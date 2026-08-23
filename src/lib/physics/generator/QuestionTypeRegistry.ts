@@ -3,6 +3,7 @@ import {FillInBlankHandler} from "./FillInBlankHandler";
 import {MultipleChoiceHandler} from "./MultipleChoiceHandler";
 import {MultiSelectHandler} from "./MultiSelectHandler";
 import {NumericEntryHandler} from "./NumericEntryHandler";
+import {OrderingHandler} from "./OrderingHandler";
 import {ShortAnswerHandler} from "./ShortAnswerHandler";
 import {TrueFalseHandler} from "./TrueFalseHandler";
 /** Open-closed registry of question type handlers, keyed by their type identifier. Unknown types fall back to the ShortAnswerHandler. */
@@ -34,6 +35,7 @@ export class QuestionTypeRegistry {
         registry.register(new FillInBlankHandler());
         registry.register(new NumericEntryHandler());
         registry.register(new MultiSelectHandler());
+        registry.register(new OrderingHandler());
         return registry;
     }
 }
