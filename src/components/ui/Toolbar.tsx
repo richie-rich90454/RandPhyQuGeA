@@ -122,7 +122,7 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar({child
 			}
 		}
 	}, [store, focusItem]);
-	const value = useMemo<ToolbarContextValue>(() => ({register: store.register, unregister: store.unregister, setItem: store.setItem, setFocusedId: store.setFocusedId, subscribe: store.subscribe, getSnapshot: store.getSnapshot}), [store]);
+	const value = useMemo<ToolbarContextValue>(() => ({register: () => store.register(), unregister: id => store.unregister(id), setItem: (id, el) => store.setItem(id, el), setFocusedId: id => store.setFocusedId(id), subscribe: listener => store.subscribe(listener), getSnapshot: () => store.getSnapshot()}), [store]);
 	return (
 		<ToolbarContext.Provider value={value}>
 			<div ref={ref} role="toolbar" aria-label={label ?? "Toolbar"} aria-controls={baseId} className={cn("control-toolbar flex flex-col gap-2", className)} onKeyDown={handleKeyDown} {...props}>
