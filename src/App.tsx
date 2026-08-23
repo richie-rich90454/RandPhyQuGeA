@@ -1,12 +1,12 @@
 /**
  * Root application component.
  *
- * The app is a single practice surface per the reference design, so
- * react-router is no longer used: the shell renders the control toolbar
- * (top + bottom rows) and the main content area (question card + answer
- * section). The default specification is loaded once on mount so the topics
- * section can render pills. The onboarding overlay auto-opens on first
- * launch (when `onboardingCompleted` is still false).
+ * The whole tree lives inside a HashRouter so routed screens work in both
+ * the Tauri desktop build and the storage-less web build. The default
+ * specification is loaded once on mount; loading and error branches render
+ * inside the same router because the top bar contains router links. The
+ * onboarding overlay auto-opens on first launch (when `onboardingCompleted`
+ * is still false).
  */
 import {useEffect} from "react";
 import {HashRouter} from "react-router-dom";
@@ -41,45 +41,43 @@ function App() {
 			openModal("onboarding");
 		}
 	}, [onboardingCompleted, openModal]);
-	if (specError) {
-		return (
-			<AppShell>
-				<div className="spec-error" role="alert">
-					<h2>Failed to load specification</h2>
-					<p>{specError.message}</p>
-					<button type="button" className="primary-button" onClick={() => void load()}>
-						Retry
-					</button>
-				</div>
-			</AppShell>
-		);
-	}
-	if (specLoading) {
-		return (
-			<AppShell>
-				<div className="spec-skeleton" role="status" aria-live="polite" aria-busy="true">
-					<span className="visually-hidden">Loading specification…</span>
-					<div className="skeleton skeleton-bar skeleton-bar--lg" aria-hidden="true" />
-					<div className="skeleton skeleton-bar" aria-hidden="true" />
-					<div className="skeleton skeleton-bar" aria-hidden="true" />
-					<div className="skeleton skeleton-bar skeleton-bar--sm" aria-hidden="true" />
-				</div>
-			</AppShell>
-		);
-	}
 	return (
 		<HashRouter>
-			<AppShell>
-				<AppRoutes />
-			</AppShell>
-			<OnboardingModal />
-			<ShortcutsModal />
-			<SettingsModal />
-			<PrintModal />
-			<RecommendModal />
-			<ManageDataModal />
-			<ResumeSessionModal snapshot={snapshot} onResume={resume} onDiscard={discard} />
-			<CommandPalette />
+			{specError ? (
+				<AppShell>
+					<div className="spec-error" role="alert">
+						<h2>Failed to load specification</h2>
+						<p>{specError.message}</p>
+						<button type="button" className="primary-button" onClick={() => void load()}>
+							Retry
+						</button>
+					</div>
+				</AppShell>
+			) : specLoading ? (
+				<AppShell>
+					<div className="spec-skeleton" role="status" aria-live="polite" aria-busy="true">
+						<span className="visually-hidden">Loading specification…</span>
+						<div className="skeleton skeleton-bar skeleton-bar--lg" aria-hidden="true" />
+						<div className="skeleton skeleton-bar" aria-hidden="true" />
+						<div className="skeleton skeleton-bar" aria-hidden="true" />
+						<div className="skeleton skeleton-bar skeleton-bar--sm" aria-hidden="true" />
+					</div>
+				</AppShell>
+			) : (
+				<>
+					<AppShell>
+						<AppRoutes />
+					</AppShell>
+					<OnboardingModal />
+					<ShortcutsModal />
+					<SettingsModal />
+					<PrintModal />
+					<RecommendModal />
+					<ManageDataModal />
+					<ResumeSessionModal snapshot={snapshot} onResume={resume} onDiscard={discard} />
+					<CommandPalette />
+				</>
+			)}
 		</HashRouter>
 	);
 }
