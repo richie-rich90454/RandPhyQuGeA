@@ -12,6 +12,7 @@ import {useEffect} from "react";
 import {HashRouter} from "react-router-dom";
 import {AppShell} from "./components/layout/AppShell";
 import {AppRoutes} from "./app/AppRoutes";
+import {CommandPalette} from "./app/CommandPalette";
 import {OnboardingModal} from "./components/modals/OnboardingModal";
 import {ShortcutsModal} from "./components/modals/ShortcutsModal";
 import {SettingsModal} from "./components/modals/SettingsModal";
@@ -78,6 +79,7 @@ function App() {
 			<RecommendModal />
 			<ManageDataModal />
 			<ResumeSessionModal snapshot={snapshot} onResume={resume} onDiscard={discard} />
+			<CommandPalette />
 		</HashRouter>
 	);
 }
