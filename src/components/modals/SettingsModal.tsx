@@ -1,7 +1,6 @@
 import {useRef, useState, useId, Children, cloneElement, isValidElement, type KeyboardEvent, type ReactNode} from "react";
 import {motion, AnimatePresence} from "framer-motion";
 import {Modal, ConfirmDialog, Button, Select, Switch, Input, Card, CardContent, CardHeader, CardTitle} from "../ui";
-import {ScrollReveal} from "../animations";
 import {useUiStore} from "../../stores/uiStore";
 import {useSettingsStore, type ThemeMode, type FontMode} from "../../stores/settingsStore";
 import type {PracticeMode} from "../../types/models";
@@ -168,7 +167,7 @@ export function SettingsModal() {
 							animate="visible"
 							exit="exit"
 						>
-							<ScrollReveal className="settings-scroll" direction="up" distance={12} duration={0.35} scrollerRef={scrollerRef}>
+							<div className="settings-scroll">
 								<SettingsSection title="Appearance">
 									<SettingsRow label="Theme" hint="Choose a light, dark, or system look.">
 										<Select
@@ -278,7 +277,7 @@ export function SettingsModal() {
 										/>
 									</SettingsRow>
 								</SettingsSection>
-							</ScrollReveal>
+							</div>
 						</motion.div>
 					)}
 					{activeTab==="advanced" && (
@@ -293,7 +292,7 @@ export function SettingsModal() {
 							animate="visible"
 							exit="exit"
 						>
-							<ScrollReveal className="settings-scroll" direction="up" distance={12} duration={0.35} scrollerRef={scrollerRef}>
+							<div className="settings-scroll">
 								<SettingsSection title="Updates">
 									<SettingsRow label="Check for updates" hint="Verify you are running the latest version.">
 										<Button variant="secondary" size="sm" id="check-updates" onClick={handleCheckUpdates}>
@@ -417,7 +416,7 @@ export function SettingsModal() {
 										</Button>
 									</SettingsRow>
 								</SettingsSection>
-							</ScrollReveal>
+							</div>
 						</motion.div>
 					)}
 				</AnimatePresence>
@@ -434,3 +433,4 @@ export function SettingsModal() {
 		</>
 	);
 }
+
