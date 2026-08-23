@@ -50,15 +50,10 @@ export interface TooltipTriggerProps {
 export function TooltipTrigger({children}: TooltipTriggerProps) {
 	const ctx=useTooltipContext();
 	const tooltipId=`${ctx.baseId}-content`;
-	let showTimer: ReturnType<typeof setTimeout> | null=null;
 	function handleEnter() {
-		showTimer=setTimeout(() => ctx.setOpen(true), ctx.delay);
+		ctx.setOpen(true);
 	}
 	function handleLeave() {
-		if (showTimer) {
-			clearTimeout(showTimer);
-			showTimer=null;
-		}
 		ctx.setOpen(false);
 	}
 	function handleFocus() {
