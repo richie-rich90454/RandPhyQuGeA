@@ -9,13 +9,17 @@ import {useReducedMotion} from "./useReducedMotion";
  */
 export function useCountUp(target: number, duration: number = 800): number {
 	const {reducedMotion} = useReducedMotion();
-	const [value, setValue] = useState(reducedMotion ? target : 0);
+	const [animated, setAnimated] = useState(0);
+	const [prevTarget, setPrevTarget] = useState(target);
+	if (target !== prevTarget) {
+		// Endorsed React pattern: adjust state during render when a prop changes.
+		setPrevTarget(target);
+		setAnimated(0);
+	}
 	useEffect(() => {
 		if (reducedMotion) {
-			setValue(target);
 			return;
 		}
-		setValue(0);
 		let startTime: number | null = null;
 		let rafId: number;
 		const step = (timestamp: number) => {
@@ -24,7 +28,7 @@ export function useCountUp(target: number, duration: number = 800): number {
 			}
 			const elapsed = timestamp - startTime;
 			const progress = Math.min(elapsed / duration, 1);
-			setValue(Math.round(progress * target));
+			setAnimated(Math.round(progress * target));
 			if (progress < 1) {
 				rafId = requestAnimationFrame(step);
 			}
@@ -34,5 +38,5 @@ export function useCountUp(target: number, duration: number = 800): number {
 			cancelAnimationFrame(rafId);
 		};
 	}, [target, duration, reducedMotion]);
-	return value;
+	return reducedMotion ? target : animated;
 }
