@@ -3271,3 +3271,5 @@ hr.context-menu-divider {
 .command-palette-item {display: block; width: 100%; text-align: left; padding: 0.5rem 0.75rem; background: transparent; border: 0; color: var(--text-primary); font-size: 0.9rem; cursor: pointer;}
 .command-palette-item.active {background: color-mix(in srgb, var(--accent-600) 14%, transparent); color: var(--accent-600);}
 .command-palette-empty {padding: 0.75rem; color: var(--text-muted); font-size: 0.9rem;}
+.pack-list {list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--spacing-md);}
+.pack-meta {display: inline-block; margin-top: var(--spacing-sm); font-family: var(--font-mono, monospace); font-size: 0.8rem; color: var(--text-muted);}
