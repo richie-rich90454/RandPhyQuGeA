@@ -81,13 +81,14 @@ export interface ISessionService {
 	startSession(spec: Specification, config: SessionConfig): Promise<Session>;
 	submitAnswer(answer: string, choiceIndex?: number): Promise<PracticeResult>;
 	advanceQuestion(): Promise<boolean>;
+	appendQuestion(question: GeneratedQuestion): Promise<void>;
 	regenerateCurrentQuestionAs(questionType: QuestionType): Promise<GeneratedQuestion>;
 	finishSession(): Promise<PracticeResult[]>;
 	getSession(): Session | null;
 	resumeSession(snapshot: SessionSnapshot): Promise<Session>;
 	saveSessionSnapshot(key?: string): Promise<SessionSnapshot | null>;
 	loadSessionSnapshot(key?: string): Promise<SessionSnapshot | null>;
-	clearSessionSnapshot(key?: string): void;
+	clearSessionSnapshot(key?: string): Promise<void>;
 }
 /** Provides file export metadata and browser download helpers. */
 export interface IExportService {
