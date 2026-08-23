@@ -34,9 +34,11 @@ export function usePracticeActions(options: UsePracticeActionsOptions = {}): Use
 	const {mode, shortcutEnabled=true}=options;
 	const {session: sessionService}=useServices();
 	const modeRef=useRef(mode);
-	modeRef.current=mode;
 	const sessionServiceRef=useRef(sessionService);
-	sessionServiceRef.current=sessionService;
+	useEffect(() => {
+		modeRef.current=mode;
+		sessionServiceRef.current=sessionService;
+	}, [mode, sessionService]);
 	const isSubmittingRef=useRef(false);
 	const check=useCallback(async () => {
 		const store=usePracticeStore.getState();
