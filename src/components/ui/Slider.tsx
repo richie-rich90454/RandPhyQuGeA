@@ -1,4 +1,6 @@
-import {type ChangeEvent, type ReactNode, useId} from "react";
+import {type ReactNode, useId} from "react";
+import * as SliderPrimitive from "@radix-ui/react-slider";
+import {cva} from "class-variance-authority";
 import {cn} from "../../lib/utils";
 export interface SliderProps {
 	min: number;
@@ -10,11 +12,12 @@ export interface SliderProps {
 	hint?: ReactNode;
 	className?: string;
 }
+const sliderTrackVariants=cva("slider-track relative h-1.5 w-full grow overflow-hidden rounded-full bg-[var(--border)]");
+const sliderThumbVariants=cva("slider-thumb block h-4 w-4 rounded-full border border-border bg-white shadow-rest outline-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50");
+/** Dual-thumb range slider built on Radix Slider with a >=1 unit gap guarantee. */
 export function Slider({min, max, value, onChange, label, error, hint, className}: SliderProps) {
 	const baseId=useId();
 	const labelId=`${baseId}-label`;
-	const minInputId=`${baseId}-min`;
-	const maxInputId=`${baseId}-max`;
 	const errorId=`${baseId}-error`;
 	const hintId=`${baseId}-hint`;
 	const isCollapsed=min === max;
@@ -29,63 +32,48 @@ export function Slider({min, max, value, onChange, label, error, hint, className
 	const maxText=isCollapsed ? `${max}` : `${maxValue}`;
 	const minAriaLabel=label ? `Minimum ${label}` : "Minimum value";
 	const maxAriaLabel=label ? `Maximum ${label}` : "Maximum value";
-	const handleMinChange=(event: ChangeEvent<HTMLInputElement>) => {
-		if (isCollapsed) return;
-		const next=Math.min(Number(event.target.value), maxValue - 1);
-		onChange([next, maxValue]);
-	};
-	const handleMaxChange=(event: ChangeEvent<HTMLInputElement>) => {
-		if (isCollapsed) return;
-		const next=Math.max(Number(event.target.value), minValue + 1);
-		onChange([minValue, next]);
+	const handleValueChange=(next: number[]) => {
+		if (isCollapsed || next.length < 2) return;
+		onChange([next[0]!, next[1]!]);
 	};
 	return (
 		<div className={cn("slider w-full", className)}>
 			{label && (
-				<label id={labelId} htmlFor={minInputId} className="mb-1 block text-sm font-medium text-text-secondary">
+				<label id={labelId} className="mb-1 block text-sm font-medium text-text-secondary">
 					{label}
 				</label>
 			)}
-			<div className="relative h-6 w-full">
-				<div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--border)]" />
-				<div
-					data-testid="slider-filled-track"
-					className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--accent-600)]"
-					style={{left: `${left}%`, width: `${width}%`}}
-				/>
-				<input
-					id={minInputId}
-					type="range"
-					min={min}
-					max={max}
-					value={minValue}
-					onChange={handleMinChange}
+			<SliderPrimitive.Root
+				min={isCollapsed ? Math.min(min - 1, 0) : min}
+				max={isCollapsed ? Math.max(max + 1, 1) : max}
+				step={1}
+				minStepsBetweenThumbs={1}
+				value={[minValue, maxValue]}
+				onValueChange={handleValueChange}
+				disabled={isCollapsed}
+				className="relative flex h-6 w-full touch-none select-none items-center">
+				<SliderPrimitive.Track className={cn(sliderTrackVariants())}>
+					<div
+						data-testid="slider-filled-track"
+						className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--accent-600)]"
+						style={{left: `${left}%`, width: `${width}%`}}
+					/>
+				</SliderPrimitive.Track>
+				<SliderPrimitive.Thumb
 					aria-label={minAriaLabel}
-					aria-valuemin={min}
-					aria-valuemax={max}
-					aria-valuenow={minValue}
 					aria-valuetext={`Minimum value ${minText}`}
 					aria-invalid={Boolean(error)}
 					aria-describedby={describedBy}
-					className="pointer-events-none absolute inset-y-0 left-0 w-full cursor-pointer accent-[var(--accent-600)] [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
+					className={cn(sliderThumbVariants())}
 				/>
-				<input
-					id={maxInputId}
-					type="range"
-					min={min}
-					max={max}
-					value={maxValue}
-					onChange={handleMaxChange}
+				<SliderPrimitive.Thumb
 					aria-label={maxAriaLabel}
-					aria-valuemin={min}
-					aria-valuemax={max}
-					aria-valuenow={maxValue}
 					aria-valuetext={`Maximum value ${maxText}`}
 					aria-invalid={Boolean(error)}
 					aria-describedby={describedBy}
-					className="pointer-events-none absolute inset-y-0 left-0 w-full cursor-pointer accent-[var(--accent-600)] [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
+					className={cn(sliderThumbVariants())}
 				/>
-			</div>
+			</SliderPrimitive.Root>
 			{error && <p id={errorId} className="mt-1 text-sm text-danger">{error}</p>}
 			{hint && <p id={hintId} className="mt-1 text-sm text-text-muted">{hint}</p>}
 		</div>
