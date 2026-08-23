@@ -22,11 +22,12 @@ export function AnswerCard() {
     const userAnswer = usePracticeStore(state => state.userAnswer);
     const setUserAnswer = usePracticeStore(state => state.setUserAnswer);
     const selectedChoiceIndex = usePracticeStore(state => state.selectedChoiceIndex);
+    const selectedChoiceIndices = usePracticeStore(state => state.selectedChoiceIndices);
     const showFeedback = usePracticeStore(state => state.showFeedback);
     const lastResult = usePracticeStore(state => state.lastResult);
     const {reducedMotion} = useReducedMotion();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const isMcq = currentQuestion?.question_type === QUESTION_TYPES.MC && currentQuestion.choices && currentQuestion.choices.length > 0;
+    const isMcq = (currentQuestion?.question_type === QUESTION_TYPES.MC || currentQuestion?.question_type === QUESTION_TYPES.MS) && currentQuestion.choices && currentQuestion.choices.length > 0;
     const hasQuestion = currentQuestion !== null;
     const inputDisabled = !hasQuestion || showFeedback;
     const shouldShake = showFeedback && lastResult !== null && !lastResult.isCorrect;
@@ -51,7 +52,12 @@ export function AnswerCard() {
         }
     };
     const previewHasContent = userAnswer.trim() !== "";
-    const selectedChoice = isMcq && currentQuestion?.choices && selectedChoiceIndex >= 0 ? currentQuestion.choices[selectedChoiceIndex] : null;
+    const selectedChoice = isMcq && currentQuestion?.choices
+        ? (currentQuestion.question_type === QUESTION_TYPES.MS
+            ? selectedChoiceIndices.filter(i => i >= 0 && i < currentQuestion.choices!.length).map(i => currentQuestion.choices![i]).filter((c): c is string => typeof c === "string")
+            : (selectedChoiceIndex >= 0 ? currentQuestion.choices[selectedChoiceIndex] : null))
+        : null;
+    const selectedChoicesList = Array.isArray(selectedChoice) ? selectedChoice : (selectedChoice ? [selectedChoice] : []);
     return (
         <div className="answer-card card">
             <div className="card-header">
@@ -63,7 +69,7 @@ export function AnswerCard() {
                 initial="initial"
                 animate={reducedMotion || !shouldShake ? "initial" : "shake"}
             >
-                <MathToolbar onInsert={handleInsertSymbol} disabled={inputDisabled || isMcq === true} />
+                <MathToolbar onInsert={handleInsertSymbol} disabled={inputDisabled || isMcq === true || currentQuestion?.question_type === QUESTION_TYPES.MS} />
                 {isMcq ? (
                     <div className="answer-input-wrapper">
                         <div
@@ -71,14 +77,17 @@ export function AnswerCard() {
                             aria-label="Selected answer"
                             role="status"
                         >
-                            {selectedChoice ? (
-                                <>
-                                    <span className="choice-letter" aria-hidden="true">{choiceLetter(selectedChoiceIndex)}</span>
-                                    <MathText text={selectedChoice} />
-                                </>
-                            ) : (
-                                <span className="answer-placeholder">Select an option in the question card</span>
-                            )}
+                        {selectedChoicesList.length > 0 ? (
+                            <>
+                                {selectedChoicesList.map((choice, i) => (
+                                    <span key={i} className="selected-choice">
+                                        <MathText text={choice} />
+                                    </span>
+                                ))}
+                            </>
+                        ) : (
+                            <span className="answer-placeholder">Select an option in the question card</span>
+                        )}
                         </div>
                         {selectedChoice && (
                             <button type="button" id="clear-answer" className="icon-button clear-answer-btn" aria-label="Clear answer" title="Clear answer input" onClick={() => usePracticeStore.getState().selectChoice(-1)}>
