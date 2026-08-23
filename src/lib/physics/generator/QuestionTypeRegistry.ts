@@ -1,6 +1,7 @@
 import type {QuestionTypeHandler} from "../contracts";
 import {FillInBlankHandler} from "./FillInBlankHandler";
 import {MultipleChoiceHandler} from "./MultipleChoiceHandler";
+import {MultiSelectHandler} from "./MultiSelectHandler";
 import {NumericEntryHandler} from "./NumericEntryHandler";
 import {ShortAnswerHandler} from "./ShortAnswerHandler";
 import {TrueFalseHandler} from "./TrueFalseHandler";
@@ -32,6 +33,7 @@ export class QuestionTypeRegistry {
         registry.register(new TrueFalseHandler());
         registry.register(new FillInBlankHandler());
         registry.register(new NumericEntryHandler());
+        registry.register(new MultiSelectHandler());
         return registry;
     }
 }
