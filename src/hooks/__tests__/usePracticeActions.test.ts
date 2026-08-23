@@ -130,6 +130,7 @@ class FakeSessionService implements ISessionService {
 	public async advanceQuestion(): Promise<boolean> {
 		return false;
 	}
+	public async appendQuestion(): Promise<void> {}
 	public async regenerateCurrentQuestionAs(_questionType: QuestionType): Promise<GeneratedQuestion> {
 		return makeQuestion();
 	}
@@ -149,7 +150,7 @@ class FakeSessionService implements ISessionService {
 	public async loadSessionSnapshot(): Promise<SessionSnapshot|null> {
 		return null;
 	}
-	public clearSessionSnapshot(): void {}
+	public async clearSessionSnapshot(): Promise<void> {}
 }
 function makeContainer(session: FakeSessionService): ServiceContainer {
 	return new ServiceContainer(new FakePhysicsService(), session, new FakeAnalyticsService(), new FakeExportService(), new FakeSpecService());
