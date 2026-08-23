@@ -7,7 +7,7 @@
 /** Practice mode for a study session: Single (deep focus) or Mental (timed drill). */
 export type PracticeMode = "Single" | "Mental";
 /** Supported question template types. */
-export type QuestionType = "MC" | "SA" | "TF" | "FB" | "NE" | "MS";
+export type QuestionType = "MC" | "SA" | "TF" | "FB" | "NE" | "MS" | "OR";
 export const QUESTION_TYPES = {
     MC: "MC" as const,
     SA: "SA" as const,
@@ -15,6 +15,7 @@ export const QUESTION_TYPES = {
     FB: "FB" as const,
     NE: "NE" as const,
     MS: "MS" as const,
+    OR: "OR" as const,
 } satisfies Record<string, QuestionType>;
 /** Supported export formats for the question exporters. */
 export type ExportFormat = "html" | "pdf" | "markdown" | "text" | "json" | "csv" | "latex";
