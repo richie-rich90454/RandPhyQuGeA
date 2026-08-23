@@ -1,24 +1,26 @@
 import {QuestionCard} from "./QuestionCard";
-import {AnswerSection} from "./AnswerSection";
+import {AnswerComposer, ResultsCard} from "./AnswerSection";
 import {ProgressPanel} from "../analytics/ProgressPanel";
 /**
- * Main content area mapped to `.main-content > .content-stack`.
+ * Main content area: two-column practice surface.
  *
- * Composes the question card, the answer section (answer card + results
- * card), and the progress analytics panel. The surrounding
- * `<main id="main-content">` landmark is rendered by `AppShell`, so this
- * component only provides the practice surface layout.
- *
- * Rendered visible by default (no entrance animation) so the primary
- * practice surface can never be hidden behind a JS-driven opacity transition.
- * ponytail: entrance reveal previously gated content behind GSAP opacity:0.
+ * Left column holds the question and the answer composer (input + actions);
+ * the right column holds the feedback/results card. Stacks to a single
+ * column below the `lg` breakpoint. The progress analytics panel spans the
+ * full width beneath both columns. Rendered visible by default so the
+ * primary practice surface can never be hidden behind a JS animation.
  */
 export function MainContent() {
     return (
         <div className="main-content">
-            <div className="content-stack grid grid-cols-1 gap-4" data-testid="content-stack">
-                <QuestionCard />
-                <AnswerSection />
+            <div className="practice-columns grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]" data-testid="content-stack">
+                <div className="practice-primary flex flex-col gap-4 min-w-0">
+                    <QuestionCard />
+                    <AnswerComposer />
+                </div>
+                <aside className="practice-secondary min-w-0" aria-label="Feedback">
+                    <ResultsCard />
+                </aside>
             </div>
             <ProgressPanel />
         </div>
