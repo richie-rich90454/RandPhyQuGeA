@@ -62,7 +62,7 @@ export function useCountdownTimer(options?: UseCountdownTimerOptions): UseCountd
 			stop();
 		}
 	}, [stop]);
-	const tick = useCallback(() => {
+	const tick = useCallback(function tick() {
 		if (endTimeRef.current === 0) return;
 		const now = Date.now();
 		const remainingMs = endTimeRef.current - now;
