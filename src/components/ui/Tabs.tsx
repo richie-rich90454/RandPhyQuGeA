@@ -147,11 +147,13 @@ export const TabsList=forwardRef<HTMLDivElement, TabsListProps>(function TabsLis
 	return (
 		<TabsListContext.Provider value={listCtx}>
 			<div
-				ref={node => {
-					ctx.listRef.current=node;
-					if (typeof ref === "function") ref(node);
-					else if (ref) ref.current=node;
-				}}
+			ref={node => {
+				// Ref callbacks run at commit, not render; merging with the forwarded ref.
+				// oxlint-disable-next-line react/immutability
+				ctx.listRef.current=node;
+				if (typeof ref === "function") ref(node);
+				else if (ref) ref.current=node;
+			}}
 				role="tablist"
 				aria-label={ctx.ariaLabel}
 				onKeyDown={handleKeyDown}
