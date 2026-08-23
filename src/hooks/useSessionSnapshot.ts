@@ -45,7 +45,7 @@ export function useSessionSnapshot(): UseSessionSnapshotResult {
 		});
 	}, [snapshot, sessionService, setSession]);
 	let discard=useCallback(() => {
-		sessionService.clearSessionSnapshot();
+		void sessionService.clearSessionSnapshot();
 		setSnapshot(null);
 	}, [sessionService]);
 	return {snapshot, resume, discard};
