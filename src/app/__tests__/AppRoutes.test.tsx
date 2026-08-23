@@ -51,6 +51,10 @@ describe("AppRoutes", () => {
 			unmount();
 		}
 	});
+	it("lists registered content packs on the library screen", () => {
+		render(<AppRoutes />, {wrapper: wrapper("/library")});
+		expect(screen.getByText("Default Physics")).toBeDefined();
+	});
 	it("falls back to practice for unknown paths", () => {
 		render(<AppRoutes />, {wrapper: wrapper("/nonexistent")});
 		expect(screen.getByText("Question")).toBeDefined();
