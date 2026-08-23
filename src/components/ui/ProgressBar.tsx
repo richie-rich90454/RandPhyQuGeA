@@ -1,3 +1,4 @@
+import {cva} from "class-variance-authority";
 import {cn} from "../../lib/utils";
 export interface ProgressBarProps {
 	/** Completion percentage clamped to 0–100. */
@@ -8,6 +9,14 @@ export interface ProgressBarProps {
 	/** Accessible name for the progress bar. Defaults to "Progress". */
 	ariaLabel?: string;
 }
+const fillVariants=cva("progress-bar h-full rounded-full bg-accent-600", {
+	variants: {
+		indeterminate: {
+			true: "progress-bar-indeterminate",
+			false: "transition-all duration-200",
+		},
+	},
+});
 /**
  * Progress bar mapped to the reference `.mental-progress` track and
  * `.progress-bar` fill. Exposes `role="progressbar"` with ARIA value
@@ -26,11 +35,7 @@ export function ProgressBar({value=0, indeterminate=false, className, ariaLabel=
 			aria-valuetext={indeterminate ? undefined : `${rounded}%`}
 			aria-label={ariaLabel}
 		>
-			{indeterminate ? (
-				<div className="progress-bar progress-bar-indeterminate h-full rounded-full bg-accent-600" />
-			) : (
-				<div className="progress-bar h-full rounded-full bg-accent-600 transition-all duration-200" style={{width: `${clamped}%`}} />
-			)}
+			<div className={fillVariants({indeterminate})} style={indeterminate ? undefined : {width: `${clamped}%`}} />
 		</div>
 	);
 }
