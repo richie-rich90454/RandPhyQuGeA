@@ -10,6 +10,8 @@ import {QUESTION_TYPES} from "../../types/models";
 import type {BadgeVariant} from "../ui";
 import {questionSwap} from "../../lib/motion";
 import {useReducedMotion} from "../../hooks/useReducedMotion";
+import {questionTypeUIRegistry} from "../../questionTypes/registry";
+import "../../questionTypes/multiSelect";
 interface DifficultyMeta {
     label: string;
     variant: BadgeVariant;
@@ -38,7 +40,10 @@ export function QuestionCard() {
     const currentQuestion = usePracticeStore(selectCurrentQuestion);
     const selectedChoiceIndex = usePracticeStore(state => state.selectedChoiceIndex);
     const selectChoice = usePracticeStore(state => state.selectChoice);
+    const selectedChoiceIndices = usePracticeStore(state => state.selectedChoiceIndices);
+    const setSelectedChoiceIndices = usePracticeStore(state => state.setSelectedChoiceIndices);
     const showFeedback = usePracticeStore(state => state.showFeedback);
+    const ext = currentQuestion ? questionTypeUIRegistry.get(currentQuestion.question_type) : undefined;
     const specification = useSpecStore(state => state.specification);
     const {reducedMotion} = useReducedMotion();
     const choicesContainerRef = useRef<HTMLDivElement>(null);
@@ -48,6 +53,17 @@ export function QuestionCard() {
     const isMcq = currentQuestion?.question_type === QUESTION_TYPES.MC && currentQuestion.choices && currentQuestion.choices.length > 0;
     const hasQuestion = currentQuestion !== null;
     const choicesDisabled = !hasQuestion || showFeedback;
+    const extensionContent = ext && currentQuestion ? (
+        <>
+            <ext.Renderer question={currentQuestion} />
+            <ext.AnswerInput
+                question={currentQuestion}
+                value={selectedChoiceIndices}
+                onChange={value => setSelectedChoiceIndices(value as number[])}
+                disabled={choicesDisabled}
+            />
+        </>
+    ) : null;
     const handleChoiceKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         const choices = currentQuestion?.choices;
         if (!choices || choices.length === 0) return;
@@ -71,7 +87,7 @@ export function QuestionCard() {
             }
         }
     };
-    const content = currentQuestion ? (
+    const content = extensionContent ?? (currentQuestion ? (
         <>
             <div className="question-text">
                 <MathText text={currentQuestion.text} />
@@ -107,11 +123,11 @@ export function QuestionCard() {
             )}
         </>
     ) : (
-        <EmptyState
-            icon={<Question weight="duotone" size={48} aria-hidden="true" />}
-            title="Pick a topic and click Generate to start"
-        />
-    );
+		<EmptyState
+			icon={<Question weight="duotone" size={48} aria-hidden="true" />}
+			title="Pick a topic and click Generate to start"
+		/>
+	));
     return (
         <Card className="question-card" variant="default" padding="none">
             <CardHeader>
@@ -130,7 +146,7 @@ export function QuestionCard() {
             </CardHeader>
             <CardContent>
                 <div className="question-display" aria-live="polite" role="region" aria-label="Question display">
-                    <AnimatePresence mode="wait" initial={false}>
+                    <AnimatePresence initial={false}>
                         <motion.div
                             key={contentKey}
                             variants={reducedMotion ? undefined : questionSwap}
