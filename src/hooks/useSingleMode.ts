@@ -72,9 +72,9 @@ export function useSingleMode(): UseSingleModeReturn {
         isGeneratingRef.current = true;
         setIsGenerating(true);
         const topicId = resolveTopicId(specification, scope, shuffle, selectedTopicId);
-        const questionType = mcqEnabled ? QUESTION_TYPES.MC : undefined;
+        const inputMode = mcqEnabled ? "choice" as const : "free" as const;
         try {
-            const question = await physicsService.generateQuestion(specification, {topicId, questionType});
+            const question = await physicsService.generateQuestion(specification, {topicId, inputMode});
             const now = Date.now();
             const session: Session = {
                 id: crypto.randomUUID(),
