@@ -19,6 +19,7 @@ export interface PracticeState {
 	// UI-only state for the current question.
 	userAnswer: string;
 	selectedChoiceIndex: number;
+	selectedChoiceIndices: number[];
 	showFeedback: boolean;
 	lastResult: AnswerFeedback | null;
 	// Practice configuration (persists across session resets).
@@ -32,6 +33,7 @@ export interface PracticeState {
 	setSession: (session: Session | null) => void;
 	setUserAnswer: (answer: string) => void;
 	selectChoice: (index: number) => void;
+	setSelectedChoiceIndices: (indices: number[]) => void;
 	setShowFeedback: (show: boolean) => void;
 	setLastResult: (result: AnswerFeedback | null) => void;
 	setSelectedTopicId: (topicId: string | null) => void;
@@ -46,6 +48,7 @@ const initialSessionState = {
 	session: null as Session | null,
 	userAnswer: "",
 	selectedChoiceIndex: -1,
+	selectedChoiceIndices: [],
 	showFeedback: false,
 	lastResult: null as AnswerFeedback | null,
 };
@@ -62,6 +65,7 @@ export const usePracticeStore = create<PracticeState>()((set) => ({
 	setSession: session => set({session}),
 	setUserAnswer: answer => set({userAnswer: answer}),
 	selectChoice: index => set({selectedChoiceIndex: index}),
+	setSelectedChoiceIndices: indices => set({selectedChoiceIndices: indices}),
 	setShowFeedback: show => set({showFeedback: show}),
 	setLastResult: result => set({lastResult: result}),
 	setSelectedTopicId: topicId => set({selectedTopicId: topicId}),
@@ -70,7 +74,7 @@ export const usePracticeStore = create<PracticeState>()((set) => ({
 	setScope: scope => set({scope}),
 	setShuffle: enabled => set({shuffle: enabled}),
 	resetSession: () => set({...initialSessionState}),
-	resetAnswerUi: () => set({userAnswer: "", selectedChoiceIndex: -1, showFeedback: false, lastResult: null}),
+	resetAnswerUi: () => set({userAnswer: "", selectedChoiceIndex: -1, selectedChoiceIndices: [], showFeedback: false, lastResult: null}),
 }));
 /** Derive the current question from the active session. */
 export function selectCurrentQuestion(state: PracticeState): GeneratedQuestion | null {
