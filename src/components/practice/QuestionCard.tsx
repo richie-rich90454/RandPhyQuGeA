@@ -12,6 +12,7 @@ import {questionSwap} from "../../lib/motion";
 import {useReducedMotion} from "../../hooks/useReducedMotion";
 import {questionTypeUIRegistry} from "../../questionTypes/registry";
 import "../../questionTypes/multiSelect";
+import "../../questionTypes/ordering";
 interface DifficultyMeta {
     label: string;
     variant: BadgeVariant;
