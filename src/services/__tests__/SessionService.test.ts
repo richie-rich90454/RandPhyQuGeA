@@ -212,13 +212,13 @@ describe("SessionService", () => {
 			physics.generateBatch.mockResolvedValue([original]);
 			physics.generateQuestion.mockResolvedValue(regenerated);
 			let session=await service.startSession(emptySpec(), makeConfig());
-			let result=await service.regenerateCurrentQuestionAs("MC");
+			let result=await service.regenerateCurrentQuestionAs("choice");
 			expect(physics.generateQuestion).toHaveBeenCalledWith(emptySpec(), {
 				topicId: "t1",
 				skillId: "s1",
 				minDifficulty: 2,
 				maxDifficulty: 2,
-				questionType: "MC",
+				inputMode: "choice",
 			});
 			expect(result).toBe(regenerated);
 			expect(session.questions[0]).toBe(regenerated);
@@ -233,13 +233,13 @@ describe("SessionService", () => {
 			physics.generateBatch.mockResolvedValue([original]);
 			physics.generateQuestion.mockResolvedValue(regenerated);
 			let session=await service.startSession(emptySpec(), makeConfig());
-			let result=await service.regenerateCurrentQuestionAs("SA");
+			let result=await service.regenerateCurrentQuestionAs("free");
 			expect(physics.generateQuestion).toHaveBeenCalledWith(emptySpec(), {
 				topicId: "t2",
 				skillId: "s2",
 				minDifficulty: 3,
 				maxDifficulty: 3,
-				questionType: "SA",
+				inputMode: "free",
 			});
 			expect(result).toBe(regenerated);
 			expect(session.questions[0]).toBe(regenerated);
@@ -249,7 +249,7 @@ describe("SessionService", () => {
 			let physics=new MockPhysicsService();
 			let analytics=new MockAnalyticsService();
 			let service=new SessionService(physics, analytics);
-			await expect(service.regenerateCurrentQuestionAs("MC")).rejects.toThrow("No active session.");
+			await expect(service.regenerateCurrentQuestionAs("choice")).rejects.toThrow("No active session.");
 		});
 		it("throws when there is no current question", async () => {
 			let physics=new MockPhysicsService();
@@ -257,7 +257,7 @@ describe("SessionService", () => {
 			let service=new SessionService(physics, analytics);
 			physics.generateBatch.mockResolvedValue([]);
 			await service.startSession(emptySpec(), makeConfig({questionCount: 0}));
-			await expect(service.regenerateCurrentQuestionAs("MC")).rejects.toThrow("No current question.");
+			await expect(service.regenerateCurrentQuestionAs("choice")).rejects.toThrow("No current question.");
 		});
 		it("resets questionStartTime after regeneration", async () => {
 			let physics=new MockPhysicsService();
@@ -268,7 +268,7 @@ describe("SessionService", () => {
 			let session=await service.startSession(emptySpec(), makeConfig());
 			let startTime=session.questionStartTime;
 			vi.advanceTimersByTime(1500);
-			await service.regenerateCurrentQuestionAs("MC");
+			await service.regenerateCurrentQuestionAs("choice");
 			expect(session.questionStartTime).toBeGreaterThan(startTime);
 			expect(session.questionStartTime).toBe(Date.now());
 		});
@@ -394,3 +394,4 @@ describe("SessionService", () => {
 		});
 	});
 });
+

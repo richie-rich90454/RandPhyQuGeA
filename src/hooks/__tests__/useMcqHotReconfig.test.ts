@@ -5,9 +5,8 @@ import {ServiceProvider} from "../../components/providers/ServiceProvider";
 import {ServiceContainer} from "../../services/container";
 import {useMcqHotReconfig} from "../useMcqHotReconfig";
 import {usePracticeStore} from "../../stores/practiceStore";
-import {QUESTION_TYPES} from "../../types/models";
 import type {IPhysicsService, ISessionService, IAnalyticsService, IExportService, ISpecService, Session, SessionSnapshot, SessionConfig, WeakTopic, SessionSummary, SpecValidationResult} from "../../services/contracts";
-import type {GeneratedQuestion, PracticeResult, QuestionType, Specification, ExportFormat, FormulaEntry} from "../../types/models";
+import type {GeneratedQuestion, PracticeResult, Specification, ExportFormat, FormulaEntry} from "../../types/models";
 import type {StreakData} from "../../services/streakService";
 function makeQuestion(overrides: Partial<GeneratedQuestion> = {}): GeneratedQuestion {
 	return {
@@ -127,7 +126,7 @@ class FakeSessionService implements ISessionService {
 		return false;
 	});
 	public async appendQuestion(): Promise<void> {}
-	public regenerateCurrentQuestionAs=vi.fn<(_questionType: QuestionType) => Promise<GeneratedQuestion>>(async () => makeQuestion());
+	public regenerateCurrentQuestionAs=vi.fn<(_inputMode: "choice" | "free") => Promise<GeneratedQuestion>>(async () => makeQuestion());
 	public finishSession=vi.fn<() => Promise<PracticeResult[]>>(async () => {
 		return [];
 	});
@@ -161,7 +160,7 @@ beforeEach(() => {
 	usePracticeStore.setState(usePracticeStore.getInitialState());
 });
 describe("useMcqHotReconfig", () => {
-	it("toggling mcqEnabled from false to true calls regenerateCurrentQuestionAs(MC) and resets the answer UI", async () => {
+	it("toggling mcqEnabled from false to true calls regenerateCurrentQuestionAs with choice input and resets the answer UI", async () => {
 		const sessionService=new FakeSessionService();
 		const session=makeSession({questions: [makeQuestion({question_type: "SA"})]});
 		sessionService.session=session;
@@ -178,14 +177,14 @@ describe("useMcqHotReconfig", () => {
 			usePracticeStore.setState({mcqEnabled: true});
 		});
 		await waitFor(() => {
-			expect(sessionService.regenerateCurrentQuestionAs).toHaveBeenCalledWith(QUESTION_TYPES.MC);
+			expect(sessionService.regenerateCurrentQuestionAs).toHaveBeenCalledWith("choice");
 			expect(usePracticeStore.getState().userAnswer).toBe("");
 			expect(usePracticeStore.getState().selectedChoiceIndex).toBe(-1);
 			expect(usePracticeStore.getState().showFeedback).toBe(false);
 			expect(usePracticeStore.getState().lastResult).toBeNull();
 		});
 	});
-	it("toggling mcqEnabled from true to false calls regenerateCurrentQuestionAs(SA)", async () => {
+	it("toggling mcqEnabled from true to false calls regenerateCurrentQuestionAs with free input", async () => {
 		const sessionService=new FakeSessionService();
 		const session=makeSession({questions: [makeQuestion({question_type: "MC"})]});
 		sessionService.session=session;
@@ -195,14 +194,14 @@ describe("useMcqHotReconfig", () => {
 			usePracticeStore.setState({mcqEnabled: false});
 		});
 		await waitFor(() => {
-			expect(sessionService.regenerateCurrentQuestionAs).toHaveBeenCalledWith(QUESTION_TYPES.SA);
+			expect(sessionService.regenerateCurrentQuestionAs).toHaveBeenCalledWith("free");
 		});
 	});
-	it("does not regenerate when the current question is already the target type", async () => {
+	it("does not regenerate when the current question already has the target input mode", async () => {
 		const sessionService=new FakeSessionService();
-		const session=makeSession({questions: [makeQuestion({question_type: "MC"})]});
+		const session=makeSession({questions: [makeQuestion({question_type: "MC", input_mode: "choice"})]});
 		sessionService.session=session;
-		usePracticeStore.setState({session, mcqEnabled: false});
+		usePracticeStore.setState({session, mcqEnabled: true});
 		renderHook(() => useMcqHotReconfig(), {wrapper: createWrapper(sessionService)});
 		await act(async () => {
 			usePracticeStore.setState({mcqEnabled: true});
@@ -223,3 +222,6 @@ describe("useMcqHotReconfig", () => {
 		});
 	});
 });
+
+
+

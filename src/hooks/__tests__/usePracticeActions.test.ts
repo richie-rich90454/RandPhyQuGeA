@@ -8,7 +8,7 @@ import {usePracticeStore} from "../../stores/practiceStore";
 import {useProgressStore} from "../../stores/progressStore";
 import {useUiStore} from "../../stores/uiStore";
 import type {IPhysicsService, ISessionService, IAnalyticsService, IExportService, ISpecService, Session, SessionSnapshot, SessionConfig, WeakTopic, SessionSummary, SpecValidationResult} from "../../services/contracts";
-import type {GeneratedQuestion, PracticeResult, QuestionType, Specification, ExportFormat, FormulaEntry} from "../../types/models";
+import type {GeneratedQuestion, PracticeResult, Specification, ExportFormat, FormulaEntry} from "../../types/models";
 import type {StreakData} from "../../services/streakService";
 function makeQuestion(overrides: Partial<GeneratedQuestion> = {}): GeneratedQuestion {
 	return {
@@ -131,7 +131,7 @@ class FakeSessionService implements ISessionService {
 		return false;
 	}
 	public async appendQuestion(): Promise<void> {}
-	public async regenerateCurrentQuestionAs(_questionType: QuestionType): Promise<GeneratedQuestion> {
+	public async regenerateCurrentQuestionAs(_inputMode: "choice" | "free"): Promise<GeneratedQuestion> {
 		return makeQuestion();
 	}
 	public async finishSession(): Promise<PracticeResult[]> {
@@ -291,3 +291,5 @@ describe("usePracticeActions", () => {
 		expect(sessionService.submitAnswer).toHaveBeenCalledTimes(1);
 	});
 });
+
+

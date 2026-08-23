@@ -73,7 +73,7 @@ class FakeSessionService implements ISessionService {
 		return false;
 	}
 	public async appendQuestion(): Promise<void> {}
-	public async regenerateCurrentQuestionAs(_questionType: import("../../types/models").QuestionType): Promise<import("../../types/models").GeneratedQuestion> {
+	public async regenerateCurrentQuestionAs(_inputMode: "choice" | "free"): Promise<import("../../types/models").GeneratedQuestion> {
 		return {id: "q1", topic_id: "t1", skill_id: "s1", question_type: "SA", difficulty: 1, text: "text", answer: "42", solution_text: "", solution_latex: "", variables: {}};
 	}
 	public async finishSession(): Promise<import("../../types/models").PracticeResult[]> {
@@ -106,3 +106,4 @@ describe("useServices", () => {
 		expect(() => renderHook(() => useServices())).toThrow("useServices must be used within a ServiceProvider.");
 	});
 });
+
