@@ -1,9 +1,12 @@
+import {clsx, type ClassValue} from "clsx";
+import {twMerge} from "tailwind-merge";
 import type {Specification, Topic} from "../types/models";
 /**
- * Join truthy class names into a single string.
+ * Merge conditional class names, resolving Tailwind conflicts
+ * (shadcn/ui convention).
  */
-export function cn(...classes: (string | false | null | undefined)[]): string {
-    return classes.filter(Boolean).join(" ");
+export function cn(...inputs: ClassValue[]): string {
+	return twMerge(clsx(inputs));
 }
 /**
  * Look up the topic name for a given topic id from the parsed specification.
