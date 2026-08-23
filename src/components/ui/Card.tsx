@@ -1,4 +1,5 @@
 import {forwardRef, type ReactNode, type ElementType, type ComponentPropsWithoutRef, type ComponentRef, type ReactElement, type Ref, type HTMLAttributes} from "react";
+import {cva} from "class-variance-authority";
 import {cn} from "../../lib/utils";
 /** Visual style of a card surface. */
 export type CardVariant="default" | "hover" | "filled" | "outline" | "layer-02";
@@ -19,20 +20,25 @@ export interface CardOwnProps {
 }
 /** Polymorphic Card props. */
 export type CardProps<T extends ElementType="div">=CardOwnProps & Omit<ComponentPropsWithoutRef<T>, keyof CardOwnProps>;
-const variantStyles: Record<CardVariant, string>={
-	default: "bg-surface border border-border shadow-rest",
-	hover: "bg-surface border border-border shadow-rest transition-all duration-normal ease-standard hover:-translate-y-0.5 hover:shadow-hover",
-	filled: "bg-surface-elevated border border-border shadow-rest",
-	outline: "bg-transparent border border-border",
-	"layer-02": "bg-surface-elevated border border-border shadow-rest",
-};
-const paddingStyles: Record<CardPadding, string>={
-	none: "p-0",
-	sm: "p-2",
-	md: "p-3",
-	lg: "p-4",
-	xl: "p-5",
-};
+const cardVariants=cva("card relative overflow-hidden rounded-lg", {
+	variants: {
+		variant: {
+			default: "bg-surface border border-border shadow-rest",
+			hover: "bg-surface border border-border shadow-rest transition-all duration-normal ease-standard hover:-translate-y-0.5 hover:shadow-hover",
+			filled: "bg-surface-elevated border border-border shadow-rest",
+			outline: "bg-transparent border border-border",
+			"layer-02": "bg-surface-elevated border border-border shadow-rest",
+		},
+		padding: {
+			none: "p-0",
+			sm: "p-2",
+			md: "p-3",
+			lg: "p-4",
+			xl: "p-5",
+		},
+	},
+	defaultVariants: {variant: "default", padding: "md"},
+});
 /**
  * Polymorphic surface container with variants, padding, and design-token styling.
  *
@@ -45,8 +51,7 @@ export const Card=forwardRef<HTMLElement, CardProps<ElementType>>(function Card(
 	ref,
 ) {
 	const Component=as || "div";
-	const base="card relative overflow-hidden rounded-lg";
-	return <Component ref={ref as Ref<ComponentRef<typeof Component>>} className={cn(base, variantStyles[variant], paddingStyles[padding], className)} {...props}>{children}</Component>;
+	return <Component ref={ref as Ref<ComponentRef<typeof Component>>} className={cn(cardVariants({variant, padding}), className)} {...props}>{children}</Component>;
 }) as <T extends ElementType="div">(props: CardProps<T> & {ref?: Ref<ComponentRef<T>>}) => ReactElement | null;
 export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
 	/** Header content. */
