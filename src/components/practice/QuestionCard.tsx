@@ -1,18 +1,17 @@
-import {useMemo, useRef, type KeyboardEvent} from "react";
+import {useMemo} from "react";
 import {motion, AnimatePresence} from "framer-motion";
 import {Question, Barbell} from "@phosphor-icons/react";
 import {usePracticeStore, selectCurrentQuestion} from "../../stores/practiceStore";
 import {useSpecStore} from "../../stores/specStore";
-import {findTopicName, choiceLetter} from "../../lib/utils";
+import {findTopicName} from "../../lib/utils";
 import {Card, CardHeader, CardTitle, CardContent, EmptyState, Badge} from "../ui";
-import {MathText} from "../MathText";
-import {QUESTION_TYPES} from "../../types/models";
 import type {BadgeVariant} from "../ui";
 import {questionSwap} from "../../lib/motion";
 import {useReducedMotion} from "../../hooks/useReducedMotion";
 import {questionTypeUIRegistry} from "../../questionTypes/registry";
-import "../../questionTypes/multiSelect";
-import "../../questionTypes/ordering";
+// Side-effect imports register every built-in question type.
+// oxlint-disable-next-line import/no-unassigned-import
+import "../../questionTypes/index";
 interface DifficultyMeta {
     label: string;
     variant: BadgeVariant;
@@ -39,22 +38,17 @@ function getDifficultyMeta(difficulty: number): DifficultyMeta {
  */
 export function QuestionCard() {
     const currentQuestion = usePracticeStore(selectCurrentQuestion);
-    const selectedChoiceIndex = usePracticeStore(state => state.selectedChoiceIndex);
-    const selectChoice = usePracticeStore(state => state.selectChoice);
     const selectedChoiceIndices = usePracticeStore(state => state.selectedChoiceIndices);
     const setSelectedChoiceIndices = usePracticeStore(state => state.setSelectedChoiceIndices);
     const showFeedback = usePracticeStore(state => state.showFeedback);
-    const ext = currentQuestion ? questionTypeUIRegistry.get(currentQuestion.question_type) : undefined;
     const specification = useSpecStore(state => state.specification);
     const {reducedMotion} = useReducedMotion();
-    const choicesContainerRef = useRef<HTMLDivElement>(null);
     const topicName = useMemo(() => findTopicName(specification, currentQuestion?.topic_id), [specification, currentQuestion?.topic_id]);
     const difficultyMeta = useMemo(() => currentQuestion ? getDifficultyMeta(currentQuestion.difficulty) : null, [currentQuestion]);
     const contentKey = currentQuestion ? currentQuestion.id : "empty";
-    const isMcq = currentQuestion?.question_type === QUESTION_TYPES.MC && currentQuestion.choices && currentQuestion.choices.length > 0;
-    const hasQuestion = currentQuestion !== null;
-    const choicesDisabled = !hasQuestion || showFeedback;
-    const extensionContent = ext && currentQuestion ? (
+    const ext = currentQuestion ? questionTypeUIRegistry.get(currentQuestion.question_type) : undefined;
+    const choicesDisabled = !currentQuestion || showFeedback;
+    const content = ext && currentQuestion ? (
         <>
             <ext.Renderer question={currentQuestion} />
             <ext.AnswerInput
@@ -64,71 +58,14 @@ export function QuestionCard() {
                 disabled={choicesDisabled}
             />
         </>
-    ) : null;
-    const handleChoiceKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        const choices = currentQuestion?.choices;
-        if (!choices || choices.length === 0) return;
-        const count = choices.length;
-        const currentIndex = selectedChoiceIndex >= 0 ? selectedChoiceIndex : -1;
-        let nextIndex: number | null = null;
-        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-            nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % count;
-        } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-            nextIndex = currentIndex < 0 ? count - 1 : (currentIndex - 1 + count) % count;
-        }
-        if (nextIndex !== null) {
-            event.preventDefault();
-            selectChoice(nextIndex);
-            const container = choicesContainerRef.current;
-            if (container) {
-                requestAnimationFrame(() => {
-                    const target = container.querySelector<HTMLButtonElement>(`[data-choice-index="${nextIndex}"]`);
-                    target?.focus();
-                });
-            }
-        }
-    };
-    const content = extensionContent ?? (currentQuestion ? (
-        <>
-            <div className="question-text">
-                <MathText text={currentQuestion.text} />
-            </div>
-            {isMcq && currentQuestion.choices && (
-                <div
-                    ref={choicesContainerRef}
-                    className="choices-container question-choices"
-                    id="mcq-choices-container"
-                    role="radiogroup"
-                    aria-label="Answer choices"
-                    onKeyDown={handleChoiceKeyDown}
-                >
-                    {currentQuestion.choices.map((choice, index) => (
-                        <button
-                            key={`${currentQuestion.id}-choice-${index}`}
-                            type="button"
-                            role="radio"
-                            aria-checked={selectedChoiceIndex === index}
-                            tabIndex={selectedChoiceIndex === index ? 0 : -1}
-                            data-choice-index={index}
-                            className={selectedChoiceIndex === index ? "choice-button selected" : "choice-button"}
-                            disabled={choicesDisabled}
-                            onClick={() => selectChoice(index)}
-                        >
-                            <span className="choice-letter" aria-hidden="true">{choiceLetter(index)}</span>
-                            <span className="choice-text">
-                                <MathText text={choice} />
-                            </span>
-                        </button>
-                    ))}
-                </div>
-            )}
-        </>
+    ) : currentQuestion ? (
+        <div className="question-text">{currentQuestion.text}</div>
     ) : (
-		<EmptyState
-			icon={<Question weight="duotone" size={48} aria-hidden="true" />}
-			title="Pick a topic and click Generate to start"
-		/>
-	));
+        <EmptyState
+            icon={<Question weight="duotone" size={48} aria-hidden="true" />}
+            title="Pick a topic and click Generate to start"
+        />
+    );
     return (
         <Card className="question-card" variant="default" padding="none">
             <CardHeader>
