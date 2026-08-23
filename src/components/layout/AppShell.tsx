@@ -1,24 +1,19 @@
-import {Children} from "react";
 import type {ReactNode} from "react";
 import pkg from "../../../package.json";
 import {AppTopBar} from "./AppTopBar";
 export interface AppShellProps {
-	/** Practice surface composed inside the main landmark. */
+	/** Screen content rendered inside the main landmark. */
 	children?: ReactNode;
 }
 /**
  * Application shell layout.
  *
- * Renders a skip-link, a subtle fixed mesh/gradient background, a clean
- * top navigation bar with the app wordmark and global actions, the control
- * toolbar, a `<main id="main-content">` landmark, and a compact footer.
- * The first child passed to the shell is treated as the control toolbar; the
- * remaining children render inside the main landmark.
+ * Renders a skip-link, a subtle fixed mesh/gradient background, the top
+ * navigation bar with the app wordmark and global actions, the
+ * `<main id="main-content">` landmark, and a compact footer. Screens own
+ * their full layout (including any toolbars) inside the main landmark.
  */
 export function AppShell({children}: AppShellProps) {
-	const childArray=Children.toArray(children);
-	const toolbar=childArray[0];
-	const rest=childArray.slice(1);
 	return (
 		<>
 			<a href="#main-content" className="skip-link">
@@ -31,9 +26,8 @@ export function AppShell({children}: AppShellProps) {
 			<div className="app-container">
 				<AppTopBar />
 				<div className="app-content">
-					{toolbar}
 					<main id="main-content" className="app-main" tabIndex={-1} aria-label="Main content">
-						{rest}
+						{children}
 					</main>
 				</div>
 				<footer className="app-footer">
