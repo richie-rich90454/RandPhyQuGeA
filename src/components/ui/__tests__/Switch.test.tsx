@@ -1,10 +1,13 @@
 import {describe, it, expect, vi} from "vitest";
 import {fireEvent, render, screen} from "@testing-library/react";
 import {Switch} from "../Switch";
-function getSwitch(): HTMLInputElement {
+// Adjusted internals for Radix migration: the switch is now a Radix SwitchRoot
+// button (role="switch"), so checked state is read via aria-checked instead of
+// the native .checked property.
+function getSwitch(): HTMLButtonElement {
 	const element=screen.getByRole("switch");
 	expect(element).toBeDefined();
-	return element as HTMLInputElement;
+	return element as HTMLButtonElement;
 }
 describe("Switch", () => {
 	it("renders a switch with accessible label", () => {
@@ -22,12 +25,10 @@ describe("Switch", () => {
 	it("toggles checked state when clicked", () => {
 		render(<Switch label="Airplane mode" />);
 		const switchElement=getSwitch();
-		expect(switchElement.checked).toBe(false);
+		expect(switchElement.getAttribute("aria-checked")).toBe("false");
 		fireEvent.click(switchElement);
-		expect(switchElement.checked).toBe(true);
 		expect(switchElement.getAttribute("aria-checked")).toBe("true");
 		fireEvent.click(switchElement);
-		expect(switchElement.checked).toBe(false);
 		expect(switchElement.getAttribute("aria-checked")).toBe("false");
 	});
 	it("calls onCheckedChange with the new state", () => {
@@ -43,13 +44,13 @@ describe("Switch", () => {
 	});
 	it("supports controlled checked state", () => {
 		const {rerender}=render(<Switch label="Airplane mode" checked={false} onCheckedChange={() => {}} />);
-		expect(getSwitch().checked).toBe(false);
+		expect(getSwitch().getAttribute("aria-checked")).toBe("false");
 		rerender(<Switch label="Airplane mode" checked={true} onCheckedChange={() => {}} />);
-		expect(getSwitch().checked).toBe(true);
+		expect(getSwitch().getAttribute("aria-checked")).toBe("true");
 	});
 	it("respects defaultChecked", () => {
 		render(<Switch label="Airplane mode" defaultChecked />);
-		expect(getSwitch().checked).toBe(true);
+		expect(getSwitch().getAttribute("aria-checked")).toBe("true");
 	});
 	it("does not toggle when disabled", () => {
 		const handleChange=vi.fn<(checked: boolean) => void>();

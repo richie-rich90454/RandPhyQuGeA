@@ -1,55 +1,91 @@
 import {describe, it, expect, vi} from "vitest";
+import {useState} from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import {Slider} from "../Slider";
-function renderSlider(props = {}) {
-	return render(<Slider min={1} max={7} value={[2, 5]} onChange={vi.fn<(value: [number, number]) => void>()} {...props} />);
+import {Slider, type SliderProps} from "../Slider";
+// jsdom lacks ResizeObserver, required by @radix-ui/react-slider's use-size.
+class ResizeObserverStub {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
 }
-function getSliders(): [HTMLInputElement, HTMLInputElement] {
-	const sliders=screen.getAllByRole<HTMLInputElement>("slider");
+if (!("ResizeObserver" in globalThis)) {
+	(globalThis as {ResizeObserver: unknown}).ResizeObserver=ResizeObserverStub;
+}
+// Adjusted internals for Radix migration:
+// - thumbs are Radix SliderThumb spans (role="slider"), not native range inputs;
+// - interaction is keyboard-based and requires focusing a thumb first
+//   (Radix steps valueIndexToChangeRef set on focus);
+// - the slider is controlled through a stateful harness, matching how
+//   consumers bind it to store state;
+// - the >=1 unit gap is enforced natively by Radix (minStepsBetweenThumbs),
+//   so colliding steps are rejected without firing onChange;
+// - min-thumb label association is via aria-label instead of <label htmlFor>.
+function renderSlider(props: Partial<SliderProps> = {}) {
+	const handleChange=vi.fn<(value: [number, number]) => void>();
+	function Harness() {
+		const [value, setValue]=useState<[number, number]>(props.value ?? [2, 5]);
+		return <Slider min={1} max={7} {...props} value={value} onChange={next => {
+			handleChange(next);
+			setValue(next);
+		}} />;
+	}
+	const view=render(<Harness />);
+	return {handleChange, unmount: view.unmount};
+}
+function getSliders(): [HTMLElement, HTMLElement] {
+	const sliders=screen.getAllByRole<HTMLElement>("slider");
 	expect(sliders.length).toBe(2);
 	return [sliders[0]!, sliders[1]!];
 }
 describe("Slider", () => {
-	it("renders two range inputs", () => {
+	it("renders two slider thumbs", () => {
 		renderSlider();
-		const sliders=getSliders();
-		expect(sliders.length).toBe(2);
-		expect(sliders[0]?.getAttribute("type")).toBe("range");
-		expect(sliders[1]?.getAttribute("type")).toBe("range");
+		expect(getSliders().length).toBe(2);
 	});
 	it("prevents min from equaling or exceeding max when adjacent", () => {
-		const handleChange=vi.fn<(value: [number, number]) => void>();
-		renderSlider({min: 1, max: 2, value: [1, 2], onChange: handleChange});
+		const {handleChange, unmount}=renderSlider({min: 1, max: 2, value: [1, 2]});
 		const sliders=getSliders();
-		fireEvent.change(sliders[0], {target: {value: "2"}});
-		expect(handleChange).toHaveBeenCalledWith([1, 2]);
-	});
-	it("prevents max from equaling or falling below min when adjacent", () => {
-		const handleChange=vi.fn<(value: [number, number]) => void>();
-		renderSlider({min: 1, max: 2, value: [1, 2], onChange: handleChange});
-		const sliders=getSliders();
-		fireEvent.change(sliders[1], {target: {value: "1"}});
-		expect(handleChange).toHaveBeenCalledWith([1, 2]);
+		sliders[0].focus();
+		fireEvent.keyDown(sliders[0], {key: "ArrowRight"});
+		expect(handleChange).not.toHaveBeenCalled();
+		expect(sliders[0].getAttribute("aria-valuenow")).toBe("1");
+		unmount();
+		const second=renderSlider({min: 1, max: 2, value: [1, 2]});
+		const sliders2=getSliders();
+		sliders2[1].focus();
+		fireEvent.keyDown(sliders2[1], {key: "ArrowLeft"});
+		expect(second.handleChange).not.toHaveBeenCalled();
+		expect(sliders2[1].getAttribute("aria-valuenow")).toBe("2");
 	});
 	it("maintains at least one unit gap for wider ranges", () => {
-		const handleChange=vi.fn<(value: [number, number]) => void>();
-		renderSlider({min: 1, max: 10, value: [3, 7], onChange: handleChange});
+		const {handleChange, unmount}=renderSlider({min: 1, max: 10, value: [3, 7]});
 		const sliders=getSliders();
-		fireEvent.change(sliders[0], {target: {value: "8"}});
-		expect(handleChange).toHaveBeenCalledWith([6, 7]);
-		handleChange.mockClear();
-		fireEvent.change(sliders[1], {target: {value: "2"}});
-		expect(handleChange).toHaveBeenCalledWith([3, 4]);
+		sliders[0].focus();
+		for (let i = 0; i < 4; i++) {
+			fireEvent.keyDown(sliders[0], {key: "ArrowRight"});
+		}
+		expect(handleChange).toHaveBeenLastCalledWith([6, 7]);
+		expect(sliders[0].getAttribute("aria-valuenow")).toBe("6");
+		unmount();
+		const second=renderSlider({min: 1, max: 10, value: [3, 7]});
+		const sliders2=getSliders();
+		sliders2[1].focus();
+		for (let i = 0; i < 4; i++) {
+			fireEvent.keyDown(sliders2[1], {key: "ArrowLeft"});
+		}
+		expect(second.handleChange).toHaveBeenLastCalledWith([3, 4]);
+		expect(sliders2[1].getAttribute("aria-valuenow")).toBe("4");
 	});
 	it("calls onChange with new values", () => {
-		const handleChange=vi.fn<(value: [number, number]) => void>();
-		renderSlider({onChange: handleChange});
+		const {handleChange}=renderSlider();
 		const sliders=getSliders();
-		fireEvent.change(sliders[0], {target: {value: "3"}});
+		sliders[0].focus();
+		fireEvent.keyDown(sliders[0], {key: "ArrowRight"});
 		expect(handleChange).toHaveBeenCalledWith([3, 5]);
 		handleChange.mockClear();
-		fireEvent.change(sliders[1], {target: {value: "6"}});
-		expect(handleChange).toHaveBeenCalledWith([2, 6]);
+		sliders[1].focus();
+		fireEvent.keyDown(sliders[1], {key: "ArrowLeft"});
+		expect(handleChange).toHaveBeenCalledWith([3, 4]);
 	});
 	it("exposes aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext", () => {
 		renderSlider({min: 1, max: 7, value: [2, 5]});
@@ -63,12 +99,11 @@ describe("Slider", () => {
 		expect(sliders[1]?.getAttribute("aria-valuenow")).toBe("5");
 		expect(sliders[1]?.getAttribute("aria-valuetext")).toBe("Maximum value 5");
 	});
-	it("renders label and associates it with the min input", () => {
+	it("renders label and associates it with the min thumb via aria-label", () => {
 		renderSlider({label: "Difficulty"});
-		const input=screen.getByLabelText("Difficulty") as HTMLInputElement;
+		const input=screen.getByRole("slider", {name: "Minimum Difficulty"}) as HTMLElement;
 		expect(input).toBeDefined();
-		const label=screen.getByText("Difficulty") as HTMLLabelElement;
-		expect(label.htmlFor).toBe(input.id);
+		expect(screen.getByText("Difficulty")).toBeDefined();
 	});
 	it("renders error message and sets aria-invalid", () => {
 		renderSlider({error: "Invalid range", label: "Difficulty"});
@@ -100,12 +135,11 @@ describe("Slider", () => {
 		expect(track.style.width).toBe("50%");
 	});
 	it("collapses both values when min equals max in props", () => {
-		const handleChange=vi.fn<(value: [number, number]) => void>();
-		renderSlider({min: 5, max: 5, value: [5, 5], onChange: handleChange});
+		const {handleChange}=renderSlider({min: 5, max: 5, value: [5, 5]});
 		const sliders=getSliders();
 		expect(sliders[0]?.getAttribute("aria-valuenow")).toBe("5");
 		expect(sliders[1]?.getAttribute("aria-valuenow")).toBe("5");
-		fireEvent.change(sliders[0], {target: {value: "6"}});
+		fireEvent.keyDown(sliders[0], {key: "ArrowRight"});
 		expect(handleChange).not.toHaveBeenCalled();
 	});
 });

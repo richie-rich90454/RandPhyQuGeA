@@ -1,7 +1,10 @@
 import {describe, it, expect, vi} from "vitest";
-import {render, screen, fireEvent} from "@testing-library/react";
+import {render, screen, fireEvent, within} from "@testing-library/react";
 import {type ChangeEvent} from "react";
 import {Select} from "../Select";
+// Adjusted internals for Radix migration: the visual Radix trigger repeats the
+// selected option's label, so option-text assertions are scoped to the
+// accessible native <select> (role="combobox").
 const options=[
 	{value: "a", label: "Option A"},
 	{value: "b", label: "Option B"},
@@ -15,9 +18,9 @@ describe("Select", () => {
 		render(<Select options={options} />);
 		const select=getSelect();
 		expect(select).toBeDefined();
-		expect(screen.getByText("Option A")).toBeDefined();
-		expect(screen.getByText("Option B")).toBeDefined();
-		expect(screen.getByText("Option C")).toBeDefined();
+		expect(within(select).getByText("Option A")).toBeDefined();
+		expect(within(select).getByText("Option B")).toBeDefined();
+		expect(within(select).getByText("Option C")).toBeDefined();
 	});
 	it("associates label with select via htmlFor/id", () => {
 		render(<Select label="Topic" options={options} />);
