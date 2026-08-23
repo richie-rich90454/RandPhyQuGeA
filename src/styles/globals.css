@@ -1,7 +1,7 @@
 @import "katex/dist/katex.min.css";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+@custom-variant dark (&:where(.dark, .dark *));
 :root {
 	/* Neutral scale (slate) */
 	--neutral-50: #f8fafc;
@@ -168,7 +168,10 @@
 }
 @layer utilities {
 	/* Micro-interaction primitives */
-	.interactive {
+	.interactive,
+	.pressable,
+	.hover-lift,
+	.hover-surface {
 		transition:
 			transform var(--duration-fast) var(--easing-standard),
 			box-shadow var(--duration-fast) var(--easing-standard),
@@ -176,14 +179,8 @@
 			background-color var(--duration-fast) var(--easing-standard),
 			color var(--duration-fast) var(--easing-standard);
 	}
-	.pressable {
-		@apply interactive;
-	}
 	.pressable:active:not(:disabled) {
 		transform: scale(var(--press-scale));
-	}
-	.hover-lift {
-		@apply interactive;
 	}
 	.hover-lift:hover:not(:disabled) {
 		transform: translateY(var(--lift-translate));
@@ -191,9 +188,6 @@
 	}
 	.hover-lift:active:not(:disabled) {
 		transform: translateY(0) scale(var(--press-scale));
-	}
-	.hover-surface {
-		@apply interactive;
 	}
 	.hover-surface:hover:not(:disabled) {
 		background-color: var(--surface-elevated);
