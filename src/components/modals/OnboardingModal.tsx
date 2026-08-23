@@ -91,8 +91,10 @@ export function OnboardingModal() {
 	}, [stepIndex, goToStep]);
 	useEffect(() => {
 		if (!isOpen) {
-			setStepIndex(0);
-			setDirection(0);
+			queueMicrotask(() => {
+				setStepIndex(0);
+				setDirection(0);
+			});
 			return;
 		}
 		const handleKeyDown=(event: KeyboardEvent) => {
