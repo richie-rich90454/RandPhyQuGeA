@@ -4,6 +4,7 @@ import {useProgressStore} from "../stores/progressStore";
 import {useUiStore} from "../stores/uiStore";
 import {useServices} from "./useServices";
 import type {PracticeMode} from "../types/models";
+import {QUESTION_TYPES} from "../types/models";
 export interface UsePracticeActionsOptions {
 	/** Restrict checking to a specific mode. Omit to accept any active mode. */
 	mode?: PracticeMode;
@@ -45,8 +46,9 @@ export function usePracticeActions(options: UsePracticeActionsOptions = {}): Use
 		if (isSubmittingRef.current) return;
 		isSubmittingRef.current=true;
 		try {
+			const answerArg=currentQuestion.question_type===QUESTION_TYPES.MS ? store.selectedChoiceIndices.join(",") : store.userAnswer;
 			const result=await sessionServiceRef.current.submitAnswer(
-				store.userAnswer,
+				answerArg,
 				store.selectedChoiceIndex>=0 ? store.selectedChoiceIndex : undefined,
 			);
 			useProgressStore.getState().addResults([result]);
