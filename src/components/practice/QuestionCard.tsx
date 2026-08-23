@@ -8,7 +8,7 @@ import {Card, CardHeader, CardTitle, CardContent, EmptyState, Badge} from "../ui
 import type {BadgeVariant} from "../ui";
 import {questionSwap} from "../../lib/motion";
 import {useReducedMotion} from "../../hooks/useReducedMotion";
-import {questionTypeUIRegistry} from "../../questionTypes/registry";
+import {resolveExtension} from "../../questionTypes/registry";
 // Side-effect imports register every built-in question type.
 // oxlint-disable-next-line import/no-unassigned-import
 import "../../questionTypes/index";
@@ -46,7 +46,7 @@ export function QuestionCard() {
     const topicName = useMemo(() => findTopicName(specification, currentQuestion?.topic_id), [specification, currentQuestion?.topic_id]);
     const difficultyMeta = useMemo(() => currentQuestion ? getDifficultyMeta(currentQuestion.difficulty) : null, [currentQuestion]);
     const contentKey = currentQuestion ? currentQuestion.id : "empty";
-    const ext = currentQuestion ? questionTypeUIRegistry.get(currentQuestion.question_type) : undefined;
+    const ext = currentQuestion ? resolveExtension(currentQuestion) : undefined;
     const choicesDisabled = !currentQuestion || showFeedback;
     const content = ext && currentQuestion ? (
         <>

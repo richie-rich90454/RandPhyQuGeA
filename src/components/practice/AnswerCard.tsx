@@ -26,8 +26,9 @@ export function AnswerCard() {
     const lastResult = usePracticeStore(state => state.lastResult);
     const {reducedMotion} = useReducedMotion();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const isMcq = ((currentQuestion?.question_type === QUESTION_TYPES.MC || currentQuestion?.question_type === QUESTION_TYPES.MS) && currentQuestion.choices && currentQuestion.choices.length > 0)
-        || (currentQuestion?.question_type === QUESTION_TYPES.OR && currentQuestion.choices !== undefined);
+    const hasChoices = (currentQuestion?.choices?.length ?? 0) > 0;
+    const isOrdering = currentQuestion?.question_type === QUESTION_TYPES.OR;
+    const isMcq = hasChoices || isOrdering;
     const hasQuestion = currentQuestion !== null;
     const inputDisabled = !hasQuestion || showFeedback;
     const shouldShake = showFeedback && lastResult !== null && !lastResult.isCorrect;
@@ -52,7 +53,7 @@ export function AnswerCard() {
         }
     };
     const previewHasContent = userAnswer.trim() !== "";
-    const selectedChoice = isMcq && currentQuestion?.choices
+    const selectedChoice = hasChoices && currentQuestion?.choices
         ? (currentQuestion.question_type === QUESTION_TYPES.MS
             ? selectedChoiceIndices.filter(i => i >= 0 && i < currentQuestion.choices!.length).map(i => currentQuestion.choices![i]).filter((c): c is string => typeof c === "string")
             : (selectedChoiceIndex >= 0 ? currentQuestion.choices[selectedChoiceIndex] : null))
@@ -73,7 +74,7 @@ export function AnswerCard() {
                 initial="initial"
                 animate={reducedMotion || !shouldShake ? "initial" : "shake"}
             >
-                <MathToolbar onInsert={handleInsertSymbol} disabled={inputDisabled || isMcq === true || currentQuestion?.question_type === QUESTION_TYPES.MS || currentQuestion?.question_type === QUESTION_TYPES.OR} />
+                <MathToolbar onInsert={handleInsertSymbol} disabled={inputDisabled || isMcq} />
                 {isMcq ? (
                     <div className="answer-input-wrapper">
                         <div
