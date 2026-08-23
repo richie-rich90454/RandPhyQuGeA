@@ -1,5 +1,5 @@
 /** Service-layer contracts for the OOP domain services. */
-import type {ExportFormat, FormulaEntry, GeneratedQuestion, PracticeMode, PracticeResult, QuestionType, Specification} from "../types/models";
+import type {ExportFormat, FormulaEntry, GeneratedQuestion, PracticeMode, PracticeResult, Specification} from "../types/models";
 import type {ParseError} from "../lib/physics/types";
 import type {StreakData} from "./streakService";
 /** Filter options forwarded to question generation. */
@@ -11,6 +11,8 @@ export interface GenerateOptions {
 	questionType?: string;
 	excludeIds?: string[];
 	templateIds?: string[];
+	/** Requested answer presentation, independent of the template's type. */
+	inputMode?: "choice" | "free";
 }
 /** Configuration used when starting a new practice session. */
 export interface SessionConfig {
@@ -82,7 +84,7 @@ export interface ISessionService {
 	submitAnswer(answer: string, choiceIndex?: number): Promise<PracticeResult>;
 	advanceQuestion(): Promise<boolean>;
 	appendQuestion(question: GeneratedQuestion): Promise<void>;
-	regenerateCurrentQuestionAs(questionType: QuestionType): Promise<GeneratedQuestion>;
+	regenerateCurrentQuestionAs(inputMode: "choice" | "free"): Promise<GeneratedQuestion>;
 	finishSession(): Promise<PracticeResult[]>;
 	getSession(): Session | null;
 	resumeSession(snapshot: SessionSnapshot): Promise<Session>;
@@ -111,3 +113,5 @@ export interface ISpecService {
 	validateSpec(input: string): Promise<SpecValidationResult>;
 	previewTemplate(spec: Specification, templateId: string, count: number): Promise<GeneratedQuestion[]>;
 }
+
+

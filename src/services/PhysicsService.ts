@@ -16,6 +16,7 @@ function toFilter(options?: GenerateOptions): QuestionFilter | undefined {
 		questionType: options.questionType,
 		excludeIds: options.excludeIds,
 		templateIds: options.templateIds,
+		inputMode: options.inputMode,
 	};
 }
 export class PhysicsService implements IPhysicsService {

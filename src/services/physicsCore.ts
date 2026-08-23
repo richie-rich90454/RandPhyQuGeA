@@ -20,6 +20,8 @@ export interface GenerateOptions {
     minDifficulty?: number;
     maxDifficulty?: number;
     questionType?: string;
+    /** Requested answer presentation, independent of the template's type. */
+    inputMode?: "choice" | "free";
 }
 /** Shared singleton physics core used by every service function; replaced by {@link configureCore}. */
 let core = PhysicsCore.default();
@@ -33,8 +35,9 @@ function toFilter(options?: GenerateOptions): QuestionFilter | undefined {
         skillId: options.skillId,
         minDifficulty: options.minDifficulty,
         maxDifficulty: options.maxDifficulty,
-        questionType: options.questionType,
-    };
+		questionType: options.questionType,
+		inputMode: options.inputMode,
+	};
 }
 /** Collaborators that can be injected when (re)building the shared core via {@link configureCore}. Any omitted field keeps its default implementation. */
 export interface ConfigureCoreOptions {
