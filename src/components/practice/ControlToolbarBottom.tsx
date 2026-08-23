@@ -4,8 +4,7 @@ import {usePracticeStore, selectIsActive, selectMode} from "../../stores/practic
 import {useSettingsStore} from "../../stores/settingsStore";
 import {useReducedMotion} from "../../hooks/useReducedMotion";
 import {fadeSlideUp} from "../../lib/motion";
-import {SingleControls} from "./SingleControls";
-import {MentalControls} from "./MentalControls";
+import {practiceModeRegistry} from "../../modes";
 /**
  * Bottom row of the control toolbar.
  *
@@ -34,7 +33,11 @@ export function ControlToolbarBottom() {
                     exit="hidden"
                     variants={variants}
                 >
-                    {mode === "Single" ? <SingleControls /> : <MentalControls />}
+                    {(() => {
+                        const extension = practiceModeRegistry.get(mode);
+                        const ModeControls = extension?.Controls;
+                        return ModeControls ? <ModeControls /> : null;
+                    })()}
                 </motion.div>
             </AnimatePresence>
         </ToolbarRow>
