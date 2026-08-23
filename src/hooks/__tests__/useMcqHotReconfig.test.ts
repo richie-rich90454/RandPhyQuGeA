@@ -126,6 +126,7 @@ class FakeSessionService implements ISessionService {
 	public advanceQuestion=vi.fn<() => Promise<boolean>>(async () => {
 		return false;
 	});
+	public async appendQuestion(): Promise<void> {}
 	public regenerateCurrentQuestionAs=vi.fn<(_questionType: QuestionType) => Promise<GeneratedQuestion>>(async () => makeQuestion());
 	public finishSession=vi.fn<() => Promise<PracticeResult[]>>(async () => {
 		return [];
@@ -146,7 +147,7 @@ class FakeSessionService implements ISessionService {
 	public async loadSessionSnapshot(): Promise<SessionSnapshot|null> {
 		return null;
 	}
-	public clearSessionSnapshot(): void {}
+	public async clearSessionSnapshot(): Promise<void> {}
 }
 function makeContainer(session: FakeSessionService): ServiceContainer {
 	return new ServiceContainer(new FakePhysicsService(), session, new FakeAnalyticsService(), new FakeExportService(), new FakeSpecService());
