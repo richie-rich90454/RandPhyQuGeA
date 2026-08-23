@@ -26,7 +26,7 @@ function MultiSelectInput({question, disabled}: AnswerInputProps) {
 				const isSelected = selected.includes(index);
 				return (
 					<button
-						key={`${question.id}-ms-${index}`}
+						key={`${question.id}-ms-${choice}`}
 						type="button"
 						role="checkbox"
 						aria-checked={isSelected}
@@ -50,11 +50,15 @@ function MultiSelectInput({question, disabled}: AnswerInputProps) {
 		</div>
 	);
 }
+function sortAscending(values: number[]): number[] {
+	return [...values].sort((a: number, b: number) => a - b);
+}
 function grade(submitted: unknown, question: GeneratedQuestion): GradeResult {
-	const chosen = Array.isArray(submitted) ? (submitted as number[]) : [];
+	const chosen = Array.isArray(submitted) ? submitted.filter((value): value is number => typeof value === "number") : [];
 	const correct = question.correct_indices ?? [];
-	const sort = (a: number[]) => [...a].sort((x, y) => x - y);
-	const isCorrect = sort(chosen).length === sort(correct).length && sort(chosen).every((v, i) => v === sort(correct)[i]);
+	const sortedChosen = sortAscending(chosen);
+	const sortedCorrect = sortAscending(correct);
+	const isCorrect = sortedChosen.length === sortedCorrect.length && sortedChosen.every((value, index) => value === sortedCorrect[index]);
 	return {isCorrect, score: isCorrect ? 1 : 0};
 }
 /** Multi-select ("select all that apply") question type. Self-registers on import. */
