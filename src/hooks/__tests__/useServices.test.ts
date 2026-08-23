@@ -72,6 +72,7 @@ class FakeSessionService implements ISessionService {
 	public async advanceQuestion(): Promise<boolean> {
 		return false;
 	}
+	public async appendQuestion(): Promise<void> {}
 	public async regenerateCurrentQuestionAs(_questionType: import("../../types/models").QuestionType): Promise<import("../../types/models").GeneratedQuestion> {
 		return {id: "q1", topic_id: "t1", skill_id: "s1", question_type: "SA", difficulty: 1, text: "text", answer: "42", solution_text: "", solution_latex: "", variables: {}};
 	}
@@ -90,7 +91,7 @@ class FakeSessionService implements ISessionService {
 	public async loadSessionSnapshot(): Promise<import("../../services/contracts").SessionSnapshot|null> {
 		return null;
 	}
-	public clearSessionSnapshot(): void {}
+	public async clearSessionSnapshot(): Promise<void> {}
 }
 function makeContainer(): ServiceContainer {
 	return new ServiceContainer(new FakePhysicsService(), new FakeSessionService(), new FakeAnalyticsService(), new FakeExportService(), new FakeSpecService());
