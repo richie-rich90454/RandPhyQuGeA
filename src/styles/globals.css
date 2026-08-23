@@ -453,6 +453,30 @@ body {
 	display: flex;
 	align-items: center;
 }
+.app-top-nav {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	margin-left: var(--spacing-lg);
+}
+.app-nav-link {
+	padding: 0.375rem 0.75rem;
+	border-radius: 8px;
+	color: var(--text-secondary);
+	text-decoration: none;
+	font-size: 0.9rem;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+.app-nav-link:hover {
+	color: var(--text-primary);
+	background: color-mix(in srgb, var(--border) 50%, transparent);
+}
+.app-nav-link.active {
+	color: var(--accent-600);
+	background: color-mix(in srgb, var(--accent-600) 12%, transparent);
+}
 .app-content {
 	flex: 1;
 	max-width: 1600px;
