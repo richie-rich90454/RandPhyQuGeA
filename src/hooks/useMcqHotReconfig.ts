@@ -1,7 +1,6 @@
 import {useEffect, useRef} from "react";
 import {useServices} from "./useServices";
 import {usePracticeStore, selectCurrentQuestion} from "../stores/practiceStore";
-import {QUESTION_TYPES} from "../types/models";
 export function useMcqHotReconfig(): void {
 	let {session: sessionService}=useServices();
 	let sessionServiceRef=useRef(sessionService);
@@ -23,12 +22,12 @@ export function useMcqHotReconfig(): void {
 		if (!session || !currentQuestion || session.isFinished || !session.isActive) {
 			return;
 		}
-		let targetType=mcqEnabled ? QUESTION_TYPES.MC : QUESTION_TYPES.SA;
-		if (currentQuestion.question_type===targetType) {
+		let targetMode=mcqEnabled ? "choice" as const : "free" as const;
+		if (currentQuestion.input_mode===targetMode) {
 			return;
 		}
 		void (async () => {
-			await sessionServiceRef.current.regenerateCurrentQuestionAs(targetType);
+			await sessionServiceRef.current.regenerateCurrentQuestionAs(targetMode);
 			if (generation!==generationRef.current) {
 				return;
 			}
@@ -43,3 +42,5 @@ export function useMcqHotReconfig(): void {
 		})();
 	}, [mcqEnabled]);
 }
+
+

@@ -102,10 +102,11 @@ export function useAnswerActions(): UseAnswerActionsReturn {
 		const target=event.target as HTMLElement | null;
 		const isTyping=target && (target.tagName==="TEXTAREA" || target.tagName==="INPUT" || target.isContentEditable);
 		const digit=event.key;
-		if (!isTyping && !store.showFeedback && currentQuestion?.question_type===QUESTION_TYPES.MC && currentQuestion.choices && currentQuestion.choices.length>0) {
+		const choices=currentQuestion?.choices;
+		if (!isTyping && !store.showFeedback && currentQuestion && choices!==undefined && choices.length>0 && currentQuestion.question_type!==QUESTION_TYPES.MS && currentQuestion.question_type!==QUESTION_TYPES.OR) {
 			if (digit>="1" && digit<="4") {
 				const index=parseInt(digit, 10)-1;
-				if (index<currentQuestion.choices.length) {
+				if (index<choices.length) {
 					event.preventDefault();
 					usePracticeStore.getState().selectChoice(index);
 				}
@@ -123,3 +124,4 @@ export function useAnswerActions(): UseAnswerActionsReturn {
 	}, [submit, advance]);
 	return {canSubmit, canAdvance, isSubmitting, submit, advance, handleKeyDown};
 }
+
