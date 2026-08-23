@@ -1,7 +1,6 @@
 import {useMemo, useRef} from "react";
 import {Target, TrendDown, CheckCircle, Lightbulb} from "@phosphor-icons/react";
 import {Modal, Button, Card, CardContent, CardHeader, CardTitle, Badge, EmptyState, ProgressBar} from "../ui";
-import {ScrollReveal} from "../animations";
 import {useUiStore} from "../../stores/uiStore";
 import {useProgressStore} from "../../stores/progressStore";
 import {useSpecStore} from "../../stores/specStore";
@@ -89,8 +88,8 @@ export function RecommendModal() {
 						</CardContent>
 					</Card>
 					<ul className="recommend-topic-list">
-						{weakTopics.map((topic, index) => (
-							<ScrollReveal key={topic.topicId} as="li" direction="up" distance={12} duration={0.35} delay={index * 0.05} scrollerRef={scrollerRef}>
+						{weakTopics.map(topic => (
+							<li key={topic.topicId}>
 								<Card variant="hover" className="recommend-topic-card">
 									<CardHeader className="recommend-topic-header">
 										<div className="recommend-topic-title-row">
@@ -109,7 +108,7 @@ export function RecommendModal() {
 										</Button>
 									</CardContent>
 								</Card>
-							</ScrollReveal>
+							</li>
 						))}
 						</ul>
 					</>
