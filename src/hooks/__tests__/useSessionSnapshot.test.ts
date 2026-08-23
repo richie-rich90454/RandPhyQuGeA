@@ -32,6 +32,7 @@ class FakeSessionService implements ISessionService {
 	});
 	public startSession=vi.fn<() => Promise<Session>>(async () => makeSession());
 	public advanceQuestion=vi.fn<() => Promise<boolean>>(async () => false);
+	public async appendQuestion(): Promise<void> {}
 	public regenerateCurrentQuestionAs=vi.fn<(_questionType: import("../../types/models").QuestionType) => Promise<import("../../types/models").GeneratedQuestion>>(async () => {
 		return {id: "q1", topic_id: "t1", skill_id: "s1", question_type: "SA", difficulty: 1, text: "text", answer: "42", solution_text: "", solution_latex: "", variables: {}};
 	});
@@ -43,7 +44,7 @@ class FakeSessionService implements ISessionService {
 	});
 	public saveSessionSnapshot=vi.fn<() => Promise<SessionSnapshot|null>>(async () => null);
 	public loadSessionSnapshot=vi.fn<() => Promise<SessionSnapshot|null>>(async () => null);
-	public clearSessionSnapshot=vi.fn<() => void>(() => {});
+	public clearSessionSnapshot=vi.fn<() => Promise<void>>(async () => {});
 }
 function createWrapper(sessionService: FakeSessionService) {
 	let container=new ServiceContainer({} as import("../../services/contracts").IPhysicsService, sessionService, {} as import("../../services/contracts").IAnalyticsService, {} as import("../../services/contracts").IExportService, {} as import("../../services/contracts").ISpecService);
