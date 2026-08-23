@@ -1,7 +1,6 @@
 import {useRef, useState, type ChangeEvent} from "react";
 import {Check, DownloadSimple, FileX, Trash, UploadSimple, Warning, X} from "@phosphor-icons/react";
 import {Modal, ConfirmDialog, Button, Card, CardContent, CardHeader, CardTitle, CardSubtitle, Badge, EmptyState, useToast} from "../ui";
-import {ScrollReveal} from "../animations";
 import {useUiStore} from "../../stores/uiStore";
 import {useProgressStore} from "../../stores/progressStore";
 import {useSpecStore} from "../../stores/specStore";
@@ -239,8 +238,8 @@ export function ManageDataModal() {
 						) : (
 							<>
 								<div className="data-list">
-									{pageResults.map((result, index) => (
-										<ScrollReveal key={result.id} as="div" direction="up" distance={12} duration={0.35} delay={index * 0.05} scrollerRef={scrollerRef}>
+									{pageResults.map(result => (
+										<div key={result.id}>
 											<div className="data-item">
 												<div className="data-item-info">
 													<span className={`data-item-result ${result.is_correct ? "correct" : "incorrect"}`}>{result.is_correct ? <Check weight="bold" size={16} aria-hidden="true" /> : <X weight="bold" size={16} aria-hidden="true" />}</span>
@@ -260,7 +259,7 @@ export function ManageDataModal() {
 													<X weight="bold" size={16} aria-hidden="true" />
 												</Button>
 											</div>
-										</ScrollReveal>
+										</div>
 									))}
 								</div>
 								{totalPages > 1 && (
