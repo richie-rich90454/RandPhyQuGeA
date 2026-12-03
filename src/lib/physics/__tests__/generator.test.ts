@@ -64,11 +64,12 @@ function buildGenerator(seed: number): QuestionGenerator {
 describe("QuestionGenerator", () => {
     it("generates an MC question with no {var} tokens and choices present", () => {
         const gen = buildGenerator(42);
-        const q = gen.generate({templateIds: ["QMC"]});
+        const q = gen.generate({templateIds: ["QMC"], responseMode: "mcq"});
         expect(q).not.toBeNull();
         expect(q?.text).not.toContain("{");
         expect(q?.choices).toBeDefined();
-        expect(q?.choices?.length).toBe(3);
+        expect(q?.choices?.length).toBe(4);
+        expect(q?.response_mode).toBe("mcq");
         expect(q?.question_type).toBe("MC");
     });
     it("generates an SA question with no choices", () => {
@@ -111,11 +112,12 @@ describe("QuestionGenerator", () => {
         const gen = buildGenerator(42);
         expect(gen.generateUnique(3, {minDifficulty: 100})).toEqual([]);
     });
-    it("generates a TF question with choices True and False", () => {
+    it("generates a TF question with choices True, False, and a 'None of the above' pad", () => {
         const gen = buildGenerator(42);
-        const q = gen.generate({templateIds: ["QTF"]});
-        expect(q?.choices).toEqual(["True", "False"]);
+        const q = gen.generate({templateIds: ["QTF"], responseMode: "mcq"});
+        expect(q?.choices?.slice().toSorted()).toEqual(["False", "None of the above", "True"]);
         expect(["True", "False"]).toContain(q?.answer);
+        expect(q?.response_mode).toBe("mcq");
     });
     it("falls back to the SA handler for an unknown question type", () => {
         const gen = buildGenerator(42);
@@ -161,6 +163,15 @@ describe("QuestionGenerator", () => {
         const unique = gen.generateUnique(5, {questionType: "MC"});
         expect(unique.length).toBe(1);
         expect(unique[0]?.question_type).toBe("MC");
+    });
+    it("generateUnique falls back to re-randomizing when excludeIds empties a single-template pool", () => {
+        const gen = buildGenerator(42);
+        // QMC is the only MC template; excludeIds would empty the pool.
+        // The guard falls back to re-randomizing variables so a fresh instance is still returned.
+        const unique = gen.generateUnique(1, {questionType: "MC", excludeIds: ["QMC"]});
+        expect(unique.length).toBe(1);
+        expect(unique[0]?.question_type).toBe("MC");
+        expect(unique[0]?.id).toBeDefined();
     });
     it("generate returns null when templateIds filter excludes everything", () => {
         const gen = buildGenerator(42);
@@ -257,6 +268,27 @@ const HANDLER_SPEC = [
     "Distractor: x * 1",
     "Distractor: x + 1",
     "Distractor: x - 1",
+    "[TEMPLATE]",
+    "Id: QTFLATEX",
+    "TopicId: T1",
+    "SkillId: S1",
+    "QuestionType: TrueFalse",
+    "Difficulty: 1",
+    "TextTemplate: The value is positive. a={a}",
+    "AnswerExpression: a",
+    "SolutionTemplate: The answer is {answer}.",
+    "SolutionLatexTemplate: \\text{{The answer is} {answer}}",
+    "Var.a: Type=int;Min=5;Max=5",
+    "[TEMPLATE]",
+    "Id: QFBTEXT",
+    "TopicId: T1",
+    "SkillId: S1",
+    "QuestionType: FillInBlank",
+    "Difficulty: 2",
+    "TextTemplate: The value {x} doubled is ___.",
+    "AnswerExpression: x * 2",
+    "SolutionTemplate: Double {x} is {answer}.",
+    "Var.x: Type=int;Min=4;Max=4",
 ].join("\n");
 function buildHandlerGenerator(seed: number): QuestionGenerator {
     const spec = new SpecificationParser().parse(HANDLER_SPEC);
@@ -285,19 +317,21 @@ describe("Question type handlers", () => {
     });
     it("TrueFalseHandler answers False when the evaluated answer is zero", () => {
         const gen = buildHandlerGenerator(7);
-        const q = gen.generate({templateIds: ["QTF0"]});
+        const q = gen.generate({templateIds: ["QTF0"], responseMode: "mcq"});
         expect(q?.question_type).toBe("TF");
         expect(q?.answer).toBe("False");
-        expect(q?.choices).toEqual(["True", "False"]);
+        expect(q?.choices?.slice().toSorted()).toEqual(["False", "None of the above", "True"]);
+        expect(q?.response_mode).toBe("mcq");
     });
     it("MultipleChoiceHandler skips a distractor that throws during evaluation", () => {
         const gen = buildHandlerGenerator(7);
-        const q = gen.generate({templateIds: ["QMCDIV"]});
+        const q = gen.generate({templateIds: ["QMCDIV"], responseMode: "mcq"});
         expect(q?.question_type).toBe("MC");
         expect(q?.choices).toBeDefined();
-        expect(q?.choices?.length).toBe(2);
+        expect(q?.choices?.length).toBe(4);
         expect(q?.choices).toContain("5");
         expect(q?.choices).toContain("12");
+        expect(q?.response_mode).toBe("mcq");
     });
     it("BaseQuestionHandler falls back to answer 0 when the answer expression throws", () => {
         const gen = buildHandlerGenerator(7);
@@ -322,15 +356,31 @@ describe("Question type handlers", () => {
         const gen = buildHandlerGenerator(7);
         const q = gen.generate({templateIds: ["QFB"]});
         expect(q).not.toBeNull();
-        expect(q?.solution_latex).toBe(q?.solution_text);
+        expect(q?.solution_latex).toBe("");
+    });
+    it("BaseQuestionHandler substitutes {answer} with text-wrapped value for TF solution_latex (regression 5.2)", () => {
+        const gen = buildHandlerGenerator(7);
+        const q = gen.generate({templateIds: ["QTFLATEX"]});
+        expect(q).not.toBeNull();
+        expect(q?.question_type).toBe("TF");
+        expect(q?.answer).toBe("True");
+        expect(q?.solution_latex).toContain("\\text{True}");
+        expect(q?.solution_latex).not.toContain("{answer}");
+    });
+    it("BaseQuestionHandler leaves solution_latex empty when only SolutionTemplate is provided (regression 5.2)", () => {
+        const gen = buildHandlerGenerator(7);
+        const q = gen.generate({templateIds: ["QFBTEXT"]});
+        expect(q).not.toBeNull();
+        expect(q?.solution_text).toContain("Double 4 is 8.");
+        expect(q?.solution_latex).toBe("");
     });
     it("MultipleChoiceHandler de-duplicates distractors that evaluate to the same formatted value", () => {
         const gen = buildHandlerGenerator(7);
-        const q = gen.generate({templateIds: ["QDEDUP"]});
+        const q = gen.generate({templateIds: ["QDEDUP"], responseMode: "mcq"});
         expect(q).not.toBeNull();
         expect(q?.question_type).toBe("MC");
         expect(q?.choices).toBeDefined();
-        expect(q?.choices?.length).toBe(3);
+        expect(q?.choices?.length).toBe(4);
         expect(q?.choices).toContain("5");
         expect(q?.choices).toContain("6");
         expect(q?.choices).toContain("4");

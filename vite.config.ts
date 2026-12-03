@@ -1,8 +1,15 @@
 import {defineConfig} from "vite";
+<<<<<<< HEAD
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
     plugins: [react(), tailwindcss()],
+=======
+import solid from "vite-plugin-solid";
+let solidFiles = /src[\\/]solid[\\/]/;
+export default defineConfig({
+    plugins: [solid({include: [solidFiles]})],
+>>>>>>> 089e0222d9a0201ffab52ed6189b9da914fd5356
     clearScreen: false,
     server: {
         port: 1420,
@@ -24,7 +31,7 @@ export default defineConfig({
             output: {
                 codeSplitting: {
                     groups: [
-                        {name: "react", test: /node_modules[\\/](react|react-dom)[\\/]/, priority: 20},
+                        {name: "solid", test: /node_modules[\\/]solid-js[\\/]/, priority: 20},
                         {name: "katex", test: /node_modules[\\/]katex[\\/]/, priority: 15},
                         {name: "zustand", test: /node_modules[\\/]zustand[\\/]/, priority: 15},
                         {name: "fontsource", test: /node_modules[\\/]@fontsource[\\/]/, priority: 15},

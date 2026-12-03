@@ -5,6 +5,7 @@
  * physics core exposes a single import surface, and adds core-only types
  * used by the parser and generator.
  */
+import type {ResponseMode} from "../../types/models";
 export * from "../../types/models";
 /** A single parse error with line number and message. */
 export interface ParseError {
@@ -29,6 +30,11 @@ export interface QuestionFilter {
     questionType?: string;
     excludeIds?: string[];
     templateIds?: string[];
+<<<<<<< HEAD
     /** Requested answer presentation, independent of the template's intrinsic type. */
     inputMode?: "choice" | "free";
+=======
+    /** Response format requested for generation; orthogonal to questionType. Undefined defaults to 'frq'. */
+    responseMode?: ResponseMode;
+>>>>>>> 089e0222d9a0201ffab52ed6189b9da914fd5356
 }

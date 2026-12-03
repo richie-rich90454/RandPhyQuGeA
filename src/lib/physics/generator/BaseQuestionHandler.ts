@@ -7,14 +7,15 @@ function generateId(): string {
     }
     return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
-/** Shared base for question type handlers: substitutes templates, evaluates the answer, and builds the GeneratedQuestion, delegating answer formatting and choice generation to subclasses. */
+/** Shared base for question type handlers: substitutes templates, evaluates the answer, and builds the GeneratedQuestion in free-response mode (answer + solution only). Choice generation is handled by the McqAssembler, not the handler. */
 export abstract class BaseQuestionHandler implements QuestionTypeHandler {
     public abstract readonly type: string;
     private readonly substituter: TemplateSubstituter;
     public constructor() {
         this.substituter = new TemplateSubstituter();
     }
-    public handle(template: QuestionTemplate, variables: Record<string, unknown>, evaluator: ExpressionEvaluatorLike, random: RandomGenerator): GeneratedQuestion {
+    /** Build a free-response {@link GeneratedQuestion} from `template` + resolved `variables`: substitute the text/solution templates, evaluate the answer expression (falling back to 0 on error), format the answer via {@link formatAnswer}, and substitute `{answer}` into the solution templates. Choice generation is NOT performed here — McqAssembler decorates the result when `response_mode='mcq'` is requested. */
+    public handle(template: QuestionTemplate, variables: Record<string, unknown>, evaluator: ExpressionEvaluatorLike, _random: RandomGenerator): GeneratedQuestion {
         const text = this.substituter.substitute(template.text_template, variables);
         let answerValue: number;
         try {
@@ -23,11 +24,10 @@ export abstract class BaseQuestionHandler implements QuestionTypeHandler {
             answerValue = 0;
         }
         const answer = this.formatAnswer(answerValue, evaluator);
-        const choices = this.generateChoices(template, variables, answerValue, evaluator, random);
-        const answerLatex = this.substituter.formatValue(answerValue);
+        const answerForLatex = this.formatAnswerForLatex(answer, answerValue);
         const solutionText = this.substituter.substitute(template.solution_template, variables).replaceAll("{answer}", answer);
-        const solutionLatex =
-            template.solution_latex_template.trim().length > 0 ? this.substituter.substitute(template.solution_latex_template, variables).replaceAll("{answer}", answerLatex) : solutionText;
+        const solutionLatex = template.solution_latex_template.trim().length > 0 ? this.substituter.substitute(template.solution_latex_template, variables).replaceAll("{answer}", answerForLatex) : "";
+        const diagramSvg = template.diagram_svg !== undefined ? this.substituter.substituteDiagram(template.diagram_svg, variables, answer) : undefined;
         return {
             id: generateId(),
             topic_id: template.topic_id,
@@ -36,12 +36,20 @@ export abstract class BaseQuestionHandler implements QuestionTypeHandler {
             difficulty: template.difficulty,
             text,
             answer,
-            choices: choices.length > 0 ? choices : undefined,
+            response_mode: "frq",
             solution_text: solutionText,
             solution_latex: solutionLatex,
+            diagram_svg: diagramSvg,
             variables,
         };
     }
+    /** Format the answer for inclusion in solution_latex: numeric answers use LaTeX numeric format; text answers (e.g. True/False) are wrapped in \\text{...}. */
+    protected formatAnswerForLatex(answer: string, value: number): string {
+        if (!isNaN(Number(answer))) {
+            return this.substituter.formatValue(value);
+        }
+        return `\\text{${answer}}`;
+    }
+    /** Format the evaluated numeric `value` into the canonical answer string for this question type (e.g. "True"/"False" for TF, a formatted number for MC/SA/FB/NE). */
     protected abstract formatAnswer(value: number, evaluator: ExpressionEvaluatorLike): string;
-    protected abstract generateChoices(template: QuestionTemplate, variables: Record<string, unknown>, answerValue: number, evaluator: ExpressionEvaluatorLike, random: RandomGenerator): string[];
 }

@@ -1,5 +1,5 @@
 import {describe, it, expect} from "vitest";
-import katex from "katex";
+import {renderToString} from "katex";
 import {PhysicsCore} from "../PhysicsCore";
 import {SpecificationParser} from "../SpecificationParser";
 import {QuestionGenerator} from "../generator/QuestionGenerator";
@@ -35,7 +35,7 @@ function buildGenerator(seed: number): QuestionGenerator {
 }
 function renderLatex(tex: string): {ok: boolean; error?: string} {
     try {
-        katex.renderToString(tex, {displayMode: true, throwOnError: true});
+        renderToString(tex, {displayMode: true, throwOnError: true});
         return {ok: true};
     } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
@@ -143,7 +143,7 @@ describe("Template generation", () => {
             let checked = false;
             for (let seed = 1; seed <= 5; seed++) {
                 const gen = buildGenerator(seed);
-                const q = gen.generate({templateIds: [tpl.id]});
+                const q = gen.generate({templateIds: [tpl.id], responseMode: "mcq"});
                 if (q === null || q.choices === undefined) {
                     continue;
                 }
@@ -161,14 +161,14 @@ describe("Template generation", () => {
             expect(checked).toBe(true);
         }
     });
-    it("every TF template produces exactly True and False choices", () => {
+    it("every TF template produces True, False, and a 'None of the above' pad choice", () => {
         const spec = parseSpec();
         const tfTemplates = spec.templates.filter(t => t.question_type === "TF");
         for (const tpl of tfTemplates) {
             const gen = buildGenerator(1);
-            const q = gen.generate({templateIds: [tpl.id]});
+            const q = gen.generate({templateIds: [tpl.id], responseMode: "mcq"});
             expect(q).not.toBeNull();
-            expect(q?.choices).toEqual(["True", "False"]);
+            expect(q?.choices?.slice().toSorted()).toEqual(["False", "None of the above", "True"]);
         }
     });
     it("every SA/FB/NE template produces no choices", () => {

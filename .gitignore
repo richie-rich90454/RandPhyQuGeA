@@ -1,6 +1,8 @@
-# Rust
+# Rust / Tauri
+# Cargo.lock IS committed: src-tauri is a binary application crate, and the
+# lockfile must be checked in per the Cargo convention for binaries.
 target/
-Cargo.lock
+src-tauri/gen/
 
 # WASM
 *.wasm
@@ -14,8 +16,7 @@ node_modules/
 # Build output
 dist/
 build/
-src-tauri/target
-src-tauri/gen/
+src/solid/dist/
 
 # Test coverage
 coverage/
@@ -31,6 +32,7 @@ yarn-error.log*
 .eslintcache
 .vite/
 .cache/
+.lightningcss/
 
 # Build info
 *.tsbuildinfo

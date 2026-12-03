@@ -1,7 +1,13 @@
 import type {QuestionTypeHandler} from "../contracts";
 import {FillInBlankHandler} from "./FillInBlankHandler";
+import {MatchingHandler} from "./MatchingHandler";
 import {MultipleChoiceHandler} from "./MultipleChoiceHandler";
+<<<<<<< HEAD
 import {MultiSelectHandler} from "./MultiSelectHandler";
+=======
+import {MultipleResponseHandler} from "./MultipleResponseHandler";
+import {OrderingHandler} from "./OrderingHandler";
+>>>>>>> 089e0222d9a0201ffab52ed6189b9da914fd5356
 import {NumericEntryHandler} from "./NumericEntryHandler";
 import {OrderingHandler} from "./OrderingHandler";
 import {ShortAnswerHandler} from "./ShortAnswerHandler";
@@ -34,8 +40,14 @@ export class QuestionTypeRegistry {
         registry.register(new TrueFalseHandler());
         registry.register(new FillInBlankHandler());
         registry.register(new NumericEntryHandler());
+<<<<<<< HEAD
         registry.register(new MultiSelectHandler());
         registry.register(new OrderingHandler());
+=======
+        registry.register(new MatchingHandler());
+        registry.register(new OrderingHandler());
+        registry.register(new MultipleResponseHandler());
+>>>>>>> 089e0222d9a0201ffab52ed6189b9da914fd5356
         return registry;
     }
 }
