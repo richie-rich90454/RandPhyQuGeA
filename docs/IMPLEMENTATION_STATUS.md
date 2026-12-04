@@ -39,7 +39,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 - 24 lessons.
 - 38 question families.
 - 7 simulations, 6 experiments.
-- 192 Vitest tests; 64 Playwright project runs passing plus 18 chromium-only accessibility skips (82 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
+- 192 Vitest tests; 76 Playwright project runs passing plus 18 chromium-only accessibility skips (94 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
 - AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
 
 ## Release blockers

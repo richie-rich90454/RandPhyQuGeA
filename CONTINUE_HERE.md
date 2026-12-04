@@ -2,7 +2,7 @@
 
 ## State
 
-The repository typechecks, passes 192 Vitest tests, and runs 82 Playwright project entries: 64 pass across Chromium, Firefox, WebKit, emulated mobile Chrome, and emulated mobile Safari, while the 18 non-Chromium comprehensive accessibility entries skip by design. The static build, offline acceptance workflow, SBOM, license inventory, audit, checksums, Windows release binary, Windows NSIS and MSI installers, and a Linux `.deb` built under WSL exist. Linux AppImage and macOS packages are not produced.
+The repository typechecks, passes 192 Vitest tests, and runs 94 Playwright project entries: 76 pass across Chromium, Firefox, WebKit, emulated mobile Chrome, and emulated mobile Safari, while the 18 non-Chromium comprehensive accessibility entries skip by design. The static build, offline acceptance workflow, SBOM, license inventory, audit, checksums, Windows release binary, Windows NSIS and MSI installers, and a Linux `.deb` built under WSL exist. Linux AppImage and macOS packages are not produced.
 
 The interface now uses the scientific editorial system: a pure-white light surface, an independent graphite dark mode, Noto Sans, a restrained vermilion accent, theme-aware plots, and a course-index home page. RandPhyQuGeA is presented as a physics learning and exploration platform; AP Physics 1 is the first complete curriculum, not the product boundary. The curriculum sequence and engineering phases are recorded in `docs/ROADMAP.md`.
 
