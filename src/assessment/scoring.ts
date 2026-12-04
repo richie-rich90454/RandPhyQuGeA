@@ -37,6 +37,8 @@ function describeAnswer(answer: AnswerSpec): string {
 			return answer.parts
 				.map((part) => `${part.prompt} → ${describeAnswer(part.answer)}`)
 				.join("; ");
+		case "qualitative":
+			return answer.exemplar;
 		default:
 			return "";
 	}

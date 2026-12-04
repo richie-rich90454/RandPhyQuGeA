@@ -9,6 +9,7 @@ import { gradeQuestion } from "../../src/grading";
 function partSubmission(part: FreeResponsePart): string {
 	if (part.answer.type === "numeric") return `${part.answer.value} ${part.answer.unit}`;
 	if (part.answer.type === "symbolic") return part.answer.expression;
+	if (part.answer.type === "qualitative") return part.answer.exemplar;
 	return part.answer.correctIds.join(" ");
 }
 function gradeParts(question: GeneratedQuestion): void {
@@ -16,13 +17,19 @@ function gradeParts(question: GeneratedQuestion): void {
 	if (answer.type !== "free-response") throw new Error("Expected a free-response answer.");
 	const parts = Object.fromEntries(answer.parts.map((part) => [part.id, partSubmission(part)]));
 	const outcome = gradeQuestion(question, { kind: "free-response", parts });
-	expect(outcome.status, question.id).toBe("correct");
+	const hasQualitative = answer.parts.some((part) => part.answer.type === "qualitative");
+	expect(outcome.status, question.id).toBe(hasQualitative ? "partially-correct" : "correct");
 	expect(outcome.parts, question.id).toHaveLength(answer.parts.length);
 	for (const part of answer.parts) {
 		const grade = outcome.parts.find((entry) => entry.partId === part.id);
 		expect(grade, `${question.id} part ${part.id}`).toBeDefined();
-		expect(grade?.status, `${question.id} part ${part.id}`).toBe("correct");
-		expect(grade?.score, `${question.id} part ${part.id}`).toBe(part.points);
+		if (part.answer.type === "qualitative") {
+			expect(grade?.status, `${question.id} part ${part.id}`).toBe("undetermined");
+			expect(grade?.score, `${question.id} part ${part.id}`).toBe(0);
+		} else {
+			expect(grade?.status, `${question.id} part ${part.id}`).toBe("correct");
+			expect(grade?.score, `${question.id} part ${part.id}`).toBe(part.points);
+		}
 	}
 }
 describe("expanded generation coverage", () => {

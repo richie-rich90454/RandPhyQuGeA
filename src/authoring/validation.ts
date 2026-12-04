@@ -216,6 +216,10 @@ function validateAnswer(value: unknown, path: string, issues: ValidationIssue[],
 			if (new Set(correctIds).size !== correctIds.length) issues.push(issue("error", `${path}.correctIds`, `${path}.correctIds must not contain duplicates.`));
 			break;
 		}
+		case "qualitative":
+			if (value.rubricOnly !== true) issues.push(issue("error", `${path}.rubricOnly`, `${path}.rubricOnly must be true.`));
+			textField(value, "exemplar", path, issues);
+			break;
 		case "free-response": {
 			if (!allowFreeResponse) {
 				issues.push(issue("error", `${path}.type`, `${path} cannot contain nested free-response parts.`));
@@ -241,7 +245,7 @@ function validateAnswer(value: unknown, path: string, issues: ValidationIssue[],
 			break;
 		}
 		default:
-			issues.push(issue("error", `${path}.type`, `${path}.type must be numeric, symbolic, choice, or free-response.`));
+			issues.push(issue("error", `${path}.type`, `${path}.type must be numeric, symbolic, choice, qualitative, or free-response.`));
 	}
 }
 

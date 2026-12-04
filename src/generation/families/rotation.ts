@@ -40,12 +40,12 @@ const torqueEquilibrium: QuestionFamily = {
 			return buildQuestion(context, torqueEquilibrium, {
 				suffix: "seesaw-distance",
 				title: "Balancing a seesaw by distance",
-				prompt: `A uniform plank is balanced on a pivot. A ${fmt(mass1)} kg child sits ${fmt(distance1)} m to the left of the pivot. A ${fmt(mass2)} kg child sits to the right. How far from the pivot must the second child sit for the plank to balance?`,
+				prompt: `A uniform plank is balanced on a pivot at its center. A ${fmt(mass1)} kg child sits ${fmt(distance1)} m to the left of the pivot. A ${fmt(mass2)} kg child sits to the right. How far from the pivot must the second child sit for the plank to balance?`,
 				format: "numeric",
 				answer: { type: "numeric", value: distance2, unit: "m", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["The plank is in rotational equilibrium, so the net torque is zero.", "Each child's weight produces a torque equal to weight times lever arm.", "The lever arm is the horizontal distance from the pivot."],
 				steps: [
-					{ id: "torques", title: "Write the two torques", explanation: `The left child produces a clockwise torque of ${fmt(mass1 * 9.8 * distance1)} N·m; the right child must produce an equal counterclockwise torque.`, latex: "\\tau=mgd" },
+					{ id: "torques", title: "Write the two torques", explanation: `The left child produces a counterclockwise torque of ${fmt(mass1 * 9.8 * distance1)} N·m; the right child must produce an equal clockwise torque.`, latex: "\\tau=mgd" },
 					{ id: "balance", title: "Set the magnitudes equal", explanation: "For balance, the torque magnitudes are equal because the weights act on opposite sides of the pivot.", latex: "m_1gd_1=m_2gd_2" },
 					{ id: "solve", title: "Solve for the distance", explanation: `d2 = m1d1/m2 = ${fmt(distance2)} m.` },
 					{ id: "check", title: "Check the torque balance", explanation: `Both torques are ${fmt(Math.abs(mass1 * 9.8 * distance1))} N·m in magnitude.` }
@@ -72,7 +72,7 @@ const torqueEquilibrium: QuestionFamily = {
 			return buildQuestion(context, torqueEquilibrium, {
 				suffix: "seesaw-mass",
 				title: "Balancing a seesaw by mass",
-				prompt: `A uniform plank is balanced on a pivot. A ${fmt(mass1)} kg child sits ${fmt(distance1)} m to the left of the pivot. A second child sits ${fmt(distance2)} m to the right. What mass must the second child have for the plank to balance?`,
+				prompt: `A uniform plank is balanced on a pivot at its center. A ${fmt(mass1)} kg child sits ${fmt(distance1)} m to the left of the pivot. A second child sits ${fmt(distance2)} m to the right. What mass must the second child have for the plank to balance?`,
 				format: "numeric",
 				answer: { type: "numeric", value: mass2, unit: "kg", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Set the clockwise and counterclockwise torques equal.", "Cancel g from both sides.", "Solve for the unknown mass using m2 = m1d1/d2."],
@@ -272,8 +272,7 @@ const angularMomentumFamily: QuestionFamily = {
 			});
 		}
 		if (variant === 1) {
-			const initialSpeed = rng.int(1, 4);
-			const momentum = initialInertia * initialSpeed;
+			const momentum = initialInertia * initialOmega;
 			return buildQuestion(context, angularMomentumFamily, {
 				suffix: "angular-momentum-value",
 				title: "Angular momentum of a spinning body",
@@ -293,7 +292,7 @@ const angularMomentumFamily: QuestionFamily = {
 				],
 				verification: `Dividing ${fmt(momentum)} kg·m²/s by ${fmt(initialInertia)} kg·m² recovers ${fmt(initialOmega)} rad/s.`,
 				difficulty: 0.35,
-				parameters: { initialInertia, initialOmega, angularMomentum: momentum, initialSpeed },
+				parameters: { initialInertia, initialOmega, angularMomentum: momentum },
 				validation: ["angular-momentum-definition", "unit-consistency"],
 				tags: ["rotation", "angular-momentum", "numeric"]
 			});
