@@ -34,7 +34,6 @@
 		"@solidjs/babel-plugin": "^2.0.3",
 		"@solidjs/vite-plugin": "^3.0.1",
 		"@tauri-apps/cli": "^2.13.0",
-		"@testing-library/jest-dom": "^8.0.0",
 		"@types/katex": "^0.16.8",
 		"@vitest/coverage-v8": "^5.1.2",
 		"fake-indexeddb": "^6.2.8",
