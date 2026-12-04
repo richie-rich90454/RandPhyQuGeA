@@ -30,7 +30,7 @@ This file records verified limitations. It is not a claim that the list is exhau
 
 ## Content and packages
 
-- Imported content packages are schema- and integrity-validated, and imported questions can be stored in the library. Imported lessons are not yet merged into the Learn environment at runtime.
+- Imported content packages are schema- and integrity-validated, and imported questions can be stored in the library. Imported lessons can be installed into the Learn environment and persist across reloads.
 - The authoring environment uses structured JSON editing with validation and preview, not visual drag-and-drop diagram construction.
 - No community repository, signing authority, or social sharing service is provided. Sharing is file-based.
 

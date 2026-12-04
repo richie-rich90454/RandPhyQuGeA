@@ -7,7 +7,6 @@
 - [ ] Real-device acceptance: physical Android and iOS hardware, touch, and installed-PWA behavior. Emulated Chromium/Firefox/WebKit and mobile viewports pass.
 - [ ] Mobile-device testing: touch controls, mathematical input, simulations, storage, offline.
 - [ ] Manual assistive-technology review: screen reader, keyboard-only, reduced motion, high contrast.
-- [ ] Runtime installation of imported lesson packages into the Learn environment.
 - [ ] Tauri installers for supported desktop platforms, with smoke tests.
 - [ ] Performance budgets measured on representative low-memory devices.
 - [ ] SBOM, dependency/license report, signed builds, and release verification.

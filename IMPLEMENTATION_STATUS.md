@@ -37,15 +37,14 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 - 24 lessons.
 - 38 question families.
 - 7 simulations, 6 experiments.
-- 147 Vitest tests, 34 Playwright project runs (10 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
+- 149 Vitest tests, 43 Playwright project runs (15 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
 - AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
 
 ## Release blockers
 
 1. Independent human review of physics models, curriculum mappings, lessons, and all question families.
 2. Full cross-browser and mobile-device acceptance testing.
-3. Runtime installation of imported lesson packages into the textbook (packages validate and questions can enter the library, but imported lessons are not yet merged into the Learn environment).
-4. Manual accessibility review with assistive technology.
-5. Built and tested Tauri installers for each target platform.
-6. Performance budgets measured on representative low-memory devices.
-7. Release artifacts: SBOM, signed builds, scientific and mathematical validation reports reviewed by humans.
+3. Manual accessibility review with assistive technology.
+4. Built and tested Tauri installers for each target platform.
+5. Performance budgets measured on representative low-memory devices.
+6. Release artifacts: SBOM, signed builds, scientific and mathematical validation reports reviewed by humans.

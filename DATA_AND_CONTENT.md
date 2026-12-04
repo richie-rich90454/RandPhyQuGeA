@@ -2,7 +2,7 @@
 
 ## Local persistence
 
-Dexie 4 wraps IndexedDB. Schema version 2 stores:
+Dexie 4 wraps IndexedDB. Schema version 3 stores:
 
 - Profiles and settings.
 - Attempt evidence.
@@ -11,6 +11,7 @@ Dexie 4 wraps IndexedDB. Schema version 2 stores:
 - Authoring drafts.
 - Spaced-review items.
 - Examination instances and attempts.
+- Imported lessons.
 
 Repository functions return structured results with stable error categories. Records are profile-scoped. Data is never silently discarded; destructive operations require confirmation.
 
@@ -37,7 +38,7 @@ Validation checks schema, required fields, identifiers, dependencies, content st
 
 ## Import behavior
 
-Imported questions that pass validation can be saved to the local library. Imported lessons are validated but are not yet installed into the Learn environment at runtime. This is recorded as a release blocker.
+Imported questions that pass validation can be saved to the local library. Imported lessons are installed into the Learn environment, persist in the imported-lessons table, and remain available after reload. Core lessons with the same identifier are never overwritten.
 
 ## Portability
 

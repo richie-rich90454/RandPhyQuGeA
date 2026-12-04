@@ -62,7 +62,7 @@ The expression graph is immutable and typed. Numeric literals are exact rational
 
 ## Persistence
 
-Dexie 4 wraps IndexedDB. Schema version 2 adds examination instances and attempts to the version 1 profile, attempt, saved-question, collection, notebook, experiment, draft, review, and settings tables. Repository functions return structured results. Backup restore validates the envelope and applies writes transactionally.
+Dexie 4 wraps IndexedDB. Schema version 3 adds imported lesson installation; version 2 added examination instances and attempts to the version 1 profile, attempt, saved-question, collection, notebook, experiment, draft, review, and settings tables. Repository functions return structured results. Backup restore validates the envelope and applies writes transactionally.
 
 Active practice sessions are stored in the settings table under a profile-scoped key so a reload can resume work. Examination instances and attempts are separate records so an in-progress paper can be resumed.
 
