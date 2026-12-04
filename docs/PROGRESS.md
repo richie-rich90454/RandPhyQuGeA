@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-04.
+Updated 2026-12-05.
 
 ## Completed
 
@@ -20,7 +20,7 @@ Updated 2026-12-04.
 - Local profiles, mastery, recommendations, spaced review, collections, notebooks, experiments, drafts, backup, and restore.
 - Content package validation, integrity checking, export, and import.
 - PWA icons, Workbox precache, offline reload, Tauri 2 release binary, Windows NSIS/MSI installers, and a Linux `.deb` built from the shared web build.
-- 192 Vitest tests and 64 Playwright project runs passing, with 18 chromium-only accessibility skips (82 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari); axe serious/critical checks clean on primary pages.
+- 192 Vitest tests and 79 Playwright project runs passing, with 18 chromium-only accessibility skips (97 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari); axe serious/critical checks clean on primary pages, including dark and high-contrast modes.
 
 ## Current phase
 
@@ -30,5 +30,5 @@ Release qualification preparation. Core functionality and integration are comple
 
 - Human scientific review of models, families, lessons, and curriculum mappings.
 - Real physical-device and assistive-technology acceptance; emulated cross-browser and mobile checks pass.
-- macOS and Linux installers, the Windows MSI, and installed-app smoke tests; the Windows NSIS installer is built.
+- macOS packages and installed-app smoke tests on clean machines; Windows NSIS/MSI and Linux `.deb` installers are built but unsigned.
 - Signed release artifacts and human scientific/security review; performance budgets, SBOM, license inventory, dependency audit, and checksums are produced.
