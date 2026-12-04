@@ -69,13 +69,17 @@ const BASE_SYMBOLS: ReadonlyArray<[keyof Dimension, string]> = [
 ];
 
 export function formatDimension(dim: Dimension): string {
-	const parts: string[] = [];
+	const numerator: string[] = [];
+	const denominator: string[] = [];
 	for (const [key, symbol] of BASE_SYMBOLS) {
 		const exponent = dim[key];
 		if (exponent === 0) continue;
-		parts.push(exponent === 1 ? symbol : `${symbol}^${exponent}`);
+		const target = exponent > 0 ? numerator : denominator;
+		const magnitude = Math.abs(exponent);
+		target.push(magnitude === 1 ? symbol : `${symbol}^${magnitude}`);
 	}
-	return parts.length === 0 ? "dimensionless" : parts.join("·");
+	const top = numerator.length > 0 ? numerator.join("·") : "1";
+	return denominator.length === 0 ? top : `${top}/${denominator.join("·")}`;
 }
 
 export function describeDimension(dim: Dimension): string {
