@@ -2,8 +2,30 @@
 	"name": "randphyqugea",
 	"private": true,
 	"version": "0.1.0",
-	"description": "A static, offline-capable physics learning and exploration environment.",
+	"description": "An open-source, offline AP Physics 1 learning environment with a textbook, procedural question generator, examinations, simulations, and labs.",
 	"license": "Apache-2.0",
+	"homepage": "https://richie-rich90454.github.io/RandPhyQuGeA/",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/richie-rich90454/RandPhyQuGeA.git"
+	},
+	"bugs": {
+		"url": "https://github.com/richie-rich90454/RandPhyQuGeA/issues"
+	},
+	"keywords": [
+		"ap-physics",
+		"ap-physics-1",
+		"physics",
+		"physics-education",
+		"question-generator",
+		"simulations",
+		"exam-practice",
+		"offline-first",
+		"pwa",
+		"solidjs",
+		"tauri",
+		"typescript"
+	],
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
