@@ -171,8 +171,31 @@ function auditAnswer(answer: AnswerSpec, format: QuestionFormat, choices: readon
 		}
 	}
 }
-export function validateQuestion(question: GeneratedQuestion): GenerationAudit {
+export function validateQuestion(input: unknown): GenerationAudit {
 	const issues: AuditIssue[] = [];
+	if (!input || typeof input !== "object") {
+		return { questionId: "", passed: false, issues: [{ code: "QUESTION_SHAPE", severity: "error", message: "The question must be an object." }] };
+	}
+	const question = input as GeneratedQuestion;
+	if (
+		!question.answer ||
+		typeof question.answer !== "object" ||
+		!question.solution ||
+		typeof question.solution !== "object" ||
+		!question.provenance ||
+		typeof question.provenance !== "object" ||
+		!Array.isArray(question.hints) ||
+		!Array.isArray(question.unitIds) ||
+		!Array.isArray(question.topicIds) ||
+		!Array.isArray(question.objectiveIds) ||
+		!Array.isArray(question.conceptIds) ||
+		!Array.isArray(question.tags) ||
+		!Array.isArray(question.rubric) ||
+		!Array.isArray(question.solution.steps) ||
+		!Array.isArray(question.solution.misconceptions)
+	) {
+		return { questionId: typeof question.id === "string" ? question.id : "", passed: false, issues: [{ code: "QUESTION_SHAPE", severity: "error", message: "The question is missing required structural fields." }] };
+	}
 	if (!hasText(question.id)) issues.push({ code: "QUESTION_ID", severity: "error", message: "The question has no id." });
 	if (!hasText(question.familyId)) issues.push({ code: "FAMILY_ID", severity: "error", message: "The question has no family id." });
 	if (!hasText(question.title)) issues.push({ code: "TITLE", severity: "error", message: "The question has no title." });

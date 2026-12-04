@@ -1,9 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Badge, EmptyState } from "../../ui/Feedback";
-import { searchContent, type SearchKind } from "../search";
+import { searchContent, type SearchKind, type SearchResult } from "../search";
 import { linkTo } from "../router";
+import { activeProfile } from "../profile";
+import { listCollections, listExperiments, listNotebookEntries, listSavedQuestions } from "../../storage";
 
 const kindLabels: Readonly<Record<SearchKind, string>> = {
 	unit: "Unit",
@@ -11,16 +13,91 @@ const kindLabels: Readonly<Record<SearchKind, string>> = {
 	lesson: "Lesson",
 	objective: "Objective",
 	equation: "Equation",
-	"question-family": "Question family"
+	"question-family": "Question family",
+	"saved-question": "Saved question",
+	collection: "Collection",
+	notebook: "Notebook",
+	experiment: "Experiment"
 };
 
 export function SearchPage(): JSX.Element {
 	const [query, setQuery] = createSignal("");
 	const [kind, setKind] = createSignal<SearchKind | "all">("all");
+	const [library, setLibrary] = createSignal<readonly SearchResult[]>([]);
+
+	createEffect(
+		() => activeProfile()?.id,
+		(profileId) => {
+			if (!profileId) return;
+			void Promise.all([
+				listSavedQuestions(profileId),
+				listCollections(profileId),
+				listNotebookEntries(profileId),
+				listExperiments(profileId)
+			]).then(([saved, collections, notebook, experiments]) => {
+				const results: SearchResult[] = [];
+				if (saved.ok) {
+					for (const record of saved.value) {
+						results.push({
+							id: record.id,
+							kind: "saved-question",
+							title: record.question.title,
+							snippet: record.question.prompt.replace(/\$[^$]*\$/g, "equation"),
+							href: "/library",
+							keywords: `${record.question.familyId} ${record.tags.join(" ")} ${record.note ?? ""}`
+						});
+					}
+				}
+				if (collections.ok) {
+					for (const collection of collections.value) {
+						results.push({
+							id: collection.id,
+							kind: "collection",
+							title: collection.name,
+							snippet: collection.description,
+							href: "/library",
+							keywords: `${collection.name} ${collection.description}`
+						});
+					}
+				}
+				if (notebook.ok) {
+					for (const entry of notebook.value) {
+						results.push({
+							id: entry.id,
+							kind: "notebook",
+							title: entry.title,
+							snippet: entry.body.slice(0, 240),
+							href: "/library",
+							keywords: `${entry.title} ${entry.body} ${entry.tags.join(" ")}`
+						});
+					}
+				}
+				if (experiments.ok) {
+					for (const record of experiments.value) {
+						results.push({
+							id: record.id,
+							kind: "experiment",
+							title: record.title,
+							snippet: record.researchQuestion,
+							href: "/library",
+							keywords: `${record.title} ${record.researchQuestion} ${record.seed}`
+						});
+					}
+				}
+				setLibrary(results);
+			});
+		}
+	);
+
 	const results = createMemo(() => {
-		const term = query().trim();
+		const term = query().trim().toLowerCase();
 		if (!term) return [];
-		return searchContent(term, kind() === "all" ? undefined : [kind() as SearchKind]);
+		const selected = kind();
+		const base = selected === "all" ? searchContent(term) : searchContent(term, [selected]);
+		const local = library()
+			.filter((result) => (selected === "all" || result.kind === selected) && `${result.title} ${result.snippet} ${result.keywords}`.toLowerCase().includes(term))
+			.slice(0, 30);
+		return [...base, ...local];
 	});
 
 	return (

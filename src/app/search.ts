@@ -2,7 +2,17 @@ import { curriculum, equationById, equations } from "../curriculum";
 import { allLessonsIncludingImported } from "../content";
 import { allFamilies } from "../generation/api";
 
-export type SearchKind = "unit" | "topic" | "lesson" | "objective" | "equation" | "question-family";
+export type SearchKind =
+	| "unit"
+	| "topic"
+	| "lesson"
+	| "objective"
+	| "equation"
+	| "question-family"
+	| "saved-question"
+	| "collection"
+	| "notebook"
+	| "experiment";
 
 export interface SearchResult {
 	readonly id: string;
