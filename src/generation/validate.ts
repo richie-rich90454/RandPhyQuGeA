@@ -143,6 +143,11 @@ function auditAnswer(answer: AnswerSpec, format: QuestionFormat, choices: readon
 			}
 			break;
 		}
+		case "qualitative": {
+			if (answer.rubricOnly !== true) issues.push({ code: "FR_QUALITATIVE_FLAG", severity: "error", message: `${label} qualitative answer must be rubric-only.` });
+			if (!hasText(answer.exemplar)) issues.push({ code: "FR_QUALITATIVE_EXEMPLAR", severity: "error", message: `${label} qualitative answer needs an exemplar.` });
+			break;
+		}
 		case "free-response": {
 			if (format !== "free-response") issues.push({ code: "FORMAT_ANSWER_MISMATCH", severity: "error", message: `${label} has a free-response answer but format "${format}".` });
 			if (answer.parts.length === 0) issues.push({ code: "FR_NO_PARTS", severity: "error", message: `${label} free-response answer has no parts.` });
@@ -154,7 +159,13 @@ function auditAnswer(answer: AnswerSpec, format: QuestionFormat, choices: readon
 				if (!hasText(part.prompt)) issues.push({ code: "FR_PART_PROMPT", severity: "error", message: `${label} part "${part.id}" has no prompt.` });
 				if (!(part.points > 0)) issues.push({ code: "FR_PART_POINTS", severity: "error", message: `${label} part "${part.id}" must have positive points.` });
 				if (!hasText(part.rubric[0]?.description)) issues.push({ code: "FR_PART_RUBRIC", severity: "warning", message: `${label} part "${part.id}" has no rubric criteria.` });
-				auditAnswer(part.answer, "free-response", undefined, issues, `${label} part "${part.id}"`);
+				if (part.answer.type === "qualitative") {
+					if (part.answer.rubricOnly !== true) issues.push({ code: "FR_QUALITATIVE_FLAG", severity: "error", message: `${label} qualitative part "${part.id}" must be rubric-only.` });
+					if (!hasText(part.answer.exemplar)) issues.push({ code: "FR_QUALITATIVE_EXEMPLAR", severity: "error", message: `${label} qualitative part "${part.id}" needs an exemplar.` });
+					if (part.rubric.length === 0) issues.push({ code: "FR_QUALITATIVE_RUBRIC", severity: "error", message: `${label} qualitative part "${part.id}" needs a rubric.` });
+				} else {
+					auditAnswer(part.answer, "free-response", undefined, issues, `${label} part "${part.id}"`);
+				}
 			}
 			break;
 		}

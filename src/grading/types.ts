@@ -12,7 +12,8 @@ export type GradingIssueCategory =
 	| "incomplete"
 	| "unsupported"
 	| "syntax"
-	| "ambiguity";
+	| "ambiguity"
+	| "manual-review";
 
 export interface GradingIssue {
 	readonly code: string;

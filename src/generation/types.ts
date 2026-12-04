@@ -24,11 +24,17 @@ export interface ChoiceAnswer {
 	readonly correctIds: readonly string[];
 }
 
+export interface QualitativeAnswer {
+	readonly type: "qualitative";
+	readonly rubricOnly: true;
+	readonly exemplar: string;
+}
+
 export interface FreeResponsePart {
 	readonly id: string;
 	readonly prompt: string;
 	readonly points: number;
-	readonly answer: NumericAnswer | SymbolicAnswer | ChoiceAnswer;
+	readonly answer: NumericAnswer | SymbolicAnswer | ChoiceAnswer | QualitativeAnswer;
 	readonly rubric: readonly RubricCriterion[];
 }
 
@@ -37,7 +43,7 @@ export interface FreeResponseAnswer {
 	readonly parts: readonly FreeResponsePart[];
 }
 
-export type AnswerSpec = NumericAnswer | SymbolicAnswer | ChoiceAnswer | FreeResponseAnswer;
+export type AnswerSpec = NumericAnswer | SymbolicAnswer | ChoiceAnswer | FreeResponseAnswer | QualitativeAnswer;
 
 export interface QuestionChoice {
 	readonly id: string;

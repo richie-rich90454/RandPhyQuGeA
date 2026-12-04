@@ -251,6 +251,8 @@ function answerSummary(answer: AnswerSpec): string {
 			return answer.correctIds.join(", ");
 		case "free-response":
 			return answer.parts.map((part) => `${part.id}: ${answerSummary(part.answer)}`).join("; ");
+		case "qualitative":
+			return answer.exemplar;
 	}
 }
 function evaluatePart(part: FreeResponsePart, submission: FreeResponseSubmission, options: GradingOptions): { evaluation: Evaluation; score: number; status: GradingStatus; parts: PartGrade[] } {
@@ -273,7 +275,16 @@ function evaluatePart(part: FreeResponsePart, submission: FreeResponseSubmission
 		};
 	}
 	let evaluation: Evaluation;
-	if (part.answer.type === "numeric") {
+	if (part.answer.type === "qualitative") {
+		evaluation = {
+			status: "undetermined",
+			score: 0,
+			maxScore: 1,
+			feedback: ["This response requires rubric or instructor review and was not awarded automatic points."],
+			issues: [issue("FR_MANUAL_REVIEW", "manual-review", `Part "${part.id}" requires qualitative review.`)],
+			correctAnswer: answerSummary(part.answer)
+		};
+	} else if (part.answer.type === "numeric") {
 		evaluation = evalNumeric(part.answer, { kind: "numeric", text }, options);
 	} else if (part.answer.type === "symbolic") {
 		evaluation = evalSymbolic(part.answer, { kind: "symbolic", text });
@@ -347,8 +358,22 @@ export function gradeQuestion(question: GeneratedQuestion, submission: Submissio
 		const evaluation = evalChoice(answer, submission, question.choices ?? [], question.format);
 		return { status: evaluation.status, score: evaluation.score, maxScore: evaluation.maxScore, feedback: evaluation.feedback, issues: evaluation.issues, correctAnswer: evaluation.correctAnswer, parts: [] };
 	}
+	if (answer.type === "qualitative") {
+		return {
+			status: "undetermined",
+			score: 0,
+			maxScore: 1,
+			feedback: ["This response requires rubric or instructor review."],
+			issues: [issue("FR_MANUAL_REVIEW", "manual-review", "Qualitative responses are not automatically graded.")],
+			correctAnswer: answer.exemplar,
+			parts: []
+		};
+	}
 	if (submission.kind !== "free-response") {
 		return { status: "incorrect", score: 0, maxScore: 1, feedback: ["This question expects answers for multiple parts."], issues: [issue("SUBMISSION_KIND", "unsupported", "A free-response submission was expected.")], correctAnswer: answerSummary(answer), parts: [] };
+	}
+	if (answer.type !== "free-response") {
+		return { status: "incorrect", score: 0, maxScore: 1, feedback: ["The answer type is unsupported."], issues: [issue("ANSWER_TYPE", "unsupported", "The answer type is unsupported.")], correctAnswer: answerSummary(answer), parts: [] };
 	}
 	const evaluation = evalFreeResponse(question, answer, submission, options);
 	return { status: evaluation.status, score: evaluation.score, maxScore: evaluation.maxScore, feedback: evaluation.feedback, issues: evaluation.issues, correctAnswer: evaluation.correctAnswer, parts: evaluation.parts };
