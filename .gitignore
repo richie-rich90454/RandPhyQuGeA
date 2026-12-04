@@ -12,3 +12,6 @@ src-tauri/gen/
 RandPhyQuGeA_Master_Specification.md
 src-tauri/icons/android/
 src-tauri/icons/ios/
+
+# Authoritative specification is kept locally and intentionally not tracked
+/RandPhyQuGeA_Master_Specification.md
