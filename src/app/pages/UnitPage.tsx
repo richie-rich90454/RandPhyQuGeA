@@ -90,6 +90,24 @@ export function UnitPage(props: { unitId: string }): JSX.Element {
 												<Show when={topic.boundaries.length > 0}>
 													<div class="section-note">Scope: {topic.boundaries.join(" ")}</div>
 												</Show>
+												<Show when={topic.prerequisites.length > 0}>
+													<div class="section-note">
+														Prerequisites:{" "}
+														{topic.prerequisites.map((prerequisite, index) => {
+															const related = curriculum.units.flatMap((entry) => entry.topics).find((entry) => entry.id === prerequisite);
+															return (
+																<span>
+																	{index > 0 ? ", " : ""}
+																	{related ? (
+																		<a href={linkTo(`/learn/${related.unitId}`)}>{related.title}</a>
+																	) : (
+																		prerequisite
+																	)}
+																</span>
+															);
+														})}
+													</div>
+												</Show>
 											</div>
 										);
 									}}

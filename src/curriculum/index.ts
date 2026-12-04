@@ -89,3 +89,4 @@ export function computeCoverage(lessons: readonly CoverageLessonInput[], familie
 export function coverageLessons(lessons: readonly Lesson[]): readonly CoverageLessonInput[] {
 	return lessons;
 }
+export * from "./graph";
