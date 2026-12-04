@@ -277,6 +277,14 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByRole("button", { name: "Generate synthetic dataset" })).toHaveCount(1);
 	});
 
+	test("toggles from a dark system preference to the light theme", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.goto("/");
+		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+		await page.getByRole("button", { name: "Switch to light theme" }).click();
+		await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+	});
+
 	test("persists appearance preference and works offline after caching", async ({ page, context }) => {
 		await page.goto("/#/settings");
 		await page.getByRole("radio", { name: /Dark/ }).check();

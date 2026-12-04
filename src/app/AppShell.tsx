@@ -16,7 +16,7 @@ import {
 	SunIcon
 } from "../ui/icons";
 import { CommandPalette, type Command } from "./CommandPalette";
-import { highContrast, setHighContrast, setThemePreference, themePreference } from "./theme";
+import { highContrast, setHighContrast, setThemePreference, systemDark, themePreference } from "./theme";
 
 interface NavigationItem {
 	readonly href: string;
@@ -56,10 +56,15 @@ export function AppShell(props: AppShellProps): JSX.Element {
 		}
 	);
 
+	const resolvedDark = () => {
+		const preference = themePreference();
+		if (preference === "dark") return true;
+		if (preference === "light") return false;
+		return systemDark();
+	};
+
 	const toggleTheme = () => {
-		const theme = themePreference();
-		if (theme === "dark") setThemePreference("light");
-		else setThemePreference("dark");
+		setThemePreference(resolvedDark() ? "light" : "dark");
 	};
 
 	return (
@@ -116,10 +121,10 @@ export function AppShell(props: AppShellProps): JSX.Element {
 					<button
 						type="button"
 						class="icon-button"
-						aria-label={themePreference() === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+						aria-label={resolvedDark() ? "Switch to light theme" : "Switch to dark theme"}
 						onClick={toggleTheme}
 					>
-						<Show when={themePreference() === "dark"} fallback={<MoonIcon size={18} />}>
+						<Show when={resolvedDark()} fallback={<MoonIcon size={18} />}>
 							<SunIcon size={18} />
 						</Show>
 					</button>

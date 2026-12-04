@@ -32,12 +32,12 @@ export const [themePreference, setThemePreference] = createSignal<ThemePreferenc
 );
 export const [highContrast, setHighContrast] = createSignal<boolean>(stored.highContrast ?? false);
 export const [reducedMotion, setReducedMotion] = createSignal<boolean>(stored.reducedMotion ?? false);
+export const [systemDark, setSystemDark] = createSignal<boolean>(
+	typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches
+);
 
 function resolvedTheme(theme: ThemePreference): "light" | "dark" {
-	if (theme === "system") {
-		if (typeof matchMedia === "undefined") return "light";
-		return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-	}
+	if (theme === "system") return systemDark() ? "dark" : "light";
 	return theme;
 }
 
@@ -67,6 +67,7 @@ export function initializeAppearance(): void {
 	if (typeof matchMedia !== "undefined") {
 		const media = matchMedia("(prefers-color-scheme: dark)");
 		media.addEventListener("change", () => {
+			setSystemDark(media.matches);
 			if (themePreference() === "system") applyAppearance();
 		});
 	}
