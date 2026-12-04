@@ -1,11 +1,15 @@
 [package]
 name = "randphyqugea"
 version = "0.1.0"
-description = "An offline-capable physics learning and exploration environment."
+description = "An offline AP Physics 1 learning environment with a textbook, question generator, simulations, and labs."
 authors = ["RandPhyQuGeA contributors"]
 license = "Apache-2.0"
 edition = "2021"
 rust-version = "1.77"
+homepage = "https://richie-rich90454.github.io/RandPhyQuGeA/"
+repository = "https://github.com/richie-rich90454/RandPhyQuGeA"
+keywords = ["physics", "education", "ap-physics", "offline", "tauri"]
+categories = ["education", "science"]
 
 [lib]
 name = "randphyqugea_lib"

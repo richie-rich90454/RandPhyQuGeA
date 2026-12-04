@@ -112,7 +112,8 @@ writeFileSync(
 
 const artifacts = [
 	...walk(join(root, "dist")),
-	...walk(join(root, "src-tauri", "target", "release", "bundle", "nsis"))
+	...walk(join(root, "src-tauri", "target", "release", "bundle", "nsis")),
+	...walk(join(root, "src-tauri", "target", "release", "bundle", "msi"))
 ];
 const checksums = artifacts
 	.sort()
