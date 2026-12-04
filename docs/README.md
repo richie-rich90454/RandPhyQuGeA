@@ -34,7 +34,7 @@ All project documentation lives here. The repository root keeps only `README.md`
 
 ## Legal and release
 
-- [Legal notices](LEGAL.md)
+- [Legal notices](LEGAL.md)\n- [Privacy](PRIVACY.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [License texts](licenses/)
 - [Security audit summary](SECURITY.md)

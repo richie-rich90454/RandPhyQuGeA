@@ -54,7 +54,7 @@ All project documentation is under [`docs/`](docs/). See the [documentation inde
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Testing](docs/TESTING.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)
-- [Legal notices](docs/LEGAL.md)
+- [Legal notices](docs/LEGAL.md)\n- [Privacy](docs/PRIVACY.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
 ## Static deployment
