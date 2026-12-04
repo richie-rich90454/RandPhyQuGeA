@@ -28,9 +28,8 @@ import {
 
 const themes: readonly { value: ThemePreference; label: string; description: string }[] = [
 	{ value: "system", label: "System", description: "Follow the operating system color scheme." },
-	{ value: "light", label: "Light", description: "Cool white background with deep navy text." },
-	{ value: "dark", label: "Dark", description: "Low-glare dark surface for evening study." },
-	{ value: "paper", label: "Warm paper", description: "Reduced blue light with a warm reading surface." }
+	{ value: "light", label: "Light", description: "White surface, graphite type, and the vermilion accent." },
+	{ value: "dark", label: "Dark", description: "Deep graphite surfaces with the same type scale and accent." }
 ];
 
 export function SettingsPage(): JSX.Element {
@@ -166,7 +165,7 @@ export function SettingsPage(): JSX.Element {
 					<dt>License</dt>
 					<dd>Apache License 2.0</dd>
 					<dt>Storage</dt>
-					<dd>Local browser data; no account or remote service</dd>
+					<dd>Browser storage (IndexedDB)</dd>
 					<dt>Mathematics</dt>
 					<dd>KaTeX typesetting with a first-party typed expression engine</dd>
 				</dl>

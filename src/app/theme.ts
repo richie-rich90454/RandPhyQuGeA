@@ -1,11 +1,11 @@
 import { createSignal } from "solid-js";
 
-export type ThemePreference = "system" | "light" | "dark" | "paper";
+export type ThemePreference = "system" | "light" | "dark";
 
 const STORAGE_KEY = "randphyqugea.preferences";
 
 interface StoredPreferences {
-	theme?: ThemePreference;
+	theme?: string;
 	highContrast?: boolean;
 	reducedMotion?: boolean;
 }
@@ -23,11 +23,17 @@ function readPreferences(): StoredPreferences {
 
 const stored = typeof localStorage === "undefined" ? {} : readPreferences();
 
-export const [themePreference, setThemePreference] = createSignal<ThemePreference>(stored.theme ?? "system");
+export const [themePreference, setThemePreference] = createSignal<ThemePreference>(
+	stored.theme === "light" || stored.theme === "dark" || stored.theme === "system"
+		? stored.theme
+		: stored.theme === "paper"
+			? "light"
+			: "system"
+);
 export const [highContrast, setHighContrast] = createSignal<boolean>(stored.highContrast ?? false);
 export const [reducedMotion, setReducedMotion] = createSignal<boolean>(stored.reducedMotion ?? false);
 
-function resolvedTheme(theme: ThemePreference): "light" | "dark" | "paper" {
+function resolvedTheme(theme: ThemePreference): "light" | "dark" {
 	if (theme === "system") {
 		if (typeof matchMedia === "undefined") return "light";
 		return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

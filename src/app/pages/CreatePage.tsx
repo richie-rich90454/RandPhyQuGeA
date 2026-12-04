@@ -250,7 +250,7 @@ export function CreatePage(): JSX.Element {
 			<PageHeader
 				eyebrow="Create"
 				title="Authoring and content packages"
-				lede="Validate and store versioned scientific content, inspect mathematical and unit syntax, and exchange portable packages. Imported packages are validated and never execute code."
+				lede="Draft questions, lessons, and collections under the versioned content schema; validate expression and unit syntax before storing; export or import a package."
 			/>
 
 			<div class="tabs" role="tablist" aria-label="Authoring sections">

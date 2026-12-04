@@ -7,7 +7,7 @@ import { Dialog, Field } from "../../ui/Dialog";
 import { RichText } from "../../ui/TeX";
 import { formatDate, formatDateTime, formatPercent, pluralize } from "../format";
 import { downloadJson, downloadText } from "../download";
-import { activeProfile, initializeProfile, profileStatus, switchProfile } from "../profile";
+import { activeProfile, initializeProfile, switchProfile } from "../profile";
 import {
 	createBackup,
 	createProfile,
@@ -258,7 +258,7 @@ export function LibraryPage(): JSX.Element {
 			<PageHeader
 				eyebrow="Library"
 				title={activeProfile()?.name ?? "Your library"}
-				lede="Progress, saved questions, collections, notebook entries, experimental records, and portable backups. All records are stored locally in this browser."
+				lede="Attempt history, mastery evidence, saved questions, notes, and experiment records for the active profile. Records are stored in this browser and can be exported as a backup."
 				actions={
 					<>
 						<Button onClick={exportBackup} variant="secondary">
@@ -333,7 +333,6 @@ export function LibraryPage(): JSX.Element {
 								<h2 class="section-title" id="recommendations-heading">
 									Recommended next
 								</h2>
-								<span class="section-note">Evidence-based, not engagement-driven</span>
 							</div>
 							<Show
 								when={recommendations().length > 0}
@@ -351,7 +350,6 @@ export function LibraryPage(): JSX.Element {
 												<div>
 													<div class="list-link-title">{recommendation.title}</div>
 													<div class="list-link-meta">{recommendation.reason}</div>
-													<div class="section-note" style={{ "margin-top": "2px" }}>Evidence: {recommendation.evidence}</div>
 												</div>
 												<Badge tone="accent">{recommendation.kind}</Badge>
 											</a>
@@ -399,8 +397,6 @@ export function LibraryPage(): JSX.Element {
 								Save name
 							</Button>
 							<dl class="definition-list" style={{ "margin-top": "8px" }}>
-								<dt>Status</dt>
-								<dd>{profileStatus()}</dd>
 								<dt>Created</dt>
 								<dd>{formatDate(activeProfile()?.createdAt)}</dd>
 							</dl>
