@@ -10,6 +10,7 @@ import {
 	listAttempts,
 	listImportedLessons,
 	listSavedQuestions,
+	restoreBackup,
 	saveAttempt,
 	saveImportedLesson,
 	saveSavedQuestion,
@@ -133,11 +134,19 @@ describe("IndexedDB repository integration", () => {
 		if (backup.ok) {
 			expect(backup.value.schemaVersion).toBe(3);
 			expect(backup.value.profiles.some((entry) => entry.name === "Backup learner")).toBe(true);
+			expect(backup.value.importedLessons.some((entry) => entry.lesson.id === lesson.id)).toBe(true);
 		}
 
 		expect((await deleteImportedLesson(lesson.id)).ok).toBe(true);
 		const afterDelete = await listImportedLessons();
 		expect(afterDelete.ok && afterDelete.value).toHaveLength(0);
+
+		if (backup.ok) {
+			const restored = await restoreBackup(backup.value);
+			expect(restored.ok).toBe(true);
+			const afterRestore = await listImportedLessons();
+			expect(afterRestore.ok && afterRestore.value[0]?.lesson.id).toBe(lesson.id);
+		}
 	});
 
 	it("cascades profile deletion across records", async () => {

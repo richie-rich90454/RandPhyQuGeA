@@ -10,6 +10,7 @@ import {
 	listCollections,
 	listDrafts,
 	listExperiments,
+	listImportedLessons,
 	listNotebookEntries,
 	listProfiles,
 	listReviewItems,
@@ -22,6 +23,7 @@ import type {
 	BackupEnvelope,
 	Collection,
 	ExperimentRecord,
+	ImportedLessonRecord,
 	NotebookEntry,
 	Profile,
 	SavedQuestion
@@ -118,6 +120,7 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 	const experiments = recordArray(input.experiments, "experiments", issues);
 	const drafts = recordArray(input.drafts, "drafts", issues);
 	const reviewItems = recordArray(input.reviewItems, "reviewItems", issues);
+	const importedLessons = input.importedLessons === undefined ? [] : recordArray(input.importedLessons, "importedLessons", issues);
 	duplicateIds(profiles, "profiles", issues);
 	duplicateIds(attempts, "attempts", issues);
 	duplicateIds(savedQuestions, "savedQuestions", issues);
@@ -125,6 +128,7 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 	duplicateIds(notebook, "notebook", issues);
 	duplicateIds(experiments, "experiments", issues);
 	duplicateIds(drafts, "drafts", issues);
+	duplicateIds(importedLessons, "importedLessons", issues);
 	const profileIds = new Set<string>();
 	for (const [index, profile] of profiles.entries()) {
 		const path = `profiles[${index}]`;
@@ -234,10 +238,27 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 		if (!validIso(record.dueAt)) issues.push(`${path}.dueAt must be a valid timestamp.`);
 		if (typeof record.intervalDays !== "number" || !Number.isFinite(record.intervalDays) || record.intervalDays < 0) issues.push(`${path}.intervalDays must be a non-negative number.`);
 	}
+	for (const [index, record] of importedLessons.entries()) {
+		const path = `importedLessons[${index}]`;
+		if (!isText(record.id)) issues.push(`${path}.id must be a non-empty string.`);
+		if (!isText(record.packageId)) issues.push(`${path}.packageId must be a non-empty string.`);
+		if (!validIso(record.importedAt)) issues.push(`${path}.importedAt must be a valid timestamp.`);
+		if (!isRecord(record.lesson)) issues.push(`${path}.lesson must be an object.`);
+		else {
+			if (!isText(record.lesson.id)) issues.push(`${path}.lesson.id must be a non-empty string.`);
+			if (!isText(record.lesson.title)) issues.push(`${path}.lesson.title must be a non-empty string.`);
+			if (!isText(record.lesson.unitId)) issues.push(`${path}.lesson.unitId must be a non-empty string.`);
+			if (!Array.isArray(record.lesson.blocks)) issues.push(`${path}.lesson.blocks must be an array.`);
+		}
+	}
 	if (issues.length > 0) {
 		return fail("BACKUP_INVALID", "import", "The backup is not valid and was not restored.", issues.slice(0, 12).join(" "), "Fix or re-export the backup. Existing local data was not changed.");
 	}
-	const migrated = (input.schemaVersion < CURRENT_SCHEMA_VERSION ? { ...input, schemaVersion: CURRENT_SCHEMA_VERSION } : input) as unknown as BackupEnvelope;
+	const migrated = (
+		input.schemaVersion < CURRENT_SCHEMA_VERSION
+			? { ...input, schemaVersion: CURRENT_SCHEMA_VERSION, importedLessons }
+			: { ...input, importedLessons }
+	) as unknown as BackupEnvelope;
 	return ok(migrated);
 }
 
@@ -282,6 +303,8 @@ export async function createBackup(profileId?: string, now = new Date().toISOStr
 		reviewItems.push(...reviewRows.value.map((item) => ({ profileId: item.profileId, objectiveId: item.objectiveId, dueAt: item.dueAt, intervalDays: item.intervalDays })));
 	}
 	const sortById = <T extends { readonly id: string }>(records: readonly T[]): T[] => records.slice().sort((left, right) => left.id.localeCompare(right.id));
+	const importedLessonsResult = await listImportedLessons();
+	if (!importedLessonsResult.ok) return importedLessonsResult;
 	const envelope: BackupEnvelope = {
 		format: BACKUP_FORMAT,
 		schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -294,7 +317,8 @@ export async function createBackup(profileId?: string, now = new Date().toISOStr
 		notebook: sortById(notebook),
 		experiments: sortById(experiments),
 		drafts: sortById(drafts),
-		reviewItems: reviewItems.slice().sort((left, right) => `${left.profileId}::${left.objectiveId}`.localeCompare(`${right.profileId}::${right.objectiveId}`))
+		reviewItems: reviewItems.slice().sort((left, right) => `${left.profileId}::${left.objectiveId}`.localeCompare(`${right.profileId}::${right.objectiveId}`)),
+		importedLessons: sortById(importedLessonsResult.value)
 	};
 	return ok(envelope);
 }
@@ -315,7 +339,8 @@ export async function restoreBackup(envelope: unknown): Promise<Result<RestoreRe
 				database.notebook,
 				database.experiments,
 				database.drafts,
-				database.reviewItems
+				database.reviewItems,
+				database.importedLessons
 			],
 			async () => {
 				await database.profiles.bulkPut([...backup.profiles]);
@@ -337,6 +362,7 @@ export async function restoreBackup(envelope: unknown): Promise<Result<RestoreRe
 					});
 				}
 				await database.reviewItems.bulkPut(restoredReviews);
+				await database.importedLessons.bulkPut([...backup.importedLessons]);
 				return {
 					restoredAt: new Date().toISOString(),
 					profiles: backup.profiles.length,
@@ -346,7 +372,8 @@ export async function restoreBackup(envelope: unknown): Promise<Result<RestoreRe
 					notebook: backup.notebook.length,
 					experiments: backup.experiments.length,
 					drafts: backup.drafts.length,
-					reviewItems: backup.reviewItems.length
+					reviewItems: backup.reviewItems.length,
+					importedLessons: backup.importedLessons.length
 				};
 			}
 		);

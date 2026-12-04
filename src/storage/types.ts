@@ -1,5 +1,6 @@
 import type { DiagramSpec } from "../content/types";
 import type { GeneratedQuestion } from "../generation/types";
+import type { Lesson } from "../content/types";
 
 export interface Profile {
 	readonly id: string;
@@ -133,6 +134,14 @@ export interface BackupEnvelope {
 	readonly experiments: readonly ExperimentRecord[];
 	readonly drafts: readonly AuthoringDraft[];
 	readonly reviewItems: readonly { readonly profileId: string; readonly objectiveId: string; readonly dueAt: string; readonly intervalDays: number }[];
+	readonly importedLessons: readonly ImportedLessonRecord[];
+}
+
+export interface ImportedLessonRecord {
+	readonly id: string;
+	readonly packageId: string;
+	readonly importedAt: string;
+	readonly lesson: Lesson;
 }
 
 export interface ContentPackageManifest {

@@ -1,13 +1,13 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { ExamAttempt, ExamInstance } from "../assessment/types";
 import type { ReviewItem } from "../learning/types";
-import type { Lesson } from "../content/types";
 import type { AppError } from "../core/result";
 import type {
 	AuthoringDraft,
 	AttemptRecord,
 	Collection,
 	ExperimentRecord,
+	ImportedLessonRecord,
 	NotebookEntry,
 	Profile,
 	SavedQuestion
@@ -34,13 +34,6 @@ export interface StoredExamInstance {
 	readonly profileId: string;
 	readonly instance: ExamInstance;
 	readonly createdAt: string;
-}
-
-export interface ImportedLessonRecord {
-	readonly id: string;
-	readonly packageId: string;
-	readonly importedAt: string;
-	readonly lesson: Lesson;
 }
 
 export class RandPhyQuGeADatabase extends Dexie {

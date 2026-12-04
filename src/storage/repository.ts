@@ -9,6 +9,7 @@ import type {
 	Collection,
 	ExperimentRecord,
 	ExperimentMeasurement,
+	ImportedLessonRecord,
 	NotebookEntry,
 	Profile,
 	ProfileSettings,
@@ -20,7 +21,6 @@ import {
 	getDatabase,
 	storageResult,
 	type SettingRecord,
-	type ImportedLessonRecord,
 	type StoredExamInstance,
 	type StoredReviewItem
 } from "./db";
@@ -57,6 +57,7 @@ export interface RestoreReport {
 	readonly experiments: number;
 	readonly drafts: number;
 	readonly reviewItems: number;
+	readonly importedLessons: number;
 }
 
 function nowIso(now?: string): string {
