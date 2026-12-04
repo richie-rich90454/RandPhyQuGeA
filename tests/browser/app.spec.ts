@@ -55,7 +55,7 @@ test.describe("RandPhyQuGeA static application", () => {
 		await page.goto("/#/examine");
 		await page.getByRole("button", { name: "Begin examination" }).click();
 		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
-		await expect(page.getByText(/remaining/)).toBeVisible();
+		await expect(page.getByText(/^\d+:\d{2}:\d{2} remaining$/)).toBeVisible();
 		await expect(page.getByRole("heading", { name: /Question navigator/i })).toBeVisible();
 		await expect(page.getByRole("button", { name: /Submit examination/i })).toBeVisible();
 	});
