@@ -1,10 +1,12 @@
 import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Feedback";
 import { BookIcon, ClipboardIcon, CompassIcon, PencilIcon } from "../../ui/icons";
 import { linkTo } from "../router";
+import { practiceSession } from "../practice";
+import { examSession } from "../exam-session";
 
 const environments = [
 	{
@@ -41,6 +43,49 @@ export function HomePage(): JSX.Element {
 				title="Physics from models, not memorized answers."
 				lede="RandPhyQuGeA connects a textbook, a procedural question engine, mathematical grading, simulations, and experimental analysis through one scientific core. Everything runs locally in your browser."
 			/>
+
+			<Show when={practiceSession() || examSession()}>
+				<section class="section" aria-labelledby="continue-heading">
+					<div class="section-header">
+						<h2 class="section-title" id="continue-heading">
+							Continue
+						</h2>
+						<span class="section-note">Stored locally</span>
+					</div>
+					<div class="flat-list">
+						<Show when={practiceSession()}>
+							{(session) => (
+								<div class="list-link">
+									<div>
+										<div class="list-link-title">Practice session in progress</div>
+										<div class="list-link-meta">
+											{session().entries.length} questions · {session().config.unitId ? "unit practice" : "mixed practice"}
+										</div>
+									</div>
+									<Button href="/practice/session" variant="secondary" size="sm">
+										Resume
+									</Button>
+								</div>
+							)}
+						</Show>
+						<Show when={examSession()}>
+							{(session) => (
+								<div class="list-link">
+									<div>
+										<div class="list-link-title">{session().instance.title}</div>
+										<div class="list-link-meta">
+											{session().attempt.status === "submitted" ? "Scored, ready for review" : "Examination in progress"}
+										</div>
+									</div>
+									<Button href="/examine/session" variant="secondary" size="sm">
+										{session().attempt.status === "submitted" ? "Review" : "Resume"}
+									</Button>
+								</div>
+							)}
+						</Show>
+					</div>
+				</section>
+			</Show>
 
 			<section class="section" aria-labelledby="start-heading">
 				<div class="section-header">

@@ -1,4 +1,4 @@
-import { curriculum, equationById } from "../curriculum";
+import { curriculum, equationById, equations } from "../curriculum";
 import { allLessonsIncludingImported } from "../content";
 import { allFamilies } from "../generation/api";
 
@@ -84,8 +84,17 @@ export function searchIndex(): readonly SearchResult[] {
 			keywords: text
 		});
 	}
-	for (const family of allFamilies()) {
+	for (const equation of equations) {
 		results.push({
+			id: equation.id,
+			kind: "equation",
+			title: equation.description,
+			snippet: equation.latex,
+			href: `/learn/${equation.topicIds[0]?.split(".").slice(0, 2).join(".") ?? "ap1"}`,
+			keywords: `${equation.id} ${equation.description} ${equation.variables.map((variable) => variable.name).join(" ")}`
+		});
+	}
+	for (const family of allFamilies()) {		results.push({
 			id: family.id,
 			kind: "question-family",
 			title: family.title,

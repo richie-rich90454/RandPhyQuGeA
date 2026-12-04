@@ -20,10 +20,11 @@ import { ExamSessionPage } from "./pages/ExamSessionPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { CreatePage } from "./pages/CreatePage";
 import { applyAppearance, highContrast, reducedMotion, themePreference } from "./theme";
-import { initializeProfile, profileDisplayName } from "./profile";
+import { initializeProfile, profileDisplayName, activeProfile } from "./profile";
 import { restorePracticeSession } from "./practice";
+import { resumeExam } from "./exam-session";
 import { installImportedLessons } from "../content";
-import { listImportedLessons } from "../storage";
+import { listExamAttempts, listImportedLessons } from "../storage";
 
 const navigationCommands: readonly Command[] = [
 	{ id: "nav.home", label: "Home", hint: "Overview", path: "/", group: "Navigate" },
@@ -55,6 +56,14 @@ export function App(): JSX.Element {
 				await restorePracticeSession();
 				const installed = await listImportedLessons();
 				if (installed.ok) installImportedLessons(installed.value.map((record) => record.lesson));
+				const profile = activeProfile();
+				if (profile) {
+					const exams = await listExamAttempts(profile.id);
+					if (exams.ok) {
+						const unfinished = exams.value.find((attempt) => attempt.status === "in-progress");
+						if (unfinished) await resumeExam(unfinished.id);
+					}
+				}
 			});
 		}
 	);

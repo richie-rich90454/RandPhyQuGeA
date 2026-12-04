@@ -14,6 +14,7 @@ import {
 	deleteCollection,
 	deleteExperimentRecord,
 	deleteNotebookEntry,
+	deleteProfile,
 	deleteSavedQuestion,
 	listAttempts,
 	listCollections,
@@ -648,17 +649,34 @@ export function LibraryPage(): JSX.Element {
 												when={profile.id !== activeProfile()?.id}
 												fallback={<Badge tone="success">Active</Badge>}
 											>
-												<Button
-													onClick={async () => {
-														const switched = await switchProfile(profile.id);
-														if (!switched) setError("The profile could not be activated.");
-														else await refresh();
-													}}
-													variant="secondary"
-													size="sm"
-												>
-													Switch
-												</Button>
+												<div class="control-row">
+													<Button
+														onClick={async () => {
+															const switched = await switchProfile(profile.id);
+															if (!switched) setError("The profile could not be activated.");
+															else await refresh();
+														}}
+														variant="secondary"
+														size="sm"
+													>
+														Switch
+													</Button>
+													<Button
+														onClick={async () => {
+															if (!confirm(`Delete profile "${profile.name}" and all of its local records? This cannot be undone.`)) return;
+															const result = await deleteProfile(profile.id);
+															if (!result.ok) setError(result.error.message);
+															else {
+																setNotice(`Deleted profile ${profile.name}.`);
+																await refresh();
+															}
+														}}
+														variant="danger"
+														size="sm"
+													>
+														Delete
+													</Button>
+												</div>
 											</Show>
 										</div>
 									)}
