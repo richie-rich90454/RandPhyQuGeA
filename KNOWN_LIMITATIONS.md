@@ -15,7 +15,7 @@ This file records verified limitations. It is not a claim that the list is exhau
 ## Platform
 
 - Automated browser acceptance passes in Chromium, Firefox, WebKit, emulated Android Chrome, and emulated iOS Safari. Real physical devices and real mobile browsers have not been tested.
-- The Tauri release binary compiles and launches; platform installers have not been built or installed.
+- The Tauri release binary compiles and launches, and a Windows x64 NSIS installer was built. The MSI bundler failed while downloading WiX; macOS and Linux installers have not been built. Installed-app launch has not been separately exercised beyond the unpackaged binary.
 - The PWA installs and works offline after caching. Clearing site data removes local records; profile backups are the recovery mechanism.
 - Offline updates are controlled by the generated Workbox service worker. No delta-update or version-pinning UI is exposed.
 - OPFS and File System Access API fallbacks are not used because large binary files are not part of the current AP Physics 1 release. Downloads use Blob URLs.

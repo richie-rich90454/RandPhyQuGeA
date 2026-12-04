@@ -17,7 +17,7 @@ pnpm test:e2e
 - Vitest: 18 files, 163 tests passing.
 - Playwright: 34 project runs passing across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari.
 - Production build: pass, with a generated Workbox service worker.
-- Tauri 2 Rust shell: `cargo check` pass.
+- Tauri 2 Rust shell: `cargo check` pass, release binary launches, Windows NSIS installer built.
 
 ## Test areas
 

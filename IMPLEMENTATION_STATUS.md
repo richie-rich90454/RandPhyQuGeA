@@ -24,7 +24,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 | Learning analytics | Implemented, integrated, automated tests passing | Mastery, recommendations, spaced review |
 | Storage and backup | Implemented, integrated, automated tests passing | Dexie schema, repository, integrity, backup/restore |
 | Authoring and packages | Implemented, integrated, automated tests passing | Draft validation, package integrity, import/export |
-| Desktop shell | Implemented; compile verified | Tauri 2 `cargo check`; installer not built in this environment |
+| Desktop shell | Implemented, integrated, smoke tested | Tauri 2 `cargo check`; release binary launched; Windows NSIS installer built |
 | Cross-browser testing \| Implemented, automated tests passing \| Chromium, Firefox, WebKit, emulated mobile Chrome and Safari; real devices pending |
 | Scientific peer review | Not started | Required before release-ready classification |
 | Accessibility audit | Implemented, automated partial | axe A/AA primary pages; manual screen-reader review pending |
@@ -45,6 +45,6 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 1. Independent human review of physics models, curriculum mappings, lessons, and all question families.
 2. Full cross-browser and mobile-device acceptance testing.
 3. Manual accessibility review with assistive technology.
-4. Built and tested Tauri installers for each target platform.
+4. Build and test installers for macOS and Linux; Windows NSIS installer is built, the MSI bundler is pending.
 5. Performance budgets measured on representative low-memory devices.
 6. Release artifacts: SBOM, signed builds, scientific and mathematical validation reports reviewed by humans.

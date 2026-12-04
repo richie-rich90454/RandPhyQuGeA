@@ -7,7 +7,7 @@
 - [ ] Real-device acceptance: physical Android and iOS hardware, touch, and installed-PWA behavior. Emulated Chromium/Firefox/WebKit and mobile viewports pass.
 - [ ] Mobile-device testing: touch controls, mathematical input, simulations, storage, offline.
 - [ ] Manual assistive-technology review: screen reader, keyboard-only, reduced motion, high contrast.
-- [ ] Tauri installers for supported desktop platforms, with smoke tests.
+- [ ] Tauri installers for macOS and Linux; Windows NSIS installer is built, and the MSI bundler is pending.
 - [ ] Performance budgets measured on representative low-memory devices.
 - [ ] SBOM, dependency/license report, signed builds, and release verification.
 - [ ] Scientific validation report, mathematical validation report, and curriculum coverage report approved by humans.

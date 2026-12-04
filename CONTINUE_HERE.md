@@ -8,7 +8,7 @@ The repository builds, typechecks, and passes 163 Vitest tests plus 46 Playwrigh
 
 1. Conduct independent human review of the 38 question families and physics solvers. Record reviewer, date, family/version, findings, and disposition under `docs/review/`.
 2. Add provenance labels and an uninstall action for installed imported lessons.
-3. Build Tauri installers for the available platform and smoke-test installed startup and persistence.
+3. Smoke-test the built Windows NSIS installer, then build macOS and Linux packages where infrastructure permits.
 4. Perform manual accessibility review: screen reader, keyboard-only, reduced motion, high contrast, and mathematical reading.
 5. Add performance measurements on a low-memory mobile profile for startup, generation batches, symbolic operations, simulation frame time, and storage.
 6. Produce release artifacts: SBOM, dependency and license report, signed builds, scientific validation summary, mathematical validation summary, curriculum coverage report, security report.
