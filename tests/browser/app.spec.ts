@@ -156,6 +156,17 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByText(/Package verified/)).toBeVisible({ timeout: 30000 });
 	});
 
+	test("resumes an active practice session after reload", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page).toHaveURL(/practice\/session/);
+		const seed = await page.getByText(/Seed /).first().textContent();
+		await page.waitForTimeout(600);
+		await page.reload();
+		await expect(page).toHaveURL(/practice\/session/);
+		await expect(page.getByText(/Seed /).first()).toHaveText(seed ?? "");
+	});
+
 	test("generates, analyzes, exports, and saves a synthetic experiment", async ({ page }) => {
 		await page.goto("/#/explore/lab/constant-acceleration");
 		await page.getByRole("button", { name: "Generate synthetic dataset" }).first().click();

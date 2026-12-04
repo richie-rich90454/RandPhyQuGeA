@@ -48,9 +48,8 @@ function sessionSettingKey(profileId: string): string {
 	return `practice.session.${profileId}`;
 }
 
-function persistSession(): void {
+function persistSession(session: PracticeSession | null = practiceSession()): void {
 	const id = profileIdOrNull();
-	const session = practiceSession();
 	if (!id || !session) return;
 	void setSetting(sessionSettingKey(id), session);
 }
@@ -93,14 +92,15 @@ export function startPractice(config: PracticeConfig): StartPracticeResult {
 		if (questions.length === 0) {
 			return { ok: false, message: "The generator produced no valid questions for these filters." };
 		}
-		setPracticeSession({
+		const nextSession: PracticeSession = {
 			id: localId("practice"),
 			config,
 			entries: questions.map((question) => ({ question, hintsRevealed: 0, showSolution: false })),
 			startedAt: Date.now(),
 			seed
-		});
-		persistSession();
+		};
+		setPracticeSession(nextSession);
+		persistSession(nextSession);
 		return { ok: true };
 	} catch (error) {
 		return { ok: false, message: error instanceof Error ? error.message : "Practice generation failed." };
@@ -115,8 +115,9 @@ export function submitPracticeAnswer(index: number, submission: Submission): voi
 	const grade = gradeQuestion(entry.question, submission, { sigFigs: sigFigs() });
 	const updated = { ...entry, submission, grade };
 	const entries = session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item));
-	setPracticeSession({ ...session, entries });
-	persistSession();
+	const next = { ...session, entries };
+	setPracticeSession(next);
+	persistSession(next);
 
 	const profileId = profileIdOrNull();
 	if (profileId) {
@@ -165,8 +166,9 @@ export function revealPracticeHint(index: number): void {
 	if (!entry) return;
 	if (entry.hintsRevealed >= entry.question.hints.length) return;
 	const updated = { ...entry, hintsRevealed: entry.hintsRevealed + 1 };
-	setPracticeSession({ ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) });
-	persistSession();
+	const next = { ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) };
+	setPracticeSession(next);
+	persistSession(next);
 }
 
 export function togglePracticeSolution(index: number): void {
@@ -175,15 +177,17 @@ export function togglePracticeSolution(index: number): void {
 	const entry = session.entries[index];
 	if (!entry) return;
 	const updated = { ...entry, showSolution: !entry.showSolution };
-	setPracticeSession({ ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) });
-	persistSession();
+	const next = { ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) };
+	setPracticeSession(next);
+	persistSession(next);
 }
 
 export function finishPractice(): void {
 	const session = practiceSession();
 	if (!session || session.finishedAt) return;
-	setPracticeSession({ ...session, finishedAt: Date.now() });
-	persistSession();
+	const next = { ...session, finishedAt: Date.now() };
+	setPracticeSession(next);
+	persistSession(next);
 }
 
 export function clearPractice(): void {
