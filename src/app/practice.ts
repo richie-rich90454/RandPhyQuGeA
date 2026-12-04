@@ -9,7 +9,9 @@ import type { Submission } from "../assessment/types";
 import { sigFigs } from "./preferences";
 import { difficultyFraction } from "./format";
 import { profileIdOrNull } from "./profile";
-import { saveAttempt } from "../storage";
+import { deleteSetting, getSetting, saveAttempt, setSetting } from "../storage";
+import { getReviewItem, saveReviewItem } from "../storage";
+import { qualityFromAttempt, updateReviewSchedule } from "../learning";
 import type { AttemptRecord } from "../storage/types";
 
 export interface PracticeConfig {
@@ -41,6 +43,28 @@ const [practiceSession, setPracticeSession] = createSignal<PracticeSession | nul
 const [practiceSaveError, setPracticeSaveError] = createSignal("");
 
 export { practiceSession, practiceSaveError };
+
+function sessionSettingKey(profileId: string): string {
+	return `practice.session.${profileId}`;
+}
+
+function persistSession(): void {
+	const id = profileIdOrNull();
+	const session = practiceSession();
+	if (!id || !session) return;
+	void setSetting(sessionSettingKey(id), session);
+}
+
+export async function restorePracticeSession(): Promise<boolean> {
+	const id = profileIdOrNull();
+	if (!id) return false;
+	const stored = await getSetting<PracticeSession>(sessionSettingKey(id));
+	if (!stored.ok || !stored.value) return false;
+	const candidate = stored.value;
+	if (!candidate || typeof candidate.id !== "string" || !Array.isArray(candidate.entries) || candidate.entries.length === 0) return false;
+	setPracticeSession(candidate);
+	return true;
+}
 
 export interface StartPracticeResult {
 	readonly ok: boolean;
@@ -76,6 +100,7 @@ export function startPractice(config: PracticeConfig): StartPracticeResult {
 			startedAt: Date.now(),
 			seed
 		});
+		persistSession();
 		return { ok: true };
 	} catch (error) {
 		return { ok: false, message: error instanceof Error ? error.message : "Practice generation failed." };
@@ -91,6 +116,7 @@ export function submitPracticeAnswer(index: number, submission: Submission): voi
 	const updated = { ...entry, submission, grade };
 	const entries = session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item));
 	setPracticeSession({ ...session, entries });
+	persistSession();
 
 	const profileId = profileIdOrNull();
 	if (profileId) {
@@ -114,6 +140,19 @@ export function submitPracticeAnswer(index: number, submission: Submission): voi
 		void saveAttempt(record).then((result) => {
 			if (!result.ok) setPracticeSaveError(result.error.message);
 		});
+		void (async () => {
+			const now = record.submittedAt;
+			for (const objectiveId of record.objectiveIds) {
+				const existing = await getReviewItem(profileId, objectiveId);
+				const item = updateReviewSchedule(
+					existing.ok && existing.value ? existing.value : undefined,
+					qualityFromAttempt(record),
+					now,
+					objectiveId
+				);
+				await saveReviewItem(profileId, item);
+			}
+		})();
 	} else {
 		setPracticeSaveError("No local profile is ready, so this attempt was not recorded.");
 	}
@@ -127,6 +166,7 @@ export function revealPracticeHint(index: number): void {
 	if (entry.hintsRevealed >= entry.question.hints.length) return;
 	const updated = { ...entry, hintsRevealed: entry.hintsRevealed + 1 };
 	setPracticeSession({ ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) });
+	persistSession();
 }
 
 export function togglePracticeSolution(index: number): void {
@@ -136,15 +176,19 @@ export function togglePracticeSolution(index: number): void {
 	if (!entry) return;
 	const updated = { ...entry, showSolution: !entry.showSolution };
 	setPracticeSession({ ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) });
+	persistSession();
 }
 
 export function finishPractice(): void {
 	const session = practiceSession();
 	if (!session || session.finishedAt) return;
 	setPracticeSession({ ...session, finishedAt: Date.now() });
+	persistSession();
 }
 
 export function clearPractice(): void {
+	const id = profileIdOrNull();
+	if (id) void deleteSetting(sessionSettingKey(id));
 	setPracticeSession(null);
 }
 

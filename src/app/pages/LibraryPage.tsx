@@ -21,6 +21,7 @@ import {
 	listExperiments,
 	listNotebookEntries,
 	listProfiles,
+	listReviewItems,
 	listSavedQuestions,
 	restoreBackup,
 	saveCollection,
@@ -60,6 +61,7 @@ export function LibraryPage(): JSX.Element {
 	const [notebook, setNotebook] = createSignal<readonly NotebookEntry[]>([]);
 	const [experiments, setExperiments] = createSignal<readonly ExperimentRecord[]>([]);
 	const [examAttempts, setExamAttempts] = createSignal<readonly { id: string; instanceId: string; status: string; startedAt: string; result?: { percentage: number } }[]>([]);
+	const [reviewItems, setReviewItems] = createSignal<readonly { objectiveId: string; dueAt: string; intervalDays: number }[]>([]);
 	const [error, setError] = createSignal("");
 	const [notice, setNotice] = createSignal("");
 	const [loading, setLoading] = createSignal(true);
@@ -80,16 +82,17 @@ export function LibraryPage(): JSX.Element {
 	const load = async (profileId: string) => {
 		setLoading(true);
 		setError("");
-		const [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult] = await Promise.all([
+		const [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult, reviewResult] = await Promise.all([
 			listAttempts(profileId, { limit: 500 }),
 			listSavedQuestions(profileId),
 			listCollections(profileId),
 			listNotebookEntries(profileId),
 			listExperiments(profileId),
 			listExamAttempts(profileId),
-			listProfiles()
+			listProfiles(),
+			listReviewItems(profileId)
 		]);
-		const failures = [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult].filter((result) => !result.ok);
+		const failures = [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult, reviewResult].filter((result) => !result.ok);
 		if (failures.length > 0) {
 			const failure = failures[0]!;
 			setError(failure.ok ? "" : failure.error.message);
@@ -103,6 +106,7 @@ export function LibraryPage(): JSX.Element {
 			setExamAttempts(examsResult.value.map((attempt) => ({ id: attempt.id, instanceId: attempt.instanceId, status: attempt.status, startedAt: attempt.startedAt, result: attempt.result ? { percentage: attempt.result.percentage } : undefined })));
 		}
 		if (profilesResult.ok) setProfiles(profilesResult.value);
+		if (reviewResult.ok) setReviewItems(reviewResult.value);
 		setLoading(false);
 	};
 
@@ -125,6 +129,15 @@ export function LibraryPage(): JSX.Element {
 		return answered.reduce((total, attempt) => total + attempt.score / attempt.maxScore, 0) / answered.length;
 	});
 	const objectivesWithEvidence = createMemo(() => mastery().objectives.filter((objective) => objective.evidenceCount > 0).length);
+	const dueReviews = createMemo(() => {
+		const now = new Date().toISOString();
+		return reviewItems()
+			.filter((item) => item.dueAt <= now)
+			.map((item) => ({
+				...item,
+				objective: curriculum.objectives.find((objective) => objective.id === item.objectiveId)
+			}));
+	});
 
 	const refresh = async () => {
 		const id = activeProfile()?.id;
@@ -282,6 +295,36 @@ export function LibraryPage(): JSX.Element {
 					<Stat value={saved().length} label="Saved questions" />
 				</div>
 
+				<Show when={dueReviews().length > 0}>
+					<section class="section" aria-labelledby="due-review-heading">
+						<div class="section-header">
+							<h2 class="section-title" id="due-review-heading">
+								Due for review
+							</h2>
+							<span class="section-note">{dueReviews().length} objectives</span>
+						</div>
+						<div class="flat-list">
+							<For each={dueReviews()}>
+								{(item) => (
+									<div class="list-link">
+										<div>
+											<div class="list-link-title">{item.objective?.statement ?? item.objectiveId}</div>
+											<div class="list-link-meta">Due {formatDate(item.dueAt)} · interval {item.intervalDays} days</div>
+										</div>
+										<Button
+											href={item.objective ? `/practice?unit=${item.objective.topicId.split(".").slice(0, 2).join(".")}` : "/practice"}
+											variant="secondary"
+											size="sm"
+										>
+											Review
+										</Button>
+									</div>
+								)}
+							</For>
+						</div>
+					</section>
+				</Show>
+
 				<div class="split-layout">
 					<div style={{ display: "flex", "flex-direction": "column", gap: "24px" }}>
 						<section class="section" aria-labelledby="recommendations-heading">
@@ -317,8 +360,7 @@ export function LibraryPage(): JSX.Element {
 							</Show>
 						</section>
 
-						<section class="section" aria-labelledby="recent-heading">
-							<div class="section-header">
+						<section class="section" aria-labelledby="recent-heading">							<div class="section-header">
 								<h2 class="section-title" id="recent-heading">
 									Recent attempts
 								</h2>
