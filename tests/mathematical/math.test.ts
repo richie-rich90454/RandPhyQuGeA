@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Rational } from "../../src/core/rational";
+import { formatNumber } from "../../src/core/rational";
 import {
 	checkEquivalence,
 	differentiate,
@@ -140,8 +141,25 @@ describe("symbolic expression engine", () => {
 	});
 });
 
-describe("units and dimensions", () => {
-	it("parses compound units", () => {
+describe("scientific number formatting", () => {
+	it("preserves trailing zeros that carry magnitude", () => {
+		expect(formatNumber(1000, 3)).toBe("1000");
+		expect(formatNumber(1030, 3)).toBe("1030");
+		expect(formatNumber(110, 3)).toBe("110");
+	});
+
+	it("removes only fractional trailing zeros", () => {
+		expect(formatNumber(2.5, 3)).toBe("2.5");
+		expect(formatNumber(2.0, 3)).toBe("2");
+	});
+
+	it("uses scientific notation for large and small magnitudes", () => {
+		expect(formatNumber(292180, 3)).toBe("2.92×10⁵");
+		expect(formatNumber(0.00042, 2)).toBe("4.2×10⁻⁴");
+	});
+});
+
+describe("units and dimensions", () => {	it("parses compound units", () => {
 		const unit = parseUnit("m/s^2");
 		expect(unit.ok).toBe(true);
 		if (unit.ok) {

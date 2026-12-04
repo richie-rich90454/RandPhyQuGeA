@@ -143,16 +143,37 @@ export function roundToSignificant(value: number, sigFigs: number): number {
 	return Math.round(value * factor) / factor;
 }
 
+const SUPERSCRIPT_DIGITS: Readonly<Record<string, string>> = {
+	"0": "⁰",
+	"1": "¹",
+	"2": "²",
+	"3": "³",
+	"4": "⁴",
+	"5": "⁵",
+	"6": "⁶",
+	"7": "⁷",
+	"8": "⁸",
+	"9": "⁹",
+	"-": "⁻",
+	"+": ""
+};
+
+function superscript(text: string): string {
+	return [...text].map((character) => SUPERSCRIPT_DIGITS[character] ?? character).join("");
+}
+
 export function formatNumber(value: number, sigFigs = 3): string {
 	if (!Number.isFinite(value)) return Number.isNaN(value) ? "undefined" : value > 0 ? "∞" : "-∞";
 	if (value === 0) return "0";
 	const rounded = roundToSignificant(value, sigFigs);
 	const magnitude = Math.floor(Math.log10(Math.abs(rounded)));
-	if (magnitude >= 6 || magnitude <= -4) {
-		return rounded.toExponential(Math.max(0, sigFigs - 1)).replace("e+", "×10^").replace("e-", "×10^-");
+	if (magnitude >= 5 || magnitude <= -4) {
+		const [mantissa, exponent] = rounded.toExponential(Math.max(0, sigFigs - 1)).split("e");
+		return `${mantissa}×10${superscript(exponent ?? "0")}`;
 	}
 	const decimals = Math.max(0, sigFigs - 1 - magnitude);
-	return rounded.toFixed(Math.min(decimals, 12)).replace(/\.?0+$/, "");
+	const text = rounded.toFixed(Math.min(decimals, 12));
+	return text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
 }
 
 export function sameNumber(a: number, b: number, relativeTolerance = 1e-9, absoluteTolerance = 1e-12): boolean {
