@@ -15,8 +15,17 @@ export function downloadJson(filename: string, value: unknown): void {
 	downloadText(filename, JSON.stringify(value, null, 2), "application/json;charset=utf-8");
 }
 
-export function toCsv(rows: readonly (readonly (string | number)[])[]): string {
-	return rows
+export function openPrintableHtml(html: string): void {
+	const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+	const opened = window.open(url, "_blank", "noopener,noreferrer");
+	if (!opened) {
+		URL.revokeObjectURL(url);
+		throw new Error("The browser blocked the printable document. Allow pop-ups for this site and try again.");
+	}
+	setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export function toCsv(rows: readonly (readonly (string | number)[])[]): string {	return rows
 		.map((row) =>
 			row
 				.map((cell) => {

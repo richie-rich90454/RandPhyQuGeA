@@ -88,9 +88,9 @@ export function submitPracticeAnswer(index: number, submission: Submission): voi
 	const entry = session.entries[index];
 	if (!entry) return;
 	const grade = gradeQuestion(entry.question, submission, { sigFigs: sigFigs() });
-	entry.submission = submission;
-	entry.grade = grade;
-	setPracticeSession({ ...session, entries: [...session.entries] });
+	const updated = { ...entry, submission, grade };
+	const entries = session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item));
+	setPracticeSession({ ...session, entries });
 
 	const profileId = profileIdOrNull();
 	if (profileId) {
@@ -125,8 +125,8 @@ export function revealPracticeHint(index: number): void {
 	const entry = session.entries[index];
 	if (!entry) return;
 	if (entry.hintsRevealed >= entry.question.hints.length) return;
-	entry.hintsRevealed += 1;
-	setPracticeSession({ ...session, entries: [...session.entries] });
+	const updated = { ...entry, hintsRevealed: entry.hintsRevealed + 1 };
+	setPracticeSession({ ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) });
 }
 
 export function togglePracticeSolution(index: number): void {
@@ -134,8 +134,8 @@ export function togglePracticeSolution(index: number): void {
 	if (!session) return;
 	const entry = session.entries[index];
 	if (!entry) return;
-	entry.showSolution = !entry.showSolution;
-	setPracticeSession({ ...session, entries: [...session.entries] });
+	const updated = { ...entry, showSolution: !entry.showSolution };
+	setPracticeSession({ ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) });
 }
 
 export function finishPractice(): void {

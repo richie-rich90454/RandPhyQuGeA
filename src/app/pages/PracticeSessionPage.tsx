@@ -18,6 +18,8 @@ import {
 import { navigate } from "../router";
 import { activeProfile } from "../profile";
 import { saveSavedQuestion } from "../../storage";
+import { openPrintableHtml } from "../download";
+import { renderWorksheetHtml } from "../../export";
 
 export function PracticeSessionPage(): JSX.Element {
 	const [index, setIndex] = createSignal(0);
@@ -54,8 +56,7 @@ export function PracticeSessionPage(): JSX.Element {
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
 
-	const saveCurrentQuestion = async () => {
-		const profile = activeProfile();
+	const saveCurrentQuestion = async () => {		const profile = activeProfile();
 		const question = entry()?.question;
 		if (!profile || !question) {
 			setSaveMessage("A local profile is required to save questions.");
@@ -68,6 +69,21 @@ export function PracticeSessionPage(): JSX.Element {
 		}
 		setSavedIds((previous) => new Set(previous).add(question.id));
 		setSaveMessage("Saved to the library.");
+	};
+
+	const printWorksheet = (includeAnswerKey: boolean) => {
+		const current = session();
+		if (!current) return;
+		try {
+			openPrintableHtml(
+				renderWorksheetHtml(
+					current.entries.map((item) => item.question),
+					{ title: "AP Physics 1 Practice", subtitle: `${current.entries.length} generated questions`, includeAnswerKey, showRubric: includeAnswerKey }
+				)
+			);
+		} catch (error) {
+			setSaveMessage(error instanceof Error ? error.message : "The printable worksheet could not be opened.");
+		}
 	};
 
 	return (
@@ -94,6 +110,12 @@ export function PracticeSessionPage(): JSX.Element {
 									<>
 										<Button href="/practice" variant="primary">
 											New practice set
+										</Button>
+										<Button onClick={() => printWorksheet(false)} variant="secondary">
+											Print worksheet
+										</Button>
+										<Button onClick={() => printWorksheet(true)} variant="secondary">
+											Print answer key
 										</Button>
 										<Button
 											onClick={() => {

@@ -212,12 +212,16 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 										)}
 									</For>
 								</div>
-								<Show when={snapshot()?.energy !== null && snapshot() !== null}>
-									<div class="metadata-row">
-										<span>{currentModel().energyLabel ?? "Energy"}: {snapshot()!.energy!.toFixed(4)} {currentModel().energyUnit ?? ""}</span>
-										<span>Step count: {snapshot()?.stepCount ?? 0}</span>
-										<span>Fixed step: {snapshot()?.fixedDt ?? 0} s</span>
-									</div>
+								<Show when={snapshot()}>
+									{(current) => (
+										<Show when={current().energy !== null}>
+											<div class="metadata-row">
+												<span>{currentModel().energyLabel ?? "Energy"}: {current().energy!.toFixed(4)} {currentModel().energyUnit ?? ""}</span>
+												<span>Step count: {current().stepCount}</span>
+												<span>Fixed step: {current().fixedDt} s</span>
+											</div>
+										</Show>
+									)}
 								</Show>
 							</div>
 
@@ -274,7 +278,7 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 									<dt>Valid state</dt>
 									<dd>{snapshot()?.validation.valid ? "Yes" : "No"}</dd>
 									<dt>Energy</dt>
-									<dd>{snapshot()?.energy !== null ? `${snapshot()!.energy!.toFixed(3)} ${currentModel().energyUnit ?? ""}` : "Not conserved by this model"}</dd>
+									<dd>{typeof snapshot()?.energy === "number" ? `${snapshot()!.energy!.toFixed(3)} ${currentModel().energyUnit ?? ""}` : "Not conserved by this model"}</dd>
 									<dt>Model</dt>
 									<dd>{currentModel().id}</dd>
 								</dl>

@@ -21,6 +21,8 @@ import {
 } from "../exam-session";
 import { buildReviewData } from "../../assessment";
 import { navigate } from "../router";
+import { openPrintableHtml } from "../download";
+import { renderExamWorksheetHtml } from "../../export";
 
 export function ExamSessionPage(): JSX.Element {
 	const [showReference, setShowReference] = createSignal(false);
@@ -109,6 +111,26 @@ export function ExamSessionPage(): JSX.Element {
 										</Button>
 										<Button onClick={() => window.print()} variant="secondary">
 											Print report
+										</Button>
+										<Button
+											onClick={() =>
+												openPrintableHtml(
+													renderExamWorksheetHtml(active().instance, { includeAnswerKey: false, showPoints: true, showRubric: true })
+												)
+											}
+											variant="secondary"
+										>
+											Print paper
+										</Button>
+										<Button
+											onClick={() =>
+												openPrintableHtml(
+													renderExamWorksheetHtml(active().instance, { includeAnswerKey: true, showPoints: true, showRubric: true })
+												)
+											}
+											variant="ghost"
+										>
+											Answer key
 										</Button>
 									</>
 								}
