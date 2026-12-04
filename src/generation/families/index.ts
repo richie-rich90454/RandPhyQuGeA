@@ -1,0 +1,10 @@
+import type { QuestionFamily } from "../types";
+import { dynamicsFamilies } from "./dynamics";
+import { energyFamilies } from "./energy";
+import { fluidFamilies } from "./fluids";
+import { kinematicsFamilies } from "./kinematics";
+import { momentumFamilies } from "./momentum";
+import { oscillationFamilies } from "./oscillations";
+import { rotationFamilies } from "./rotation";
+export const ALL_FAMILIES: readonly QuestionFamily[] = [...kinematicsFamilies, ...dynamicsFamilies, ...energyFamilies, ...momentumFamilies, ...rotationFamilies, ...oscillationFamilies, ...fluidFamilies];
+export { dynamicsFamilies, energyFamilies, fluidFamilies, kinematicsFamilies, momentumFamilies, oscillationFamilies, rotationFamilies };
