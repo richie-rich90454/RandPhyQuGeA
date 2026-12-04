@@ -24,6 +24,7 @@ export function ExaminePage(): JSX.Element {
 	const units = curriculum.units;
 	const [topicUnit, setTopicUnit] = createSignal(units[0]?.id ?? "");
 	const [mode, setMode] = createSignal<"full" | "mixed" | "topic">("full");
+	const [seed, setSeed] = createSignal("");
 	const [error, setError] = createSignal("");
 
 	const blueprint = createMemo<ExamBlueprint>(() => {
@@ -45,7 +46,12 @@ export function ExaminePage(): JSX.Element {
 			setError("Local storage is unavailable, so an examination cannot be saved. Enable browser storage and reload.");
 			return;
 		}
-		const result = startExam(blueprint(), examSeed(), 2.5);
+		const requested = seed().trim();
+		if (requested && !/^[a-zA-Z0-9-]{4,64}$/.test(requested)) {
+			setError("The seed must be 4 to 64 letters, digits, or hyphens.");
+			return;
+		}
+		const result = startExam(blueprint(), requested || examSeed(), 2.5);
 		if (!result.ok) {
 			setError(result.error ?? "The examination could not be generated.");
 			return;
@@ -156,6 +162,11 @@ export function ExaminePage(): JSX.Element {
 							<dt>Profile</dt>
 							<dd>{profileStatus() === "ready" ? "Ready" : profileStatus() === "loading" ? "Preparing local storage" : "Unavailable"}</dd>
 						</dl>
+						<label class="field">
+							<span class="field-label">Seed (optional)</span>
+							<input class="input" type="text" value={seed()} onInput={(event) => setSeed(event.currentTarget.value)} placeholder="e.g. exam-2026" />
+							<span class="field-hint">A fixed seed reproduces the generated paper.</span>
+						</label>
 						<Button onClick={begin} variant="primary" block disabled={profileStatus() === "loading"}>
 							Begin examination
 						</Button>

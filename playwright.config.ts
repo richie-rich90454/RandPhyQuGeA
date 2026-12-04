@@ -13,8 +13,8 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: "chromium", testIgnore: /mobile\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
-		{ name: "firefox", testIgnore: /mobile\.spec\.ts/, use: { ...devices["Desktop Firefox"] } },
-		{ name: "webkit", testIgnore: /mobile\.spec\.ts/, use: { ...devices["Desktop Safari"] } },
+		{ name: "firefox", testIgnore: /mobile|offline|performance/, use: { ...devices["Desktop Firefox"] } },
+		{ name: "webkit", testIgnore: /mobile|offline|performance/, use: { ...devices["Desktop Safari"] } },
 		{ name: "mobile-chrome", testMatch: /mobile\.spec\.ts/, use: { ...devices["Pixel 7"] } },
 		{ name: "mobile-safari", testMatch: /mobile\.spec\.ts/, use: { ...devices["iPhone 13"] } }
 	],

@@ -20,6 +20,7 @@ export interface PracticeConfig {
 	readonly difficulty: number;
 	readonly count: number;
 	readonly formats: readonly QuestionFormat[];
+	readonly seed?: string;
 }
 
 export interface PracticeEntry {
@@ -72,7 +73,11 @@ export interface StartPracticeResult {
 
 export function startPractice(config: PracticeConfig): StartPracticeResult {
 	try {
-		const seed = newSeed();
+		const requestedSeed = config.seed?.trim();
+		const seed = requestedSeed && /^[a-zA-Z0-9-]{4,64}$/.test(requestedSeed) ? requestedSeed : newSeed();
+		if (requestedSeed && seed !== requestedSeed) {
+			return { ok: false, message: "The seed must be 4 to 64 letters, digits, or hyphens." };
+		}
 		const families = listFamilies({
 			unitIds: config.unitId ? [config.unitId] : undefined,
 			topicIds: config.topicId ? [config.topicId] : undefined,

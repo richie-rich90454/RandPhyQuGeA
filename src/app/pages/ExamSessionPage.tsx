@@ -346,7 +346,7 @@ export function ExamSessionPage(): JSX.Element {
 								<div class="workspace-panel">
 									<h2 class="card-title">Examination conditions</h2>
 									<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
-										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The timer continues while you move between questions.
+										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The timer continues while you move between questions. Seed: {active().instance.seed}.
 									</p>
 								</div>
 							</aside>

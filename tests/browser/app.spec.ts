@@ -156,6 +156,17 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByText(/Package verified/)).toBeVisible({ timeout: 30000 });
 	});
 
+	test("reproduces the same practice set from a fixed seed", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByLabel("Seed (optional)").fill("repro-2026");
+		await page.getByRole("button", { name: "Start practice" }).click();
+		const firstPrompt = await page.locator("h2").first().textContent();
+		await page.goto("/#/practice");
+		await page.getByLabel("Seed (optional)").fill("repro-2026");
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page.locator("h2").first()).toHaveText(firstPrompt ?? "");
+	});
+
 	test("resumes an active practice session after reload", async ({ page }) => {
 		await page.goto("/#/practice");
 		await page.getByRole("button", { name: "Start practice" }).click();

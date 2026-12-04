@@ -29,7 +29,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 | Scientific peer review | Not started | Required before release-ready classification |
 | Accessibility audit | Implemented, automated partial | axe A/AA primary pages; manual screen-reader review pending |
 | Security audit | Implemented, automated partial | No `eval`, safe parser, package validation, CSP; no external audit |
-| Performance benchmarks | Not started | No device budgets measured |
+| Performance benchmarks | Implemented, automated tests passing | Startup, search, practice, and exam budgets pass at normal and 4× CPU throttle; physical-device measurements pending |
 
 ## Current counts
 
@@ -37,7 +37,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 - 24 lessons.
 - 38 question families.
 - 7 simulations, 6 experiments.
-- 163 Vitest tests, 49 Playwright project runs (17 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
+- 163 Vitest tests, 55 Playwright project runs (21 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
 - AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
 
 ## Release blockers
@@ -46,5 +46,5 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 2. Real physical-device acceptance testing; emulated cross-browser and mobile checks pass.
 3. Manual accessibility review with assistive technology.
 4. Build and test installers for macOS and Linux; Windows NSIS installer is built, the MSI bundler is pending.
-5. Performance budgets measured on representative low-memory devices.
+5. Performance measurements on physical low-memory devices; automated normal and 4× CPU-throttled budgets pass.
 6. Release artifacts: SBOM, signed builds, scientific and mathematical validation reports reviewed by humans.

@@ -27,6 +27,7 @@ export function PracticePage(): JSX.Element {
 	const [difficulty, setDifficulty] = createSignal(defaultDifficulty());
 	const [count, setCount] = createSignal(10);
 	const [formats, setFormats] = createSignal<readonly QuestionFormat[]>([]);
+	const [seed, setSeed] = createSignal(currentRoute().query.seed ?? "");
 	const [error, setError] = createSignal("");
 
 	const selectedUnit = createMemo(() => curriculum.units.find((unit) => unit.id === unitId()));
@@ -53,7 +54,8 @@ export function PracticePage(): JSX.Element {
 			topicId: topicId() || undefined,
 			difficulty: difficulty(),
 			count: count(),
-			formats: formats()
+			formats: formats(),
+			seed: seed().trim() || undefined
 		});
 		if (!result.ok) {
 			setError(result.message ?? "Practice could not start.");
@@ -113,6 +115,9 @@ export function PracticePage(): JSX.Element {
 								<option value="5">Challenging</option>
 							</select>
 						</Field>
+						<Field label="Seed (optional)" hint="A fixed seed reproduces the same family selection and parameters. Leave blank for a new set.">
+							<input class="input" type="text" value={seed()} onInput={(event) => setSeed(event.currentTarget.value)} placeholder="e.g. review-2026" />
+						</Field>
 						<Field label="Number of questions">
 							<select class="select" value={String(count())} onChange={(event) => setCount(Number(event.currentTarget.value))}>
 								<option value="5">5 questions</option>
@@ -154,6 +159,8 @@ export function PracticePage(): JSX.Element {
 							<dd>{difficultyLabel(difficulty())}</dd>
 							<dt>Families</dt>
 							<dd>{availableFamilies().length}</dd>
+							<dt>Seed</dt>
+							<dd>{seed().trim() || "Generated automatically"}</dd>
 						</dl>
 						<Button onClick={start} variant="primary" block>
 							Start practice
