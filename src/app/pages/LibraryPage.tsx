@@ -1,0 +1,753 @@
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { PageHeader } from "../../ui/PageHeader";
+import { Button } from "../../ui/Button";
+import { Badge, Callout, EmptyState, Stat } from "../../ui/Feedback";
+import { Dialog, Field } from "../../ui/Dialog";
+import { RichText } from "../../ui/TeX";
+import { formatDate, formatDateTime, formatPercent, pluralize } from "../format";
+import { downloadJson, downloadText } from "../download";
+import { activeProfile, initializeProfile, profileStatus, switchProfile } from "../profile";
+import {
+	createBackup,
+	createProfile,
+	deleteCollection,
+	deleteExperimentRecord,
+	deleteNotebookEntry,
+	deleteSavedQuestion,
+	listAttempts,
+	listCollections,
+	listExamAttempts,
+	listExperiments,
+	listNotebookEntries,
+	listProfiles,
+	listSavedQuestions,
+	restoreBackup,
+	saveCollection,
+	saveNotebookEntry,
+	updateProfile
+} from "../../storage";
+import type {
+	AttemptRecord,
+	Collection,
+	ExperimentRecord,
+	NotebookEntry,
+	Profile,
+	SavedQuestion
+} from "../../storage/types";
+import { buildRecommendations, computeMasterySummary } from "../../learning";
+import { curriculum } from "../../curriculum";
+import { resumeExam } from "../exam-session";
+import { navigate } from "../router";
+
+type Tab = "overview" | "history" | "saved" | "notebook" | "experiments" | "data";
+
+const tabs: readonly { id: Tab; label: string }[] = [
+	{ id: "overview", label: "Overview" },
+	{ id: "history", label: "History" },
+	{ id: "saved", label: "Saved work" },
+	{ id: "notebook", label: "Notebook" },
+	{ id: "experiments", label: "Experiments" },
+	{ id: "data", label: "Profiles and data" }
+];
+
+export function LibraryPage(): JSX.Element {
+	const [tab, setTab] = createSignal<Tab>("overview");
+	const [profiles, setProfiles] = createSignal<readonly Profile[]>([]);
+	const [attempts, setAttempts] = createSignal<readonly AttemptRecord[]>([]);
+	const [saved, setSaved] = createSignal<readonly SavedQuestion[]>([]);
+	const [collections, setCollections] = createSignal<readonly Collection[]>([]);
+	const [notebook, setNotebook] = createSignal<readonly NotebookEntry[]>([]);
+	const [experiments, setExperiments] = createSignal<readonly ExperimentRecord[]>([]);
+	const [examAttempts, setExamAttempts] = createSignal<readonly { id: string; instanceId: string; status: string; startedAt: string; result?: { percentage: number } }[]>([]);
+	const [error, setError] = createSignal("");
+	const [notice, setNotice] = createSignal("");
+	const [loading, setLoading] = createSignal(true);
+	const [selectedQuestion, setSelectedQuestion] = createSignal<SavedQuestion | null>(null);
+	const [showCollectionDialog, setShowCollectionDialog] = createSignal(false);
+	const [collectionName, setCollectionName] = createSignal("");
+	const [collectionDescription, setCollectionDescription] = createSignal("");
+	const [showNotebookDialog, setShowNotebookDialog] = createSignal(false);
+	const [noteTitle, setNoteTitle] = createSignal("");
+	const [noteBody, setNoteBody] = createSignal("");
+	const [profileName, setProfileName] = createSignal("");
+	const [newProfileName, setNewProfileName] = createSignal("");
+	const [showProfileDialog, setShowProfileDialog] = createSignal(false);
+	let importInput: HTMLInputElement | undefined;
+
+	void initializeProfile();
+
+	const load = async (profileId: string) => {
+		setLoading(true);
+		setError("");
+		const [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult] = await Promise.all([
+			listAttempts(profileId, { limit: 500 }),
+			listSavedQuestions(profileId),
+			listCollections(profileId),
+			listNotebookEntries(profileId),
+			listExperiments(profileId),
+			listExamAttempts(profileId),
+			listProfiles()
+		]);
+		const failures = [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult].filter((result) => !result.ok);
+		if (failures.length > 0) {
+			const failure = failures[0]!;
+			setError(failure.ok ? "" : failure.error.message);
+		}
+		if (attemptsResult.ok) setAttempts(attemptsResult.value);
+		if (savedResult.ok) setSaved(savedResult.value);
+		if (collectionsResult.ok) setCollections(collectionsResult.value);
+		if (notebookResult.ok) setNotebook(notebookResult.value);
+		if (experimentsResult.ok) setExperiments(experimentsResult.value);
+		if (examsResult.ok) {
+			setExamAttempts(examsResult.value.map((attempt) => ({ id: attempt.id, instanceId: attempt.instanceId, status: attempt.status, startedAt: attempt.startedAt, result: attempt.result ? { percentage: attempt.result.percentage } : undefined })));
+		}
+		if (profilesResult.ok) setProfiles(profilesResult.value);
+		setLoading(false);
+	};
+
+	createEffect(
+		() => activeProfile()?.id,
+		(id) => {
+			if (!id) return;
+			setProfileName(activeProfile()?.name ?? "");
+			void load(id);
+		}
+	);
+
+	const mastery = createMemo(() => computeMasterySummary(attempts(), { profileId: activeProfile()?.id, objectiveIds: curriculum.objectives.map((objective) => objective.id) }));
+	const recommendations = createMemo(() =>
+		buildRecommendations(mastery(), { objectives: curriculum.objectives, topics: curriculum.units.flatMap((unit) => unit.topics), limit: 5 })
+	);
+	const accuracy = createMemo(() => {
+		const answered = attempts().filter((attempt) => attempt.maxScore > 0);
+		if (answered.length === 0) return 0;
+		return answered.reduce((total, attempt) => total + attempt.score / attempt.maxScore, 0) / answered.length;
+	});
+	const objectivesWithEvidence = createMemo(() => mastery().objectives.filter((objective) => objective.evidenceCount > 0).length);
+
+	const refresh = async () => {
+		const id = activeProfile()?.id;
+		if (id) await load(id);
+	};
+
+	const saveProfileName = async () => {
+		const profile = activeProfile();
+		if (!profile) return;
+		const result = await updateProfile(profile.id, { name: profileName() });
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		setNotice("Profile name updated.");
+		await refresh();
+	};
+
+	const createNewProfile = async () => {
+		const name = newProfileName().trim();
+		if (!name) return;
+		const result = await createProfile({ name });
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		await switchProfile(result.value.id);
+		setShowProfileDialog(false);
+		setNewProfileName("");
+		setNotice(`Created profile ${result.value.name}.`);
+		await initializeProfile();
+	};
+
+	const exportBackup = async () => {
+		const result = await createBackup(activeProfile()?.id);
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		downloadJson(`randphyqugea-backup-${new Date().toISOString().slice(0, 10)}.json`, result.value);
+		setNotice("Backup exported.");
+	};
+
+	const importBackup = async (file: File) => {
+		setError("");
+		try {
+			const text = await file.text();
+			const parsed = JSON.parse(text) as unknown;
+			if (!confirm("Restoring a backup adds its records to this browser. Existing records with the same identifiers will be replaced. Continue?")) return;
+			const result = await restoreBackup(parsed);
+			if (!result.ok) {
+				setError(`${result.error.message}${result.error.detail ? ` ${result.error.detail}` : ""}`);
+				return;
+			}
+			setNotice("Backup restored. Reloading records.");
+			await refresh();
+		} catch {
+			setError("The selected file is not valid JSON.");
+		}
+	};
+
+	const exportHistory = () => {
+		downloadText(
+			`randphyqugea-attempts-${new Date().toISOString().slice(0, 10)}.csv`,
+			[
+				["submittedAt", "familyId", "difficulty", "correct", "score", "maxScore", "hintsUsed", "mode", "objectiveIds"].join(","),
+				...attempts().map((attempt) =>
+					[
+						attempt.submittedAt,
+						attempt.familyId,
+						attempt.difficulty,
+						attempt.correct,
+						attempt.score,
+						attempt.maxScore,
+						attempt.hintsUsed,
+						attempt.mode,
+						`"${attempt.objectiveIds.join(" ")}"`
+					].join(",")
+				)
+			].join("\n"),
+			"text/csv;charset=utf-8"
+		);
+	};
+
+	const createNewCollection = async () => {
+		const profile = activeProfile();
+		if (!profile || !collectionName().trim()) return;
+		const result = await saveCollection({ profileId: profile.id, name: collectionName(), description: collectionDescription() });
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		setShowCollectionDialog(false);
+		setCollectionName("");
+		setCollectionDescription("");
+		setNotice("Collection created.");
+		await refresh();
+	};
+
+	const createNewNote = async () => {
+		const profile = activeProfile();
+		if (!profile || !noteTitle().trim()) return;
+		const result = await saveNotebookEntry({ profileId: profile.id, title: noteTitle(), body: noteBody() });
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		setShowNotebookDialog(false);
+		setNoteTitle("");
+		setNoteBody("");
+		setNotice("Notebook entry saved.");
+		await refresh();
+	};
+
+	return (
+		<div class="page wide">
+			<PageHeader
+				eyebrow="Library"
+				title={activeProfile()?.name ?? "Your library"}
+				lede="Progress, saved questions, collections, notebook entries, experimental records, and portable backups. All records are stored locally in this browser."
+				actions={
+					<>
+						<Button onClick={exportBackup} variant="secondary">
+							Export backup
+						</Button>
+						<Button onClick={() => setShowProfileDialog(true)} variant="primary">
+							New profile
+						</Button>
+					</>
+				}
+			/>
+
+			<div class="tabs" role="tablist" aria-label="Library sections">
+				<For each={tabs}>
+					{(entry) => (
+						<button type="button" class="tab" role="tab" aria-selected={tab() === entry.id ? "true" : "false"} onClick={() => setTab(entry.id)}>
+							{entry.label}
+						</button>
+					)}
+				</For>
+			</div>
+
+			<Show when={error()}>
+				<p role="alert" style={{ color: "var(--danger)" }}>{error()}</p>
+			</Show>
+			<Show when={notice()}>
+				<p role="status" class="section-note">{notice()}</p>
+			</Show>
+
+			<Show when={tab() === "overview"}>
+				<div class="stat-row">
+					<Stat value={attempts().length} label="Recorded attempts" />
+					<Stat value={formatPercent(accuracy(), 1)} label="Mean score" />
+					<Stat value={`${objectivesWithEvidence()}/${curriculum.objectives.length}`} label="Objectives with evidence" />
+					<Stat value={saved().length} label="Saved questions" />
+				</div>
+
+				<div class="split-layout">
+					<div style={{ display: "flex", "flex-direction": "column", gap: "24px" }}>
+						<section class="section" aria-labelledby="recommendations-heading">
+							<div class="section-header">
+								<h2 class="section-title" id="recommendations-heading">
+									Recommended next
+								</h2>
+								<span class="section-note">Evidence-based, not engagement-driven</span>
+							</div>
+							<Show
+								when={recommendations().length > 0}
+								fallback={<EmptyState>Complete a practice set or examination to collect mastery evidence and unlock recommendations.</EmptyState>}
+							>
+								<div class="flat-list">
+									<For each={recommendations()}>
+										{(recommendation) => (
+											<a
+												class="list-link"
+												href={
+													recommendation.kind === "lesson" ? `/learn/${recommendation.targetId.split(".").slice(0, 2).join(".")}` : recommendation.kind === "simulation" ? `/explore/sim/${recommendation.targetId}` : "/practice"
+												}
+											>
+												<div>
+													<div class="list-link-title">{recommendation.title}</div>
+													<div class="list-link-meta">{recommendation.reason}</div>
+													<div class="section-note" style={{ "margin-top": "2px" }}>Evidence: {recommendation.evidence}</div>
+												</div>
+												<Badge tone="accent">{recommendation.kind}</Badge>
+											</a>
+										)}
+									</For>
+								</div>
+							</Show>
+						</section>
+
+						<section class="section" aria-labelledby="recent-heading">
+							<div class="section-header">
+								<h2 class="section-title" id="recent-heading">
+									Recent attempts
+								</h2>
+								<Button onClick={() => setTab("history")} variant="ghost" size="sm">
+									View all
+								</Button>
+							</div>
+							<Show when={attempts().length > 0} fallback={<EmptyState>No attempts have been recorded yet.</EmptyState>}>
+								<div class="flat-list">
+									<For each={attempts().slice(0, 8)}>
+										{(attempt) => (
+											<div class="list-link">
+												<div>
+													<div class="list-link-title">{attempt.familyId}</div>
+													<div class="list-link-meta">{formatDateTime(attempt.submittedAt)} · {attempt.mode}</div>
+												</div>
+												<Badge tone={attempt.correct ? "success" : attempt.score > 0 ? "warning" : "neutral"}>
+													{attempt.score}/{attempt.maxScore}
+												</Badge>
+											</div>
+										)}
+									</For>
+								</div>
+							</Show>
+						</section>
+					</div>
+
+					<aside class="sticky-aside">
+						<div class="workspace-panel">
+							<h2 class="card-title">Profile</h2>
+							<Field label="Display name">
+								<input class="input" type="text" value={profileName()} onInput={(event) => setProfileName(event.currentTarget.value)} />
+							</Field>
+							<Button onClick={saveProfileName} variant="secondary" size="sm">
+								Save name
+							</Button>
+							<dl class="definition-list" style={{ "margin-top": "8px" }}>
+								<dt>Status</dt>
+								<dd>{profileStatus()}</dd>
+								<dt>Created</dt>
+								<dd>{formatDate(activeProfile()?.createdAt)}</dd>
+							</dl>
+						</div>
+						<div class="workspace-panel">
+							<h2 class="card-title">Mastery evidence</h2>
+							<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.6" }}>
+								Mastery is computed from correctness, difficulty, recency, hint use, and repeated evidence. A single answer is not treated as mastery, and no AP score is predicted.
+							</p>
+							<dl class="definition-list">
+								<dt>Objectives</dt>
+								<dd>{mastery().objectives.length}</dd>
+								<dt>Strengths</dt>
+								<dd>{mastery().strengths.length}</dd>
+								<dt>Weak areas</dt>
+								<dd>{mastery().weaknesses.length}</dd>
+							</dl>
+						</div>
+					</aside>
+				</div>
+			</Show>
+
+			<Show when={tab() === "history"}>
+				<div class="control-row">
+					<Button onClick={exportHistory} variant="secondary" size="sm" disabled={attempts().length === 0}>
+						Export CSV
+					</Button>
+					<span class="section-note">{loading() ? "Loading" : `${attempts().length} attempts`}</span>
+				</div>
+				<Show when={attempts().length > 0} fallback={<EmptyState>No attempt history is stored for this profile.</EmptyState>}>
+					<div style={{ "overflow-x": "auto" }}>
+						<table class="lesson-table">
+							<thead>
+								<tr>
+									<th scope="col">Date</th>
+									<th scope="col">Family</th>
+									<th scope="col">Mode</th>
+									<th scope="col">Difficulty</th>
+									<th scope="col">Score</th>
+									<th scope="col">Hints</th>
+								</tr>
+							</thead>
+							<tbody>
+								<For each={attempts()}>
+									{(attempt) => (
+										<tr>
+											<td>{formatDate(attempt.submittedAt)}</td>
+											<td>{attempt.familyId}</td>
+											<td>{attempt.mode}</td>
+											<td>{attempt.difficulty}</td>
+											<td>{attempt.score}/{attempt.maxScore}</td>
+											<td>{attempt.hintsUsed}</td>
+										</tr>
+									)}
+								</For>
+							</tbody>
+						</table>
+					</div>
+				</Show>
+				<Show when={examAttempts().length > 0}>
+					<section class="section">
+						<div class="section-header">
+							<h2 class="section-title">Examination attempts</h2>
+						</div>
+						<div class="flat-list">
+							<For each={examAttempts()}>
+								{(attempt) => (
+									<div class="list-link">
+										<div>
+											<div class="list-link-title">{attempt.instanceId}</div>
+											<div class="list-link-meta">{formatDateTime(attempt.startedAt)} · {attempt.status}</div>
+										</div>
+										<Badge>{attempt.result ? formatPercent(attempt.result.percentage, 1) : "Incomplete"}</Badge>
+										<Show when={attempt.status === "in-progress"}>
+											<Button
+												onClick={async () => {
+													const resumed = await resumeExam(attempt.id);
+													if (resumed) navigate("/examine/session");
+													else setError("The examination session could not be resumed.");
+												}}
+												variant="secondary"
+												size="sm"
+											>
+												Resume
+											</Button>
+										</Show>
+									</div>
+								)}
+							</For>
+						</div>
+					</section>
+				</Show>
+			</Show>
+
+			<Show when={tab() === "saved"}>
+				<div class="control-row">
+					<Button onClick={() => setShowCollectionDialog(true)} variant="secondary" size="sm">
+						New collection
+					</Button>
+					<span class="section-note">{saved().length} questions · {collections().length} collections</span>
+				</div>
+				<Show when={saved().length > 0} fallback={<EmptyState>Save a generated question from practice to build a collection.</EmptyState>}>
+					<div class="flat-list">
+						<For each={saved()}>
+							{(record) => (
+								<div class="list-link">
+									<button type="button" style={{ background: "transparent", border: 0, padding: 0, "text-align": "left", color: "inherit" }} onClick={() => setSelectedQuestion(record)}>
+										<div class="list-link-title"><RichText text={record.question.title} /></div>
+										<div class="list-link-meta">{record.question.familyId} · saved {formatDate(record.savedAt)}</div>
+									</button>
+									<Button
+										onClick={async () => {
+											if (!confirm("Delete this saved question?")) return;
+											const result = await deleteSavedQuestion(record.id);
+											if (!result.ok) setError(result.error.message);
+											else await refresh();
+										}}
+										variant="ghost"
+										size="sm"
+									>
+										Delete
+									</Button>
+								</div>
+							)}
+						</For>
+					</div>
+				</Show>
+				<Show when={collections().length > 0}>
+					<section class="section">
+						<div class="section-header">
+							<h2 class="section-title">Collections</h2>
+						</div>
+						<div class="flat-list">
+							<For each={collections()}>
+								{(collection) => (
+									<div class="list-link">
+										<div>
+											<div class="list-link-title">{collection.name}</div>
+											<div class="list-link-meta">{collection.description || "No description"} · {collection.questionIds.length} questions</div>
+										</div>
+										<Button
+											onClick={async () => {
+												if (!confirm(`Delete collection "${collection.name}"?`)) return;
+												const result = await deleteCollection(collection.id);
+												if (!result.ok) setError(result.error.message);
+												else await refresh();
+											}}
+											variant="ghost"
+											size="sm"
+										>
+											Delete
+										</Button>
+									</div>
+								)}
+							</For>
+						</div>
+					</section>
+				</Show>
+			</Show>
+
+			<Show when={tab() === "notebook"}>
+				<div class="control-row">
+					<Button onClick={() => setShowNotebookDialog(true)} variant="secondary" size="sm">
+						New entry
+					</Button>
+					<span class="section-note">{notebook().length} entries</span>
+				</div>
+				<Show when={notebook().length > 0} fallback={<EmptyState>Write a derivation, record a question, or note an experimental limitation.</EmptyState>}>
+					<div class="flat-list">
+						<For each={notebook()}>
+							{(entry) => (
+								<details class="list-link" style={{ display: "block" }}>
+									<summary style={{ cursor: "pointer" }}>
+										<span class="list-link-title">{entry.title}</span>
+										<span class="list-link-meta" style={{ "margin-left": "8px" }}>{formatDate(entry.updatedAt)}</span>
+									</summary>
+									<p style={{ "white-space": "pre-wrap", "margin-top": "8px", "font-size": "var(--text-sm)" }}>{entry.body}</p>
+									<Button
+										onClick={async () => {
+											if (!confirm("Delete this notebook entry?")) return;
+											const result = await deleteNotebookEntry(entry.id);
+											if (!result.ok) setError(result.error.message);
+											else await refresh();
+										}}
+										variant="ghost"
+										size="sm"
+									>
+										Delete
+									</Button>
+								</details>
+							)}
+						</For>
+					</div>
+				</Show>
+			</Show>
+
+			<Show when={tab() === "experiments"}>
+				<Show when={experiments().length > 0} fallback={<EmptyState>Generated experimental datasets can be saved to a local laboratory notebook.</EmptyState>}>
+					<div class="flat-list">
+						<For each={experiments()}>
+							{(record) => (
+								<div class="list-link">
+									<div>
+										<div class="list-link-title">{record.title}</div>
+										<div class="list-link-meta">
+											{record.experimentId} · {record.measurements.length} measurements · seed {record.seed}
+										</div>
+										<div class="section-note">{record.researchQuestion}</div>
+									</div>
+									<Button
+										onClick={async () => {
+											if (!confirm("Delete this experiment record?")) return;
+											const result = await deleteExperimentRecord(record.id);
+											if (!result.ok) setError(result.error.message);
+											else await refresh();
+										}}
+										variant="ghost"
+										size="sm"
+									>
+										Delete
+									</Button>
+								</div>
+							)}
+						</For>
+					</div>
+				</Show>
+			</Show>
+
+			<Show when={tab() === "data"}>
+				<div class="split-layout">
+					<div style={{ display: "flex", "flex-direction": "column", gap: "24px" }}>
+						<section class="section">
+							<div class="section-header">
+								<h2 class="section-title">Profiles</h2>
+								<Button onClick={() => setShowProfileDialog(true)} variant="secondary" size="sm">Create profile</Button>
+							</div>
+							<div class="flat-list">
+								<For each={profiles()}>
+									{(profile) => (
+										<div class="list-link">
+											<div>
+												<div class="list-link-title">{profile.name}</div>
+												<div class="list-link-meta">Created {formatDate(profile.createdAt)}</div>
+											</div>
+											<Show
+												when={profile.id !== activeProfile()?.id}
+												fallback={<Badge tone="success">Active</Badge>}
+											>
+												<Button
+													onClick={async () => {
+														const switched = await switchProfile(profile.id);
+														if (!switched) setError("The profile could not be activated.");
+														else await refresh();
+													}}
+													variant="secondary"
+													size="sm"
+												>
+													Switch
+												</Button>
+											</Show>
+										</div>
+									)}
+								</For>
+							</div>
+						</section>
+
+						<section class="section">
+							<div class="section-header">
+								<h2 class="section-title">Portable backup</h2>
+							</div>
+							<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "max-width": "46rem" }}>
+								Export the active profile or every profile as a versioned JSON envelope. Import accepts only the documented backup format and does not execute code.
+							</p>
+							<div class="control-row">
+								<Button onClick={exportBackup} variant="primary" size="sm">Export backup</Button>
+								<Button onClick={() => importInput?.click()} variant="secondary" size="sm">Import backup</Button>
+								<input
+									ref={importInput}
+									type="file"
+									accept="application/json,.json"
+									style={{ display: "none" }}
+									onChange={(event) => {
+										const file = event.currentTarget.files?.[0];
+										if (file) void importBackup(file);
+										event.currentTarget.value = "";
+									}}
+								/>
+							</div>
+						</section>
+					</div>
+
+					<aside class="sticky-aside">
+						<Callout tone="note" title="Local data">
+							Records live in IndexedDB on this device. Clearing browser data removes them, so export a backup before clearing site data or changing devices.
+						</Callout>
+					</aside>
+				</div>
+			</Show>
+
+			<Dialog
+				open={showProfileDialog()}
+				title="Create local profile"
+				onClose={() => setShowProfileDialog(false)}
+				actions={
+					<>
+						<Button onClick={() => setShowProfileDialog(false)} variant="secondary">Cancel</Button>
+						<Button onClick={createNewProfile} variant="primary" disabled={!newProfileName().trim()}>Create</Button>
+					</>
+				}
+			>
+				<Field label="Profile name">
+					<input class="input" type="text" value={newProfileName()} onInput={(event) => setNewProfileName(event.currentTarget.value)} />
+				</Field>
+				<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "margin-top": "8px" }}>
+					A profile stores progress and saved work locally. No email, password, or network connection is involved.
+				</p>
+			</Dialog>
+
+			<Dialog
+				open={showCollectionDialog()}
+				title="New collection"
+				onClose={() => setShowCollectionDialog(false)}
+				actions={
+					<>
+						<Button onClick={() => setShowCollectionDialog(false)} variant="secondary">Cancel</Button>
+						<Button onClick={createNewCollection} variant="primary" disabled={!collectionName().trim()}>Create</Button>
+					</>
+				}
+			>
+				<Field label="Name">
+					<input class="input" type="text" value={collectionName()} onInput={(event) => setCollectionName(event.currentTarget.value)} />
+				</Field>
+				<Field label="Description">
+					<input class="input" type="text" value={collectionDescription()} onInput={(event) => setCollectionDescription(event.currentTarget.value)} />
+				</Field>
+			</Dialog>
+
+			<Dialog
+				open={showNotebookDialog()}
+				title="New notebook entry"
+				onClose={() => setShowNotebookDialog(false)}
+				actions={
+					<>
+						<Button onClick={() => setShowNotebookDialog(false)} variant="secondary">Cancel</Button>
+						<Button onClick={createNewNote} variant="primary" disabled={!noteTitle().trim()}>Save entry</Button>
+					</>
+				}
+			>
+				<Field label="Title">
+					<input class="input" type="text" value={noteTitle()} onInput={(event) => setNoteTitle(event.currentTarget.value)} />
+				</Field>
+				<Field label="Notes">
+					<textarea class="textarea" value={noteBody()} onInput={(event) => setNoteBody(event.currentTarget.value)} />
+				</Field>
+			</Dialog>
+
+			<Dialog
+				open={Boolean(selectedQuestion())}
+				title={selectedQuestion()?.question.title ?? "Saved question"}
+				onClose={() => setSelectedQuestion(null)}
+				actions={<Button onClick={() => setSelectedQuestion(null)} variant="secondary">Close</Button>}
+			>
+				<Show when={selectedQuestion()}>
+					{(record) => (
+						<div style={{ display: "flex", "flex-direction": "column", gap: "12px" }}>
+							<RichText text={record().question.prompt} />
+							<div class="metadata-row">
+								<span>{record().question.familyId}</span>
+								<span>Seed {record().question.provenance.seed}</span>
+								<span>{pluralize(record().question.hints.length, "hint")}</span>
+							</div>
+							<div>
+								<div class="field-label">Worked solution</div>
+								<For each={record().question.solution.steps}>
+									{(step) => (
+										<div style={{ "margin-top": "6px" }}>
+											<strong style={{ "font-size": "var(--text-sm)" }}>{step.title}</strong>
+											<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)" }}>{step.explanation}</p>
+										</div>
+									)}
+								</For>
+							</div>
+						</div>
+					)}
+				</Show>
+			</Dialog>
+
+			<Show when={loading()}>
+				<p class="section-note" role="status">Loading local records...</p>
+			</Show>
+		</div>
+	);
+}
