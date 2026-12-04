@@ -25,7 +25,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 | Storage and backup | Implemented, integrated, automated tests passing | Dexie schema, repository, integrity, backup/restore |
 | Authoring and packages | Implemented, integrated, automated tests passing | Draft validation, package integrity, import/export |
 | Desktop shell | Implemented; compile verified | Tauri 2 `cargo check`; installer not built in this environment |
-| Cross-browser testing | Not started | Chromium only so far |
+| Cross-browser testing \| Implemented, automated tests passing \| Chromium, Firefox, WebKit, emulated mobile Chrome and Safari; real devices pending |
 | Scientific peer review | Not started | Required before release-ready classification |
 | Accessibility audit | Implemented, automated partial | axe A/AA primary pages; manual screen-reader review pending |
 | Security audit | Implemented, automated partial | No `eval`, safe parser, package validation, CSP; no external audit |
@@ -37,7 +37,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 - 24 lessons.
 - 38 question families.
 - 7 simulations, 6 experiments.
-- 147 Vitest tests, 10 Playwright tests.
+- 147 Vitest tests, 34 Playwright project runs (10 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
 - AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
 
 ## Release blockers

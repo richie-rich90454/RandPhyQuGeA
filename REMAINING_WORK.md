@@ -4,7 +4,7 @@
 
 - [ ] Independent human scientific and mathematical review of every physics solver and question family.
 - [ ] Independent educational review of curriculum mappings, objectives, lessons, rubrics, and misconception targets.
-- [ ] Cross-browser acceptance: Firefox, WebKit/Safari, Android Chrome, iOS Safari.
+- [ ] Real-device acceptance: physical Android and iOS hardware, touch, and installed-PWA behavior. Emulated Chromium/Firefox/WebKit and mobile viewports pass.
 - [ ] Mobile-device testing: touch controls, mathematical input, simulations, storage, offline.
 - [ ] Manual assistive-technology review: screen reader, keyboard-only, reduced motion, high contrast.
 - [ ] Runtime installation of imported lesson packages into the Learn environment.

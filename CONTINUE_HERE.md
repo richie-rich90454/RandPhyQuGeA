@@ -2,7 +2,7 @@
 
 ## State
 
-The repository builds, typechecks, and passes 147 Vitest tests plus 10 Playwright tests. The static production build and offline reload work. The desktop Rust shell compiles but has not been packaged.
+The repository builds, typechecks, and passes 147 Vitest tests plus 34 Playwright project runs (10 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari). The static production build and offline reload work. the desktop release binary compiles and launches, but installers have not been built.
 
 ## Exact next tasks
 
