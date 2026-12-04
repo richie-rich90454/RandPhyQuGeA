@@ -336,7 +336,7 @@ export function LibraryPage(): JSX.Element {
 							</div>
 							<Show
 								when={recommendations().length > 0}
-								fallback={<EmptyState>Complete a practice set or examination to collect mastery evidence and unlock recommendations.</EmptyState>}
+								fallback={<EmptyState>Recommendations appear after a practice set or examination records evidence.</EmptyState>}
 							>
 								<div class="flat-list">
 									<For each={recommendations()}>
