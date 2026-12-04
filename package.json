@@ -23,7 +23,6 @@
 		"@solidjs/web": "^2.0.4",
 		"dexie": "^4.4.7",
 		"katex": "^0.19.1",
-		"lucide-solid": "^1.87.0",
 		"solid-js": "^2.0.4",
 		"uplot": "^1.6.32"
 	},
@@ -32,7 +31,6 @@
 		"@babel/core": "^8.1.5",
 		"@playwright/test": "^1.65.2",
 		"@solidjs/babel-plugin": "^2.0.3",
-		"@solidjs/testing-library": "^0.8.10",
 		"@solidjs/vite-plugin": "^3.0.1",
 		"@tauri-apps/cli": "^2.13.0",
 		"@testing-library/jest-dom": "^8.0.0",
@@ -44,7 +42,6 @@
 		"typescript": "6.0.3",
 		"vite": "^8.4.1",
 		"vite-plugin-pwa": "^2.0.0",
-		"vite-plugin-solid": "^2.11.17",
 		"vitest": "^5.1.2"
 	}
 }

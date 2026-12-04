@@ -103,6 +103,12 @@ test.describe("RandPhyQuGeA static application", () => {
 			const serious = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
 			expect(serious.map((violation) => `${route} ${violation.id}: ${violation.nodes.map((node) => `${node.target.join(" ")} ${node.failureSummary ?? ""}`).join(" | ")}`)).toEqual([]);
 		}
+		await page.goto("/#/settings");
+		await page.getByRole("radio", { name: /Dark/ }).check();
+		await page.goto("/");
+		const darkResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+		const darkSerious = darkResults.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+		expect(darkSerious.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
 	});
 
 	test("validates and saves an authoring draft and exports a profile backup", async ({ page }) => {
