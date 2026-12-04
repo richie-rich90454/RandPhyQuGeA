@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { navigate } from "./router";
 import { SearchIcon } from "../ui/icons";
+import { searchContent } from "./search";
 
 export interface Command {
 	readonly id: string;
@@ -25,10 +26,20 @@ export function CommandPalette(props: CommandPaletteProps): JSX.Element {
 
 	const filtered = () => {
 		const term = query().trim().toLowerCase();
-		if (!term) return props.commands.slice(0, 24);
-		return props.commands
-			.filter((command) => `${command.label} ${command.hint ?? ""} ${command.group}`.toLowerCase().includes(term))
-			.slice(0, 30);
+		const base = props.commands.filter((command) => !term || `${command.label} ${command.hint ?? ""} ${command.group}`.toLowerCase().includes(term));
+		const content: Command[] =
+			term.length > 1
+				? searchContent(term)
+						.slice(0, 10)
+						.map((result) => ({
+							id: `content.${result.id}`,
+							label: result.title,
+							hint: result.kind,
+							path: result.href,
+							group: "Content"
+						}))
+				: [];
+		return [...base, ...content].slice(0, 30);
 	};
 
 	const run = (command: Command | undefined) => {

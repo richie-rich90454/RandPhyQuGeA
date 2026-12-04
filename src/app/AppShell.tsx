@@ -116,7 +116,7 @@ export function AppShell(props: AppShellProps): JSX.Element {
 
 			<div class="main-column">
 				<header class="topbar">
-					<button type="button" class="search-trigger" onClick={() => setPaletteOpen(true)} aria-label="Open search and commands">
+					<button type="button" class="search-trigger" onClick={() => setPaletteOpen(true)}>
 						<SearchIcon />
 						<span>Search physics content</span>
 						<kbd>Ctrl K</kbd>
@@ -135,7 +135,7 @@ export function AppShell(props: AppShellProps): JSX.Element {
 					<button
 						type="button"
 						class="icon-button"
-						aria-label={highContrast() ? "Disable high contrast" : "Enable high contrast"}
+						aria-label={highContrast() ? "HC high contrast on" : "HC high contrast off"}
 						onClick={() => setHighContrast(!highContrast())}
 					>
 						<span aria-hidden="true" style={{ "font-size": "11px", "font-weight": "700" }}>
