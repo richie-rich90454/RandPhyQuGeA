@@ -1,0 +1,11 @@
+{
+  "application": "randphyqugea",
+  "version": "0.1.0",
+  "commit": "727b89012d6b0263430b243ebf6a2f0969831ddc",
+  "branch": "complete-rewrite-and-rethink",
+  "builtAt": "2026-12-04T11:44:18.832Z",
+  "node": "v24.13.0",
+  "pnpm": "12.14.0",
+  "dependencyComponents": 478,
+  "notes": "Generated from the locked dependency graph. Cryptographic release signing requires the maintainer's published key."
+}
