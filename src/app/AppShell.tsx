@@ -5,6 +5,7 @@ import {
 	BookIcon,
 	ClipboardIcon,
 	CompassIcon,
+	ContrastIcon,
 	CreateIcon,
 	HomeIcon,
 	LibraryIcon,
@@ -72,21 +73,6 @@ export function AppShell(props: AppShellProps): JSX.Element {
 				Skip to content
 			</a>
 			<aside class="rail" aria-label="Primary navigation">
-				<a class="rail-brand" href={linkTo("/")}>
-					<svg viewBox="0 0 64 64" aria-hidden="true">
-						<rect width="64" height="64" rx="8" fill="var(--navy)" />
-						<path
-							d="M16 46V18h9c7 0 11 4 11 10 0 4-2 7-5 9l7 9h-8l-6-8h-2v8h-6zm6-14h3c3 0 5-1 5-4s-2-4-5-4h-3v8z"
-							fill="var(--surface)"
-						/>
-						<circle cx="47" cy="22" r="3" fill="var(--accent)" />
-						<path d="M47 27v13M41 33h12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
-					</svg>
-					<span>
-						<span class="brand-name">RandPhyQuGeA</span>
-						<span class="brand-subtitle">Physics, computed.</span>
-					</span>
-				</a>
 				<nav class="rail-nav">
 					<a class="rail-link" href={linkTo("/")} aria-current={isActive("/") ? "page" : undefined}>
 						<HomeIcon />
@@ -102,7 +88,7 @@ export function AppShell(props: AppShellProps): JSX.Element {
 					</For>
 				</nav>
 				<div class="rail-footer">
-					<button type="button" class="rail-link" style={{ width: "100%" }} onClick={() => setPaletteOpen(true)}>
+					<button type="button" class="rail-link" onClick={() => setPaletteOpen(true)}>
 						<SearchIcon />
 						<span>Search</span>
 					</button>
@@ -110,12 +96,12 @@ export function AppShell(props: AppShellProps): JSX.Element {
 						<SettingsIcon />
 						<span>Settings</span>
 					</a>
-					<div class="rail-profile">
-						<span>
-							<strong>{props.profileName}</strong>
-							<span>Local profile</span>
+					<a class="rail-profile" href={linkTo("/library")}>
+						<span class="rail-profile-mark" aria-hidden="true">
+							{props.profileName.trim().charAt(0).toUpperCase() || "R"}
 						</span>
-					</div>
+						<strong>{props.profileName}</strong>
+					</a>
 				</div>
 			</aside>
 
@@ -140,12 +126,11 @@ export function AppShell(props: AppShellProps): JSX.Element {
 					<button
 						type="button"
 						class="icon-button"
-						aria-label={highContrast() ? "HC high contrast on" : "HC high contrast off"}
+						aria-label="High contrast"
+						aria-pressed={highContrast() ? "true" : "false"}
 						onClick={() => setHighContrast(!highContrast())}
 					>
-						<span aria-hidden="true" style={{ "font-size": "11px", "font-weight": "700" }}>
-							HC
-						</span>
+						<ContrastIcon size={18} />
 					</button>
 					<button type="button" class="icon-button" aria-label="Settings" onClick={() => navigate("/settings")}>
 						<SettingsIcon size={18} />
@@ -156,7 +141,7 @@ export function AppShell(props: AppShellProps): JSX.Element {
 				</main>
 				<footer class="site-footer no-print">
 					<p>
-						Independent educational project. Not affiliated with or endorsed by the College Board. AP® is a registered trademark of the College Board. Generated content is for practice and may contain errors.
+						Independent educational project. Not affiliated with or endorsed by the College Board. AP® is a registered trademark of the College Board.
 					</p>
 					<a href={linkTo("/legal")}>Legal notices</a>
 				</footer>
