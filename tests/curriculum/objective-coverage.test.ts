@@ -22,4 +22,28 @@ describe("objective-level curriculum coverage", () => {
 		}
 		expect(misses).toEqual([]);
 	});
+
+	it("maps every learning objective to at least one question family", async () => {
+		const { allFamilies } = await import("../../src/generation/api");
+		const families = allFamilies();
+		const missing = curriculum.objectives.filter((objective) => !families.some((family) => family.objectiveIds.includes(objective.id)));
+		expect(missing.map((objective) => `${objective.id} ${objective.statement}`)).toEqual([]);
+	});
+
+	it("represents every science practice across the objective register", () => {
+		const practices = new Set(curriculum.objectives.flatMap((objective) => objective.practices));
+		expect(
+			[
+				"representation.create",
+				"representation.graph",
+				"mathematics.derive",
+				"mathematics.calculate",
+				"mathematics.compare",
+				"mathematics.predict",
+				"questioning.design",
+				"argumentation.claim",
+				"argumentation.justify"
+			].filter((practice) => !practices.has(practice as never))
+		).toEqual([]);
+	});
 });
