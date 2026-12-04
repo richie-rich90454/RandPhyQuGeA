@@ -14,8 +14,8 @@ export function LearnPage(): JSX.Element {
 		<div class="page wide">
 			<PageHeader
 				eyebrow="Textbook"
-				title="AP Physics 1"
-				lede="A concept-by-concept treatment of the eight AP Physics 1 units, with derivations, worked examples, diagrams, and direct links into practice and simulation."
+				title="Physics"
+				lede="Current curriculum: AP Physics 1 (algebra-based). The eight units include definitions, derivations, worked examples, and diagrams; each unit lists its topics and learning objectives."
 				actions={
 					<>
 						<Button href="/practice" variant="primary">
@@ -55,7 +55,6 @@ export function LearnPage(): JSX.Element {
 									<div class="metadata-row" style={{ "margin-top": "8px" }}>
 										<span>{unit.topics.length} topics</span>
 										<span>{lessons().length} lessons</span>
-										<span>Exam weight {unit.examWeight}</span>
 									</div>
 								</div>
 								<span aria-hidden="true" style={{ "font-size": "var(--text-lg)", color: "var(--text-tertiary)" }}>

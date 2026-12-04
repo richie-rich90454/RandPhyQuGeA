@@ -1,57 +1,98 @@
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import { PageHeader } from "../../ui/PageHeader";
+import { createMemo, For, Show } from "solid-js";
 import { Button } from "../../ui/Button";
-import { Badge } from "../../ui/Feedback";
-import { BookIcon, ClipboardIcon, CompassIcon, PencilIcon } from "../../ui/icons";
+import { TeX } from "../../ui/TeX";
+import { ArrowRightIcon } from "../../ui/icons";
 import { linkTo } from "../router";
 import { practiceSession } from "../practice";
 import { examSession } from "../exam-session";
+import { curriculum, equations, misconceptions } from "../../curriculum";
+import { allLessonsIncludingImported } from "../../content";
+import { listFamilies } from "../../generation/api";
+import { listSimulationModels } from "../../simulation";
+import { EXPERIMENTS } from "../../experiments";
 
-const environments = [
-	{
-		title: "Learn",
-		description: "A complete AP Physics 1 textbook organized by the eight official units, with definitions, derivations, worked examples, and diagrams.",
-		href: "/learn",
-		icon: BookIcon
-	},
-	{
-		title: "Practice",
-		description: "Questions generated from physical models rather than a fixed bank, with progressive hints, worked solutions, and mathematical grading.",
-		href: "/practice",
-		icon: PencilIcon
-	},
-	{
-		title: "Examine",
-		description: "Timed multiple-choice and free-response examinations with navigation, flagging, reference sheets, and detailed scoring reports.",
-		href: "/examine",
-		icon: ClipboardIcon
-	},
-	{
-		title: "Explore",
-		description: "Interactive mechanics simulations and experimental investigations with model-linked graphs, uncertainty, and reproducible data.",
-		href: "/explore",
-		icon: CompassIcon
-	}
-];
+function TrajectoryDiagram(): JSX.Element {
+	return (
+		<svg viewBox="0 0 420 236" role="img" aria-label="Projectile trajectory showing launch angle, initial velocity, and maximum height">
+			<g stroke="var(--text-tertiary)" stroke-width="1.2" fill="none">
+				<path d="M46 200H388" />
+				<path d="M46 200V30" />
+			</g>
+			<path d="M382 196l6 4-6 4" fill="var(--text-tertiary)" stroke="none" />
+			<path d="M42 36l4-6 4 6" fill="var(--text-tertiary)" stroke="none" />
+			<path d="M52 196Q210 22 368 196" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round" />
+			<line x1="52" y1="196" x2="116" y2="148" stroke="var(--text)" stroke-width="1.8" stroke-linecap="round" />
+			<path d="M88 196A36 36 0 0 0 80 177" fill="none" stroke="var(--text-secondary)" stroke-width="1.2" />
+			<circle cx="210" cy="99" r="3.2" fill="var(--accent)" />
+			<line x1="210" y1="99" x2="210" y2="196" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 4" />
+			<text x="92" y="190" fill="var(--text-secondary)" font-size="11" font-style="italic">θ</text>
+			<text x="120" y="145" fill="var(--text)" font-size="12" font-style="italic">v₀</text>
+			<text x="218" y="146" fill="var(--text-secondary)" font-size="11" font-style="italic">h</text>
+			<text x="388" y="219" fill="var(--text-secondary)" font-size="12" font-style="italic">x</text>
+			<text x="27" y="30" fill="var(--text-secondary)" font-size="12" font-style="italic">y</text>
+		</svg>
+	);
+}
 
 export function HomePage(): JSX.Element {
+	const units = createMemo(() =>
+		curriculum.units.map((unit) => ({
+			...unit,
+			lessonCount: allLessonsIncludingImported().filter((lesson) => lesson.unitId === unit.id).length
+		}))
+	);
+	const lessonTotal = createMemo(() => allLessonsIncludingImported().length);
+	const scope = createMemo(() => ({
+		topics: curriculum.units.reduce((total, unit) => total + unit.topics.length, 0),
+		objectives: curriculum.objectives.length,
+		families: listFamilies().length,
+		equations: equations.length,
+		misconceptions: misconceptions.length,
+		simulations: listSimulationModels().length,
+		experiments: EXPERIMENTS.length
+	}));
+
 	return (
-		<div class="page wide">
-			<PageHeader
-				eyebrow="AP Physics 1"
-				title="Physics from models, not memorized answers."
-				lede="RandPhyQuGeA connects a textbook, a procedural question engine, mathematical grading, simulations, and experimental analysis through one scientific core. Everything runs locally in your browser."
-			/>
+		<div class="page wide home">
+			<section class="home-masthead" aria-labelledby="home-title">
+				<div class="home-copy">
+					<div class="eyebrow">Physics</div>
+					<h1 class="home-title" id="home-title">Motion, forces, energy, and fluids.</h1>
+					<p class="home-lede">
+						The course begins with position, velocity, and acceleration, then develops Newton's laws, conservation of energy and momentum, rotational motion, oscillations, and fluid mechanics. Each unit combines a reading, worked examples, and generated problems.
+					</p>
+					<div class="home-links">
+						<Button href="/practice" variant="primary">
+							Start a practice set
+							<ArrowRightIcon size={15} />
+						</Button>
+						<a href={linkTo("/learn/ap1.u1")}>Read Unit 1</a>
+						<a href={linkTo("/examine")}>Examination formats</a>
+					</div>
+					<p class="home-note">Current curriculum: AP Physics 1 (algebra-based). Equations are set in KaTeX; quantities carry units, and numerical answers are checked for dimensions as well as value.</p>
+				</div>
+				<figure class="model-figure">
+					<div class="model-figure-header">
+						<span class="model-figure-title">Figure 1</span>
+						<span class="model-figure-caption">Projectile motion</span>
+					</div>
+					<TrajectoryDiagram />
+					<figcaption>
+						A projectile launched at speed v₀ and angle θ follows a parabolic path when air resistance is negligible. At the highest point the vertical velocity is zero; the horizontal velocity remains v₀ cos θ.
+					</figcaption>
+					<div class="model-figure-note">
+						<span>Maximum height</span>
+						<TeX source="h=\dfrac{v_0^2\sin^2\theta}{2g}" display />
+					</div>
+				</figure>
+			</section>
 
 			<Show when={practiceSession() || examSession()}>
-				<section class="section" aria-labelledby="continue-heading">
-					<div class="section-header">
-						<h2 class="section-title" id="continue-heading">
-							Continue
-						</h2>
-						<span class="section-note">Stored locally</span>
-					</div>
+				<section class="home-continue" aria-labelledby="continue-heading">
+					<h2 class="home-section-title" id="continue-heading">
+						Continue
+					</h2>
 					<div class="flat-list">
 						<Show when={practiceSession()}>
 							{(session) => (
@@ -87,132 +128,86 @@ export function HomePage(): JSX.Element {
 				</section>
 			</Show>
 
-			<section class="section" aria-labelledby="start-heading">
-				<div class="section-header">
-					<h2 class="section-title" id="start-heading">
-						Begin
-					</h2>
-					<span class="section-note">No account required</span>
-				</div>
-				<div class="control-row">
-					<Button href="/practice" variant="primary" size="lg">
-						Start practice
-					</Button>
-					<Button href="/learn" variant="secondary" size="lg">
-						Open the textbook
-					</Button>
-					<Button href="/examine" variant="secondary" size="lg">
-						Take an examination
-					</Button>
-					<Button href="/explore" variant="ghost" size="lg">
-						Explore simulations
-					</Button>
-				</div>
-			</section>
-
-			<div class="split-layout">
-				<div style={{ display: "flex", "flex-direction": "column", gap: "32px", "min-width": "0" }}>
-					<section class="section" aria-labelledby="environments-heading">
-						<div class="section-header">
-							<h2 class="section-title" id="environments-heading">
-								The working environments
-							</h2>
-							<span class="section-note">Shared scientific representations</span>
-						</div>
-						<div class="flat-list">
-							<For each={environments}>
-								{(environment) => (
-									<a class="list-link" href={linkTo(environment.href)}>
-										<div style={{ display: "flex", gap: "12px", "align-items": "flex-start" }}>
-											<environment.icon size={18} />
-											<div>
-												<div class="list-link-title">{environment.title}</div>
-												<div class="list-link-meta" style={{ "margin-top": "2px", "max-width": "48rem" }}>
-													{environment.description}
-												</div>
-											</div>
-										</div>
-										<span aria-hidden="true">→</span>
+			<div class="home-grid">
+				<section class="home-contents" aria-labelledby="contents-heading">
+					<div class="section-header">
+						<h2 class="home-section-title" id="contents-heading">
+							Course contents
+						</h2>
+						<span class="section-note">AP Physics 1 · {units().length} units · {lessonTotal()} lessons</span>
+					</div>
+					<ol class="course-list">
+						<For each={units()}>
+							{(unit, index) => (
+								<li>
+									<a href={linkTo(`/learn/${unit.id}`)}>
+										<span class="course-number">{String(index() + 1).padStart(2, "0")}</span>
+										<span class="course-body">
+											<span class="course-title">{unit.title}</span>
+											<span class="course-summary">{unit.description}</span>
+										</span>
+										<span class="course-meta">
+											{unit.topics.length} topics
+											<br />
+											{unit.lessonCount} lessons
+										</span>
 									</a>
+								</li>
+							)}
+						</For>
+					</ol>
+					<p class="course-scope">
+						{scope().topics} topics · {scope().objectives} learning objectives · {scope().families} question families · {scope().equations} equations · {scope().misconceptions} misconceptions · {scope().simulations} simulations · {scope().experiments} experiments
+					</p>
+				</section>
+
+				<aside class="home-aside" aria-label="Study tools">
+					<section class="side-block">
+						<h2>Practice</h2>
+						<p>Problems are generated from the same models used in the text. A fixed seed reproduces the family and parameters.</p>
+						<a href={linkTo("/practice")}>Build a problem set</a>
+					</section>
+					<section class="side-block">
+						<h2>Examination</h2>
+						<dl class="side-facts">
+							<dt>Multiple choice</dt>
+							<dd>42 questions, 85 minutes</dd>
+							<dt>Free response</dt>
+							<dd>4 questions, 95 minutes</dd>
+							<dt>Weighting</dt>
+							<dd>50% for each section</dd>
+						</dl>
+						<a href={linkTo("/examine")}>Open the examination setup</a>
+					</section>
+					<section class="side-block">
+						<h2>Simulations and experiments</h2>
+						<p>{scope().simulations} numerical models, including projectile motion, the mass–spring oscillator, and uniform circular motion. {scope().experiments} experiments add instrument resolution and seeded noise.</p>
+						<ul class="side-list">
+							<li>
+								<a href={linkTo("/explore")}>All simulations</a>
+							</li>
+							<For each={EXPERIMENTS.slice(0, 3)}>
+								{(experiment) => (
+									<li>
+										<a href={linkTo(`/explore/lab/${experiment.id}`)}>{experiment.title}</a>
+									</li>
 								)}
 							</For>
-						</div>
+						</ul>
+						<a href={linkTo("/explore")}>All experiments</a>
 					</section>
-
-					<section class="section" aria-labelledby="scope-heading">
-						<div class="section-header">
-							<h2 class="section-title" id="scope-heading">
-								First release scope
-							</h2>
-							<Badge tone="accent">AP Physics 1</Badge>
-						</div>
-						<p style={{ color: "var(--text-secondary)", "font-size": "var(--text-sm)", "line-height": "1.7" }}>
-							The first curriculum covers all eight AP Physics 1 units: kinematics; force and translational dynamics; work, energy, and power; linear momentum; torque and rotational dynamics; energy and momentum of rotating systems; oscillations; and fluids. The architecture keeps physical laws, curriculum mappings, teaching content, and assessment separate so later curricula can reuse the same core.
-						</p>
-						<table class="lesson-table">
-							<thead>
-								<tr>
-									<th scope="col">Unit</th>
-									<th scope="col">Focus</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td>1</td>
-									<td>Kinematics in one and two dimensions</td>
-								</tr>
-								<tr>
-									<td>2</td>
-									<td>Forces, free-body diagrams, friction, circular motion</td>
-								</tr>
-								<tr>
-									<td>3</td>
-									<td>Work, energy, conservation, power</td>
-								</tr>
-								<tr>
-									<td>4</td>
-									<td>Momentum, impulse, collisions</td>
-								</tr>
-								<tr>
-									<td>5</td>
-									<td>Torque, rotational inertia, rotational dynamics</td>
-								</tr>
-								<tr>
-									<td>6</td>
-									<td>Rotational energy and angular momentum</td>
-								</tr>
-								<tr>
-									<td>7</td>
-									<td>Simple harmonic motion and energy</td>
-								</tr>
-								<tr>
-									<td>8</td>
-									<td>Density, pressure, buoyancy, fluid flow</td>
-								</tr>
-							</tbody>
-						</table>
+					<section class="side-block">
+						<h2>Workspace</h2>
+						<p>Records are stored in this browser and remain available offline after the first load. Lessons and question sets can be authored and exported locally.</p>
+						<ul class="side-list">
+							<li>
+								<a href={linkTo("/library")}>Library</a>: attempts, saved questions, notes, and experiment records
+							</li>
+							<li>
+								<a href={linkTo("/create")}>Create</a>: lesson and question authoring, validation, and package export
+							</li>
+						</ul>
 					</section>
-				</div>
-
-				<aside class="sticky-aside" aria-label="Technical notes">
-					<div class="workspace-panel">
-						<h2 class="card-title">Local by design</h2>
-						<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "line-height": "1.6" }}>
-							Profiles, progress, saved work, and experimental records are stored in this browser. The application is a static site and does not require an account, a server, or a network connection after installation.
-						</p>
-					</div>
-					<div class="workspace-panel">
-						<h2 class="card-title">Model-derived answers</h2>
-						<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "line-height": "1.6" }}>
-							Generated problems record their seed, model, parameters, and validation results. The same inputs reproduce the same problem and solution.
-						</p>
-					</div>
-					<div class="workspace-panel">
-						<h2 class="card-title">Scientific notation</h2>
-						<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "line-height": "1.6" }}>
-							Equations are typeset with KaTeX. Quantities carry dimensions and units, and grading distinguishes unit and dimensional errors from numerical errors.
-						</p>
-					</div>
 				</aside>
 			</div>
 		</div>

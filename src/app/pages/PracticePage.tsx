@@ -71,7 +71,7 @@ export function PracticePage(): JSX.Element {
 			<PageHeader
 				eyebrow="Practice"
 				title="Build a problem set"
-				lede="Questions are constructed from physical models with seeded parameters, verified solutions, and misconception-derived distractors. Choose a curriculum scope and begin."
+				lede="Each problem is generated from a physical model. The seed fixes the question family and parameters, and the answer is checked against the same model."
 			/>
 
 			<div class="split-layout">
@@ -174,7 +174,7 @@ export function PracticePage(): JSX.Element {
 					<div class="workspace-panel">
 						<h2 class="card-title">How generation works</h2>
 						<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "line-height": "1.6" }}>
-							Each question records its family version, seed, model parameters, and validation checks. Correct answers are derived from the model, not stored beside the prompt.
+							Each question records its family version, seed, model parameters, and validation checks. The answer is computed from the same model that generated the problem.
 						</p>
 					</div>
 				</aside>

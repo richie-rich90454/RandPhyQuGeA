@@ -15,7 +15,7 @@ export function ExplorePage(): JSX.Element {
 			<PageHeader
 				eyebrow="Explore"
 				title="Simulations and experiments"
-				lede="Inspect physical state directly, change model parameters, and analyze reproducible synthetic measurements. Simulations integrate the same models used for reasoning and question generation."
+				lede="Simulations integrate the equations of motion directly; the plotted state is the integrator state, not an animation. Experiments add instrument resolution and seeded noise."
 			/>
 
 			<section class="section" aria-labelledby="simulations-heading">
@@ -50,7 +50,6 @@ export function ExplorePage(): JSX.Element {
 					<h2 class="section-title" id="experiments-heading">
 						Experimental investigations
 					</h2>
-					<span class="section-note">Synthetic data from physical models</span>
 				</div>
 				<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "max-width": "60rem", "line-height": "1.7" }}>
 					These virtual investigations generate measurements from a documented model with instrument resolution and seeded Gaussian noise. They support analysis practice but do not replace hands-on laboratory work and are never presented as real observations.

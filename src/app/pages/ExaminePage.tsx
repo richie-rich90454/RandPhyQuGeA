@@ -63,8 +63,8 @@ export function ExaminePage(): JSX.Element {
 		<div class="page wide">
 			<PageHeader
 				eyebrow="Examine"
-				title="AP Physics 1 examinations"
-				lede="Practice under examination conditions with generated multiple-choice and free-response sections, a countdown timer, navigation, flagging, and a reference sheet. This is an independent practice environment, not the official College Board delivery platform."
+				title="Examinations"
+				lede="The current curriculum is AP Physics 1. A full examination has two timed sections: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes. Scores are reported by section and by question. This is an independent practice environment, not the official College Board delivery platform."
 			/>
 
 			<div class="split-layout">
@@ -72,7 +72,6 @@ export function ExaminePage(): JSX.Element {
 					<section class="section">
 						<div class="section-header">
 							<h2 class="section-title">Examination type</h2>
-							<span class="section-note">Generated from the current family set</span>
 						</div>
 						<div style={{ display: "flex", "flex-direction": "column", gap: "10px" }}>
 							<label class="checkbox-row" style={{ "align-items": "flex-start" }}>
@@ -159,8 +158,6 @@ export function ExaminePage(): JSX.Element {
 							<dd>{blueprint().calculatorAllowed ? "Permitted" : "Not permitted"}</dd>
 							<dt>Reference sheet</dt>
 							<dd>{blueprint().referenceSheetIds.length > 0 ? "Available" : "None"}</dd>
-							<dt>Profile</dt>
-							<dd>{profileStatus() === "ready" ? "Ready" : profileStatus() === "loading" ? "Preparing local storage" : "Unavailable"}</dd>
 						</dl>
 						<label class="field">
 							<span class="field-label">Seed (optional)</span>
