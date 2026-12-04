@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are recorded here. The project follows Conventional Commits.
+
+## 0.1.0 — 2026-12-04
+
+### Added
+
+- Clean-slate reconstruction of the application on SolidJS 2, Vite 8, strict TypeScript 6.0.3, and pnpm.
+- Static-first hash-routed application with six environments: Learn, Practice, Examine, Explore, Library, Create.
+- First-party Scientific Editorial Minimalism design system with light, dark, warm-paper, and high-contrast palettes; Noto Sans and self-hosted KaTeX.
+- Typed mathematical expression engine: exact rationals, safe infix/LaTeX parser, simplification, differentiation, integration, limits, linear/quadratic solving, linear systems, symbolic equivalence, LaTeX serialization, vectors, matrices, numerical integration, root finding, RK4, regression, and uncertainty propagation.
+- Units and dimensions with SI and common units, prefixes, affine temperature conversion, quantity arithmetic, and uncertainty.
+- AP Physics 1 curriculum register: 8 units, 40 topics, 80 project-authored objectives, 73 equations, 39 misconceptions.
+- 24 textbook lessons with complete topic and objective coverage.
+- 38 seeded question families covering all topics: numeric, symbolic, multiple choice, multi-select, and four-part free response.
+- Physics solvers for kinematics, dynamics, energy, momentum, rotation, oscillations, and fluids with validation findings and explicit assumptions.
+- Units-aware, symbolic, choice, multi-select, and rubric grading with honest undetermined outcomes.
+- Practice sessions with hints, worked solutions, persistent attempts, resume, saved questions, and printable worksheets.
+- AP Physics 1 examination blueprints: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, equally weighted; mixed, unit, and custom papers; timer, flags, navigation, reference sheet, calculator, resume, scoring, review, and printable answer keys.
+- Seven simulations with RK4 integration, parameter controls, observables, state plots, and event handling.
+- Six synthetic experiments with documented noise, instrument resolution, regression, uncertainty, outliers, CSV export, and notebook records.
+- Accessible SVG diagrams for free-body, incline, projectile, spring, pendulum, motion-graph, collision, and fluid contexts.
+- Local profiles, evidence-based mastery, explainable recommendations, spaced review, collections, notebooks, experiment records, and drafts.
+- Versioned content packages with schema validation, SHA-256 integrity (FNV-1a fallback), export, and validated import.
+- Dexie/IndexedDB persistence with schema migration, integrity reporting, backup, and atomic restore.
+- PWA manifest, icons, Workbox precache, and verified offline reload.
+- Tauri 2 desktop shell sharing the web build; `cargo check` passing.
+- 147 Vitest tests, 10 Playwright acceptance tests, and axe serious/critical checks on primary pages.
+
+### Security
+
+- Removed arbitrary evaluation paths; parser and evaluator are closed.
+- Added CSP, KaTeX trust restrictions, package validation, and escaped print/export HTML.
+
+### Known limitations
+
+See `KNOWN_LIMITATIONS.md`. Independent human scientific and educational review is outstanding; no subsystem is release-ready.

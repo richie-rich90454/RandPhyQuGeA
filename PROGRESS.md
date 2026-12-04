@@ -1,0 +1,35 @@
+# Progress
+
+Updated 2026-12-04.
+
+## Completed
+
+- Clean-slate reset through 116 bounded deletion commits, preserving Git history, license, repository identity, and the master specification. See `RESET_LOG.md`.
+- New strict TypeScript, SolidJS 2, Vite 8, static-first baseline with pnpm and pinned lockfile.
+- First-party design system, responsive shell, six environments, command palette, hash routing, and KaTeX rendering.
+- Exact rational mathematics, typed expression AST, safe parser, simplification, differentiation, integration, limits, solving, equivalence, LaTeX, vectors, matrices, numerics.
+- Units, dimensions, quantities, uncertainty, and units-aware arithmetic.
+- AP Physics 1 curriculum: 8 units, 40 topics, 80 objectives, 73 equations, 39 misconceptions.
+- 24 textbook lessons with complete topic and objective coverage.
+- 38 question families covering every topic, all eight units, five answer formats including four-part free response.
+- Physics solvers for mechanics, rotation, oscillations, and fluids with assumptions and validation.
+- Grading for numeric units, symbolic equivalence, choices, multi-select, and rubric parts.
+- Practice workflow with hints, worked solutions, local attempt persistence, session restore, and saved questions.
+- Full examination workflow with 42 MCQ / 85 min and 4 FRQ / 95 min, reference sheet, calculator, flags, timer, resume, scoring, and printable papers.
+- Seven simulations and six synthetic experiments with graphs, uncertainty, regression, and export.
+- Local profiles, mastery, recommendations, spaced review, collections, notebooks, experiments, drafts, backup, and restore.
+- Content package validation, integrity checking, export, and import.
+- PWA icons, Workbox precache, offline reload, Tauri 2 shell compiling against the shared build.
+- 147 Vitest tests and 10 Playwright tests passing; axe serious/critical checks clean on primary pages.
+
+## Current phase
+
+Release qualification preparation. Core functionality and integration are complete enough for review; independent scientific/educational review and platform qualification are not.
+
+## Not complete
+
+- Human scientific review of models, families, lessons, and curriculum mappings.
+- Firefox, WebKit, mobile-device, and screen-reader acceptance.
+- Runtime installation of imported lessons into the Learn environment.
+- Tauri installers and platform packaging tests.
+- Performance budgets, SBOM, signed release artifacts, and final audits.

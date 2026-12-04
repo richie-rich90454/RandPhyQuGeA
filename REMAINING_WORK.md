@@ -1,0 +1,39 @@
+# Remaining Work
+
+## Release blockers
+
+- [ ] Independent human scientific and mathematical review of every physics solver and question family.
+- [ ] Independent educational review of curriculum mappings, objectives, lessons, rubrics, and misconception targets.
+- [ ] Cross-browser acceptance: Firefox, WebKit/Safari, Android Chrome, iOS Safari.
+- [ ] Mobile-device testing: touch controls, mathematical input, simulations, storage, offline.
+- [ ] Manual assistive-technology review: screen reader, keyboard-only, reduced motion, high contrast.
+- [ ] Runtime installation of imported lesson packages into the Learn environment.
+- [ ] Tauri installers for supported desktop platforms, with smoke tests.
+- [ ] Performance budgets measured on representative low-memory devices.
+- [ ] SBOM, dependency/license report, signed builds, and release verification.
+- [ ] Scientific validation report, mathematical validation report, and curriculum coverage report approved by humans.
+
+## Functional expansion
+
+- [ ] Visual graph and diagram construction tools for free response.
+- [ ] General visualization tooling beyond the current simulation canvases and SVG diagrams.
+- [ ] More advanced symbolic integration and high-degree polynomial solving.
+- [ ] Complex-number expression support.
+- [ ] Arbitrary-precision and interval arithmetic where justified.
+- [ ] Optional package signing and community package repository guidance.
+- [ ] Optional cross-device synchronization through user-chosen file or external integration. No synchronization server may become a dependency.
+
+## Quality
+
+- [ ] Expand browser tests to cover backup restore, package import, authoring, collections, and resume after reload.
+- [ ] Add IndexedDB integration tests with a real or fake-indexeddb adapter.
+- [ ] Add fuzz tests for the parser, unit parser, package validator, and generated content.
+- [ ] Add screenshot and visual regression tests at desktop, tablet, and phone widths.
+- [ ] Measure and document generation, grading, simulation, and search performance.
+- [ ] Review every reference sheet entry and constant against the current CED.
+
+## Out of scope for the AP Physics 1 release
+
+- [ ] Achieve a calibrated AP score prediction. The product intentionally reports evidence, not predicted scores.
+- [ ] Satisfy hands-on laboratory requirements virtually. Virtual experiments are labeled as simulations.
+- [ ] Claim official College Board objective identifiers or verbatim alignment. Objective wording is project-authored.
