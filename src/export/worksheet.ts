@@ -98,7 +98,7 @@ export function renderWorksheetHtml(questions: readonly GeneratedQuestion[], opt
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>
-:root{color-scheme:light;--ink:#1c2430;--muted:#5d6875;--rule:#9aa5b1;--paper:#ffffff}
+:root{color-scheme:light;--ink:#1c1c1e;--muted:#56565e;--rule:#b9b7b1;--paper:#ffffff}
 *{box-sizing:border-box}
 body{margin:0;padding:32px;background:var(--paper);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--ink);margin-bottom:24px;padding-bottom:12px}
@@ -108,15 +108,15 @@ h3{font-size:16px;margin:0 0 6px}
 .subtitle,.format,.points,.note,.instruction{color:var(--muted)}
 .identity{display:flex;gap:24px;margin-top:12px;color:var(--muted)}
 .identity span{flex:1;border-bottom:1px solid var(--rule);padding-bottom:2px}
-.question{break-inside:avoid;margin:0 0 28px;padding-bottom:12px;border-bottom:1px solid #d8dee5}
+.question{break-inside:avoid;margin:0 0 28px;padding-bottom:12px;border-bottom:1px solid #e6e5e2}
 .question-heading{display:flex;gap:8px;align-items:baseline;font-weight:600}
 .question-number{font-size:17px}
-.format{font-weight:400;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.format{font-weight:400;font-size:12px}
 .prompt{margin:8px 0 10px;white-space:normal}
 .choices{list-style:none;margin:0;padding:0}
 .choices li{margin:4px 0}
 .choice-label{display:inline-block;min-width:1.6em;font-weight:600}
-.workspace{border:1px dashed var(--rule);border-radius:4px;min-height:180px;margin-top:10px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#eef1f4 32px)}
+.workspace{border:1px dashed var(--rule);border-radius:4px;min-height:180px;margin-top:10px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#f2f1ee 32px)}
 .workspace-large{min-height:300px}
 .workspace-small{min-height:90px}
 .answer-key{page-break-before:always;break-before:page}

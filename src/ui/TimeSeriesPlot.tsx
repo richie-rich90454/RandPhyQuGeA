@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, onCleanup } from "solid-js";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { themePreference } from "../app/theme";
 
 export interface PlotSeries {
 	readonly label: string;
@@ -19,7 +20,22 @@ export interface TimeSeriesPlotProps {
 	readonly scatter?: boolean;
 }
 
-const PALETTE = ["#41698D", "#8A5A17", "#2F6B4F", "#9B3232"];
+function chartTheme() {
+	const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+	return dark
+		? {
+				palette: ["#e0655e", "#c9c5bd", "#b08a85", "#9a9aa2"],
+				axis: "#a7a59f",
+				grid: "rgba(167, 165, 159, 0.18)",
+				tick: "rgba(167, 165, 159, 0.35)"
+			}
+		: {
+				palette: ["#b5403a", "#56565e", "#8a6e6a", "#8f8f97"],
+				axis: "#56565e",
+				grid: "rgba(86, 86, 94, 0.14)",
+				tick: "rgba(86, 86, 94, 0.3)"
+			};
+}
 
 export function TimeSeriesPlot(props: TimeSeriesPlotProps): JSX.Element {
 	let container: HTMLDivElement | undefined;
@@ -35,45 +51,48 @@ export function TimeSeriesPlot(props: TimeSeriesPlotProps): JSX.Element {
 		return columns.map((column) => column.slice(0, length)) as uPlot.AlignedData;
 	});
 
-	const buildOptions = (): uPlot.Options => ({
-		width: container?.clientWidth ?? 640,
-		height: props.height ?? 220,
-		legend: { show: props.series.length > 1, live: false },
-		cursor: { drag: { x: true, y: false }, points: { show: false } },
-		scales: { x: { time: false } },
-		axes: [
-			{
-				stroke: "rgb(102 113 126)",
-				grid: { stroke: "rgba(128, 140, 153, 0.18)" },
-				ticks: { stroke: "rgba(128, 140, 153, 0.35)" },
-				font: "11px Noto Sans, sans-serif",
-				label: props.xLabel,
-				labelSize: 18,
-				labelFont: "11px Noto Sans, sans-serif"
-			},
-			{
-				stroke: "rgb(102 113 126)",
-				grid: { stroke: "rgba(128, 140, 153, 0.18)" },
-				ticks: { stroke: "rgba(128, 140, 153, 0.35)" },
-				font: "11px Noto Sans, sans-serif",
-				label: props.yLabel,
-				labelSize: 18,
-				labelFont: "11px Noto Sans, sans-serif"
-			}
-		],
-		series: [
-			{ label: props.xLabel },
-			...props.series.map((series, index) => ({
-				label: series.label,
-				stroke: series.color ?? PALETTE[index % PALETTE.length]!,
-				width: 1.6,
-				points: { show: Boolean(props.scatter), size: 5, width: 1.2 }
-			}))
-		]
-	});
+	const buildOptions = (): uPlot.Options => {
+		const colors = chartTheme();
+		return {
+			width: container?.clientWidth ?? 640,
+			height: props.height ?? 220,
+			legend: { show: props.series.length > 1, live: false },
+			cursor: { drag: { x: true, y: false }, points: { show: false } },
+			scales: { x: { time: false } },
+			axes: [
+				{
+					stroke: colors.axis,
+					grid: { stroke: colors.grid },
+					ticks: { stroke: colors.tick },
+					font: "11px Noto Sans, sans-serif",
+					label: props.xLabel,
+					labelSize: 18,
+					labelFont: "11px Noto Sans, sans-serif"
+				},
+				{
+					stroke: colors.axis,
+					grid: { stroke: colors.grid },
+					ticks: { stroke: colors.tick },
+					font: "11px Noto Sans, sans-serif",
+					label: props.yLabel,
+					labelSize: 18,
+					labelFont: "11px Noto Sans, sans-serif"
+				}
+			],
+			series: [
+				{ label: props.xLabel },
+				...props.series.map((series, index) => ({
+					label: series.label,
+					stroke: series.color ?? colors.palette[index % colors.palette.length]!,
+					width: 1.6,
+					points: { show: Boolean(props.scatter), size: 5, width: 1.2 }
+				}))
+			]
+		};
+	};
 
 	createEffect(
-		() => props.series.map((series) => series.label).join("|"),
+		() => [props.series.map((series) => series.label).join("|"), themePreference()] as const,
 		() => {
 			if (!container) return;
 			chart?.destroy();
