@@ -199,17 +199,34 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 										</div>
 										<Badge>{part.points} {part.points === 1 ? "point" : "points"}</Badge>
 									</div>
-									<input
-										class="input"
-										type="text"
-										aria-label={`Answer for part ${String.fromCharCode(97 + index())}`}
-										placeholder="Enter the value or expression for this part"
-										value={partTexts()[part.id] ?? ""}
-										disabled={props.disabled}
-										onInput={(event) =>
-											setPartTexts((current) => ({ ...current, [part.id]: event.currentTarget.value }))
+									<Show
+										when={part.answer.type === "qualitative"}
+										fallback={
+											<input
+												class="input"
+												type="text"
+												aria-label={`Answer for part ${String.fromCharCode(97 + index())}`}
+												placeholder="Enter the value or expression for this part"
+												value={partTexts()[part.id] ?? ""}
+												disabled={props.disabled}
+												onInput={(event) =>
+													setPartTexts((current) => ({ ...current, [part.id]: event.currentTarget.value }))
+												}
+											/>
 										}
-									/>
+									>
+										<textarea
+											class="input"
+											rows={3}
+											aria-label={`Reasoning for part ${String.fromCharCode(97 + index())}`}
+											placeholder="Write your reasoning. This part is reviewed against the rubric and is not graded automatically."
+											value={partTexts()[part.id] ?? ""}
+											disabled={props.disabled}
+											onInput={(event) =>
+												setPartTexts((current) => ({ ...current, [part.id]: event.currentTarget.value }))
+											}
+										/>
+									</Show>
 									<div class="section-note">
 										Rubric: {part.rubric.map((criterion) => criterion.description).join("; ")}
 									</div>
