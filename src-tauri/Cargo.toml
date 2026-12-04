@@ -8,7 +8,7 @@ edition = "2021"
 rust-version = "1.77"
 homepage = "https://richie-rich90454.github.io/RandPhyQuGeA/"
 repository = "https://github.com/richie-rich90454/RandPhyQuGeA"
-keywords = ["physics", "education", "ap-physics", "offline", "tauri"]
+keywords = ["physics", "education", "simulation", "offline", "tauri"]
 categories = ["education", "science"]
 
 [lib]

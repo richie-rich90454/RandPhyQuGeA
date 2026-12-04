@@ -13,21 +13,21 @@
 		"url": "https://github.com/richie-rich90454/RandPhyQuGeA/issues"
 	},
 	"keywords": [
-		"ap-physics",
-		"ap-physics-1",
 		"physics",
 		"physics-education",
-		"physics-textbook",
 		"physics-learning",
+		"physics-textbook",
 		"physics-laboratory",
 		"question-generator",
 		"simulations",
 		"exam-practice",
 		"offline-first",
 		"pwa",
+		"stem",
 		"solidjs",
 		"tauri",
-		"typescript"
+		"typescript",
+		"ap-physics"
 	],
 	"type": "module",
 	"scripts": {
