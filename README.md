@@ -139,7 +139,7 @@ pnpm test:e2e      # Playwright: static site, offline, mobile, accessibility, pe
 pnpm audit
 ```
 
-Current automated status: strict TypeScript pass, 192 Vitest tests pass, 76 Playwright project runs pass (18 Chromium-only accessibility entries skip by design on other browsers), zero dependency advisories, and a successful production build. A scientific audit independently recomputes every numeric and symbolic answer across all 38 question families.
+Current automated status: strict TypeScript pass, 192 Vitest tests pass, 79 Playwright project runs pass (18 Chromium-only accessibility entries skip by design on other browsers), zero dependency advisories, and a successful production build. A scientific audit independently recomputes every numeric and symbolic answer across all 38 question families.
 
 Automated checks are not a substitute for human review. Independent scientific, educational, accessibility, and legal review is still outstanding, so no subsystem is claimed release-ready. See [docs/TESTING.md](docs/TESTING.md), [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
