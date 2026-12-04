@@ -4,6 +4,8 @@
 
 The repository typechecks, passes 192 Vitest tests, and runs 82 Playwright project entries: 64 pass across Chromium, Firefox, WebKit, emulated mobile Chrome, and emulated mobile Safari, while the 18 non-Chromium comprehensive accessibility entries skip by design. The static build, offline acceptance workflow, SBOM, license inventory, audit, checksums, Windows release binary, Windows NSIS and MSI installers, and a Linux `.deb` built under WSL exist. Linux AppImage and macOS packages are not produced.
 
+`main` contains the clean-slate rewrite. GitHub Pages is enabled from the `Deploy static site` workflow, and the live site is https://richie-rich90454.github.io/RandPhyQuGeA/. The repository description, homepage, 20 discovery topics, keyword-focused README, screenshots, social preview asset, Open Graph and Twitter metadata, schema.org data, robots file, sitemap, and `v0.1.0` unsigned preview release are published. The only repository-level item that still requires the GitHub web interface is uploading `docs/assets/social-preview.png` as the custom social preview.
+
 All project documentation now lives under `docs/`. Root documentation is limited to `README.md`, `CONTINUE_HERE.md`, `AGENTS.md`, and the local untracked master specification; `NOTICE` and `LICENSE` are legal files.
 
 ## Exact next tasks
@@ -12,7 +14,7 @@ All project documentation now lives under `docs/`. Root documentation is limited
 2. Perform real-device acceptance on physical Android and iOS hardware and manual assistive-technology review.
 3. Obtain a trusted maintainer signing identity and sign the release checksums/artifacts. The current SBOM, licenses, audit, checksums, and build metadata are generated but not cryptographically signed.
 4. Build and smoke-test macOS packages; smoke-test both Windows installers on a clean machine and the Linux `.deb` on physical hardware. The AppImage build is blocked by GitHub network access, and macOS requires an Apple toolchain and signing identity.
-5. Verify the GitHub Pages deployment workflow in repository settings.
+5. Submit the live site and sitemap to Google Search Console and Bing Webmaster Tools, and upload `docs/assets/social-preview.png` as the custom GitHub social preview. Both actions require maintainer accounts.
 6. Ask qualified counsel to review `docs/LEGAL.md`, `docs/THIRD_PARTY_NOTICES.md`, the trademark language, and the distribution model. The project does not claim legal review.
 
 ## Key documentation
