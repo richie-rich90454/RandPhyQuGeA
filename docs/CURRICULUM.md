@@ -4,7 +4,7 @@
 
 Scientific concepts are defined independently of any curriculum. The AP Physics 1 mapping references canonical concept slugs, equation IDs, topics, objectives, prerequisites, representations, science practices, lessons, question families, simulations, and experiments.
 
-The current implementation represents the knowledge structure through stable curriculum, topic, objective, concept, equation, misconception, lesson, family, simulation, and experiment identifiers. Prerequisites and cross-links are encoded in the curriculum register. A general typed knowledge-graph traversal interface and graph explorer are not yet implemented; that remains in `REMAINING_WORK.md`.
+The implementation represents the knowledge structure through stable curriculum, topic, objective, concept, equation, misconception, lesson, family, simulation, and experiment identifiers. `src/curriculum/graph.ts` builds a typed graph with contains, prerequisite-of, teaches, assesses, uses-equation, and related-to edges, plus neighbor, prerequisite, related-node, and offline search queries. Unit pages expose prerequisite links.
 
 ## Curriculum responsibilities
 

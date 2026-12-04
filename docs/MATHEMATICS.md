@@ -18,6 +18,10 @@ The tokenizer and recursive-descent parser accept a validated infix syntax, impl
 - Limits by substitution, rational reduction, L'Hôpital iteration, two-sided numerical fallback, and infinity analysis.
 - Linear and quadratic equation solving with exact coefficients.
 - Gaussian elimination for linear systems with unique, none, infinite, and unsupported outcomes.
+- Complex arithmetic with transcendental functions, powers, logarithms, and nth roots.
+- Durand-Kerner polynomial root finding with residuals and real-root filtering.
+- Interval arithmetic with explicit division-by-zero and domain failures.
+- Arbitrary-precision decimal evaluation through decimal.js with configurable precision.
 - Symbolic equivalence by difference simplification and expansion, with bounded sampling reported as undetermined.
 - LaTeX and plain-text serialization.
 
@@ -31,4 +35,4 @@ The units subsystem is separate from the dimensionless expression engine. Quanti
 
 ## Explicit non-goals in this release
 
-General high-degree symbolic solving, advanced integration techniques, complex-number expressions, PDE solvers, and general differential-equation solving are not claimed. Unsupported operations fail explicitly.
+General high-degree symbolic closed-form solving, advanced symbolic integration techniques, PDE solvers, and general differential-equation solving are not claimed. Complex-number support and high-degree numeric roots are provided through dedicated modules rather than through the real-valued expression evaluator. Unsupported operations fail explicitly.
