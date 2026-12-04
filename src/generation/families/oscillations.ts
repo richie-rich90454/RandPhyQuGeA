@@ -12,7 +12,7 @@ const massSpring: QuestionFamily = {
 	description: "Computes period, frequency, maximum speed, and oscillator energy from mass, spring constant, and amplitude.",
 	unitIds: ["ap1.u7"],
 	topicIds: ["ap1.u7.t2", "ap1.u7.t4"],
-	objectiveIds: ["ap1.u7.t2.o1", "ap1.u7.t4.o1"],
+	objectiveIds: ["ap1.u7.t2.o1", "ap1.u7.t4.o1", "ap1.u7.t1.o2"],
 	conceptIds: ["concept.oscillations.mass-spring", "concept.oscillations.period", "concept.oscillations.energy"],
 	formats: ["numeric"],
 	difficultyRange: [0.2, 0.8],
