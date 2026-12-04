@@ -23,9 +23,11 @@ import { buildReviewData } from "../../assessment";
 import { navigate } from "../router";
 import { openPrintableHtml } from "../download";
 import { renderExamWorksheetHtml } from "../../export";
+import { CalculatorDialog } from "../../ui/CalculatorDialog";
 
 export function ExamSessionPage(): JSX.Element {
 	const [showReference, setShowReference] = createSignal(false);
+	const [showCalculator, setShowCalculator] = createSignal(false);
 	const [confirmSubmit, setConfirmSubmit] = createSignal(false);
 	const [savedNotice, setSavedNotice] = createSignal("");
 
@@ -249,6 +251,11 @@ export function ExamSessionPage(): JSX.Element {
 								<Button onClick={() => setShowReference(true)} variant="ghost" size="sm" disabled={active().referenceSheets.length === 0}>
 									Reference sheet
 								</Button>
+								<Show when={active().instance.calculatorAllowed}>
+									<Button onClick={() => setShowCalculator(true)} variant="ghost" size="sm">
+										Calculator
+									</Button>
+								</Show>
 								<Button onClick={() => setConfirmSubmit(true)} variant="primary" size="sm">
 									Submit examination
 								</Button>
@@ -389,6 +396,7 @@ export function ExamSessionPage(): JSX.Element {
 				)}
 			</For>
 		</Dialog>
+		<CalculatorDialog open={showCalculator()} onClose={() => setShowCalculator(false)} />
 		<Dialog
 			open={confirmSubmit()}
 			title="Submit the examination?"
