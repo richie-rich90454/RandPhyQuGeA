@@ -105,6 +105,45 @@ test.describe("RandPhyQuGeA static application", () => {
 		}
 	});
 
+	test("validates and saves an authoring draft and exports a profile backup", async ({ page }) => {
+		await page.goto("/#/create");
+		await expect(page.getByText("Learner").first()).toBeVisible();
+		await page.getByRole("button", { name: "Validate" }).click();
+		await expect(page.getByText("Valid question draft.")).toBeVisible();
+		await page.getByRole("button", { name: "Save draft" }).click();
+		await expect(page.getByText("Draft saved locally.")).toBeVisible();
+		await expect(page.getByText("Untitled draft").first()).toBeVisible();
+
+		await page.goto("/#/library");
+		await expect(page.getByText("Recorded attempts")).toBeVisible();
+		const downloadPromise = page.waitForEvent("download");
+		await page.getByRole("button", { name: "Export backup" }).first().click();
+		const download = await downloadPromise;
+		expect(download.suggestedFilename()).toMatch(/randphyqugea-backup-.*\.json/);
+	});
+
+	test("opens the examination calculator and evaluates an expression", async ({ page }) => {
+		await page.goto("/#/examine");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/);
+		await page.getByRole("button", { name: "Calculator" }).click();
+		await page.getByLabel("Expression").fill("2+2");
+		await page.getByRole("button", { name: "=", exact: true }).click();
+		await expect(page.locator(".stat-value")).toContainText("4");
+	});
+
+	test("exports and re-imports a verified content package", async ({ page }) => {
+		await page.goto("/#/create");
+		await page.getByRole("tab", { name: "Packages" }).click();
+		const downloadPromise = page.waitForEvent("download");
+		await page.getByRole("button", { name: "Export package" }).click();
+		const download = await downloadPromise;
+		const filePath = await download.path();
+		expect(filePath).toBeTruthy();
+		await page.locator('input[type="file"]').last().setInputFiles(filePath!);
+		await expect(page.getByText(/Package verified/)).toBeVisible({ timeout: 30000 });
+	});
+
 	test("persists appearance preference and works offline after caching", async ({ page, context }) => {
 		await page.goto("/#/settings");
 		await page.getByRole("radio", { name: /Dark/ }).check();
