@@ -16,7 +16,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 | Textbook | Implemented, integrated, automated tests passing | 24 lessons; objective and topic coverage tests |
 | Question generation | Implemented, integrated, automated tests passing | 38 families; every topic and unit covered; 200-question sweeps |
 | Solutions and hints | Implemented, integrated, automated tests passing | Every family supplies steps, hints, verification |
-| Grading | Implemented, integrated, automated tests passing | Numeric, units, symbolic equivalence, choices, FRQ parts |
+| Grading | Implemented, integrated, automated tests passing | Numeric, units, symbolic equivalence, choices, FRQ parts, rubric-only qualitative parts left undetermined |
 | Practice | Implemented, integrated, automated tests passing | Session creation, grading, hints, persistence, review |
 | Examinations | Implemented, integrated, automated tests passing | 42 MCQ / 85 min + 4 FRQ / 95 min; resume, scoring, review |
 | Simulations | Implemented, integrated, automated tests passing | Seven models, RK4, plots, parameter changes |
@@ -37,7 +37,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 - 24 lessons.
 - 38 question families.
 - 7 simulations, 6 experiments.
-- 163 Vitest tests, 55 Playwright project runs (21 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
+- 192 Vitest tests; 64 Playwright project runs passing plus 18 chromium-only accessibility skips (82 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
 - AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
 
 ## Release blockers
@@ -45,6 +45,6 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 1. Independent human review of physics models, curriculum mappings, lessons, and all question families.
 2. Real physical-device acceptance testing; emulated cross-browser and mobile checks pass.
 3. Manual accessibility review with assistive technology.
-4. Build and test installers for macOS and Linux; Windows NSIS installer is built, the MSI bundler is pending.
+4. Build and test installers for macOS and Linux AppImage; Windows NSIS/MSI and Linux `.deb` are built but not smoke-tested on clean machines.
 5. Performance measurements on physical low-memory devices; automated normal and 4× CPU-throttled budgets pass.
 6. Signed builds and human-reviewed scientific/mathematical validation reports; SBOM, license inventory, dependency audit, checksums, and build metadata are generated.

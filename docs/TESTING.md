@@ -14,20 +14,20 @@ pnpm test:e2e
 ## Current results
 
 - TypeScript 6.0.3 strict typecheck: pass.
-- Vitest: 18 files, 163 tests passing.
-- Playwright: 34 project runs passing across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari.
+- Vitest: 23 files, 192 tests passing.
+- Playwright: 64 project runs passing across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari; 18 comprehensive accessibility entries skip on non-Chromium browsers by design.
 - Production build: pass, with a generated Workbox service worker.
-- Tauri 2 Rust shell: `cargo check` pass, release binary launches, Windows NSIS installer built.
+- Tauri 2 Rust shell: `cargo check` pass, Windows release binary and NSIS/MSI installers built, Linux `.deb` built under WSL; see `docs/packaging-report.md`.
 
 ## Test areas
 
 | Area | Coverage |
 |---|---|
-| Mathematics | Exact rationals, parser safety, simplification, identities, calculus, limits, solving, linear algebra, regression |
+| Mathematics | Exact rationals, complex and interval arithmetic, arbitrary-precision evaluation, polynomial roots, parser safety under fuzzing, simplification, identities, calculus, limits, solving, linear algebra, regression |
 | Units | Dimensions, compound units, derived units, uncertainty records, invalid units |
 | Physics | Kinematics, projectiles, friction bounds, collisions, rotation, oscillation, fluids |
 | Curriculum | Units, topics, objectives, lesson mappings, family mappings, simulation references |
-| Generation | 38 families, all topics/units, determinism, 200-question sweeps, self-grading, FRQ parts |
+| Generation | 38 families, all topics/units, determinism, 200-question sweeps, independent recomputation of every family and variant, rubric totals, self-grading, FRQ parts including rubric-only qualitative review |
 | Grading | Numeric units, dimensional errors, symbolic equivalence, MCQ, multi-select, rubric parts |
 | Assessment | Blueprint structure, seeded exams, timers, flags, navigation, section scoring |
 | Storage | Backup validation, schema migration, tamper rejection |
@@ -37,10 +37,10 @@ pnpm test:e2e
 
 ## What is not yet tested
 
-- Firefox, WebKit, iOS Safari, Android Chrome.
+- Physical iOS Safari and Android Chrome devices.
 - Real-device touch, screen-reader, keyboard-only, high-contrast, and reduced-motion workflows.
 - IndexedDB quota exhaustion and interruption on real browsers.
-- Tauri installer builds and platform file dialogs.
+- Installer smoke tests on clean machines and platform file dialogs.
 - Low-memory mobile performance and long-duration numerical drift beyond unit-test horizons.
 
 ## Scientific verification policy

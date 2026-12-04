@@ -13,7 +13,7 @@ All notable changes to this project are recorded here. The project follows Conve
 - Units and dimensions with SI and common units, prefixes, affine temperature conversion, quantity arithmetic, and uncertainty.
 - AP Physics 1 curriculum register: 8 units, 40 topics, 80 project-authored objectives, 73 equations, 39 misconceptions.
 - 24 textbook lessons with complete topic and objective coverage.
-- 38 seeded question families covering all topics: numeric, symbolic, multiple choice, multi-select, and four-part free response.
+- 38 seeded question families covering all topics: numeric, symbolic, multiple choice, multi-select, and multi-part free response with rubric-only qualitative parts.
 - Physics solvers for kinematics, dynamics, energy, momentum, rotation, oscillations, and fluids with validation findings and explicit assumptions.
 - Units-aware, symbolic, choice, multi-select, and rubric grading with honest undetermined outcomes.
 - Practice sessions with hints, worked solutions, persistent attempts, resume, saved questions, and printable worksheets.
@@ -25,8 +25,8 @@ All notable changes to this project are recorded here. The project follows Conve
 - Versioned content packages with schema validation, SHA-256 integrity (FNV-1a fallback), export, and validated import.
 - Dexie/IndexedDB persistence with schema migration, integrity reporting, backup, and atomic restore.
 - PWA manifest, icons, Workbox precache, and verified offline reload.
-- Tauri 2 desktop shell sharing the web build; `cargo check` passing.
-- 163 Vitest tests, 49 Playwright project runs across Chromium, Firefox, WebKit, and emulated mobile Chrome and Safari, and axe serious/critical checks on primary pages.
+- Tauri 2 desktop shell sharing the web build; `cargo check` passing; Windows NSIS/MSI installers and a Linux `.deb` built, unsigned.
+- 192 Vitest tests, 64 passing Playwright project runs plus 18 chromium-only accessibility skips across Chromium, Firefox, WebKit, and emulated mobile Chrome and Safari, and axe serious/critical checks on primary pages.
 
 ### Security
 

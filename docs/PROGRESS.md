@@ -19,8 +19,8 @@ Updated 2026-12-04.
 - Seven simulations and six synthetic experiments with graphs, uncertainty, regression, and export.
 - Local profiles, mastery, recommendations, spaced review, collections, notebooks, experiments, drafts, backup, and restore.
 - Content package validation, integrity checking, export, and import.
-- PWA icons, Workbox precache, offline reload, Tauri 2 release binary and Windows NSIS installer built from the shared web build.
-- 163 Vitest tests and 55 Playwright project runs (21 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari) passing; axe serious/critical checks clean on primary pages.
+- PWA icons, Workbox precache, offline reload, Tauri 2 release binary, Windows NSIS/MSI installers, and a Linux `.deb` built from the shared web build.
+- 192 Vitest tests and 64 Playwright project runs passing, with 18 chromium-only accessibility skips (82 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari); axe serious/critical checks clean on primary pages.
 
 ## Current phase
 
