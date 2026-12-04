@@ -22,6 +22,8 @@ import { CreatePage } from "./pages/CreatePage";
 import { applyAppearance, highContrast, reducedMotion, themePreference } from "./theme";
 import { initializeProfile, profileDisplayName } from "./profile";
 import { restorePracticeSession } from "./practice";
+import { installImportedLessons } from "../content";
+import { listImportedLessons } from "../storage";
 
 const navigationCommands: readonly Command[] = [
 	{ id: "nav.home", label: "Home", hint: "Overview", path: "/", group: "Navigate" },
@@ -49,7 +51,11 @@ export function App(): JSX.Element {
 	createEffect(
 		() => true,
 		() => {
-			void initializeProfile().then(() => restorePracticeSession());
+			void initializeProfile().then(async () => {
+				await restorePracticeSession();
+				const installed = await listImportedLessons();
+				if (installed.ok) installImportedLessons(installed.value.map((record) => record.lesson));
+			});
 		}
 	);
 

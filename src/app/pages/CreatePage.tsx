@@ -10,12 +10,14 @@ import { activeProfile } from "../profile";
 import { deleteDraft, listDrafts, saveDraft, saveSavedQuestion } from "../../storage";
 import type { AuthoringDraft, SavedQuestion } from "../../storage/types";
 import { createContentPackage, exportContentPackageJson, importContentPackage } from "../../export";
-import { allLessons } from "../../content";
+import { allLessonsIncludingImported, installImportedLessons, installedLessonIds, lessonById, removeImportedLesson } from "../../content";
 import { downloadJson, downloadText } from "../download";
 import { parseMath } from "../../math";
 import { parseUnit } from "../../units";
 import type { GeneratedQuestion } from "../../generation/types";
-import { listSavedQuestions, listCollections } from "../../storage";
+import type { Lesson } from "../../content/types";
+import { listSavedQuestions, listCollections, saveImportedLesson } from "../../storage";
+import { deleteImportedLesson } from "../../storage";
 
 type Tab = "drafts" | "packages" | "tools";
 
@@ -27,6 +29,22 @@ const templates: Readonly<Record<DraftKind, string>> = {
 			title: "Example question",
 			prompt: "State the relationship between net force and acceleration for a constant-mass system.",
 			format: "symbolic",
+			difficulty: 0.5,
+			unitIds: ["ap1.u2"],
+			topicIds: ["ap1.u2.t5"],
+			objectiveIds: ["ap1.u2.t5.o1"],
+			conceptIds: ["concept.dynamics.newtons-second-law"],
+			tags: ["authored", "newtons-second-law"],
+			provenance: {
+				generator: "authoring",
+				familyVersion: "1.0.0",
+				contentVersion: "2026.12.1",
+				seed: "authored-example",
+				createdAt: "2026-12-04T00:00:00.000Z",
+				modelKind: "constant-acceleration",
+				parameters: {},
+				validation: ["authored"]
+			},
 			answer: { type: "symbolic", expression: "F/m", variables: ["F", "m"], latex: "F/m" },
 			hints: ["Identify the relevant law."],
 			solution: {
@@ -164,7 +182,7 @@ export function CreatePage(): JSX.Element {
 			license: "CC-BY-4.0",
 			description: "Locally authored lessons, questions, and collections.",
 			curriculumIds: ["ap-physics-1"],
-			lessons: allLessons,
+			lessons: allLessonsIncludingImported(),
 			questions,
 			collections
 		});
@@ -173,7 +191,7 @@ export function CreatePage(): JSX.Element {
 			return;
 		}
 		downloadText(`randphyqugea-${result.value.manifest.id}.json`, exportContentPackageJson(result.value), "application/json;charset=utf-8");
-		setMessage(`Package exported with ${allLessons.length} lessons and ${questions.length} questions.`);
+		setMessage(`Package exported with ${allLessonsIncludingImported().length} lessons and ${questions.length} questions.`);
 	};
 
 	const importPackage = async (file: File) => {
@@ -198,7 +216,20 @@ export function CreatePage(): JSX.Element {
 				const saved = await saveSavedQuestion({ profileId: profile.id, question, tags: ["imported", result.value.manifest.id] });
 				if (saved.ok) imported++;
 			}
-			setMessage(`Package verified. ${imported} questions added to the library; ${result.value.lessons.length} lesson records validated.`);
+			const importedLessons: Lesson[] = [];
+			for (const entry of result.value.lessons) {
+				const lesson = entry as Lesson;
+				if (!lesson || typeof lesson.id !== "string" || !Array.isArray(lesson.blocks)) continue;
+				const saved = await saveImportedLesson({
+					id: lesson.id,
+					packageId: result.value.manifest.id,
+					importedAt: new Date().toISOString(),
+					lesson
+				});
+				if (saved.ok) importedLessons.push(lesson);
+			}
+			installImportedLessons(importedLessons);
+			setMessage(`Package verified. ${imported} questions added to the library; ${importedLessons.length} lessons installed into Learn; ${result.value.collections.length} collections validated.`);
 		} catch {
 			setError("The selected file is not valid JSON.");
 		}
@@ -367,6 +398,36 @@ export function CreatePage(): JSX.Element {
 						<Callout tone="note" title="Open format">
 							The package format is JSON with explicit schema, dependency, licensing, and provenance fields. No proprietary runtime is required to inspect or redistribute exported content.
 						</Callout>
+						<div class="workspace-panel">
+							<h2 class="card-title">Installed imported lessons</h2>
+							<Show when={installedLessonIds().size > 0} fallback={<p class="section-note">No imported lessons are installed.</p>}>
+								<div style={{ display: "flex", "flex-direction": "column", gap: "8px" }}>
+									<For each={[...installedLessonIds()]}>
+										{(id) => (
+											<div style={{ display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px", "border-bottom": "1px solid var(--border)", "padding-bottom": "6px" }}>
+												<span style={{ "font-size": "var(--text-sm)" }}>{lessonById(id)?.title ?? id}</span>
+												<Button
+													onClick={async () => {
+														if (!confirm(`Remove imported lesson "${lessonById(id)?.title ?? id}" from Learn?`)) return;
+														const result = await deleteImportedLesson(id);
+														if (!result.ok) {
+															setError(result.error.message);
+															return;
+														}
+														removeImportedLesson(id);
+														setMessage("Imported lesson removed. The source package is unchanged.");
+													}}
+													variant="ghost"
+													size="sm"
+												>
+													Remove
+												</Button>
+											</div>
+										)}
+									</For>
+								</div>
+							</Show>
+						</div>
 					</aside>
 				</div>
 			</Show>

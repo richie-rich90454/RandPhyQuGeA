@@ -4,7 +4,7 @@ import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Feedback";
 import { curriculum } from "../../curriculum";
-import { lessonsForUnit } from "../../content";
+import { lessonsForUnit, installedLessonIds } from "../../content";
 import { linkTo } from "../router";
 
 export function UnitPage(props: { unitId: string }): JSX.Element {
@@ -45,7 +45,12 @@ export function UnitPage(props: { unitId: string }): JSX.Element {
 											{(lesson) => (
 												<a class="list-link" href={linkTo(`/learn/${resolved().id}/${lesson.id}`)}>
 													<div>
-														<div class="list-link-title">{lesson.title}</div>
+														<div style={{ display: "flex", "align-items": "center", gap: "8px", "flex-wrap": "wrap" }}>
+															<span class="list-link-title">{lesson.title}</span>
+															<Show when={installedLessonIds().has(lesson.id)}>
+																<Badge tone="accent">Imported</Badge>
+															</Show>
+														</div>
 														<div class="list-link-meta">{lesson.summary}</div>
 														<div class="metadata-row" style={{ "margin-top": "4px" }}>
 															<span>{lesson.readingMinutes} min</span>
