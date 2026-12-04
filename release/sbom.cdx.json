@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:fa5ef959-60e6-4c7e-8310-7aed61e31b02",
+  "serialNumber": "urn:uuid:07e7129d-3e87-4cda-8090-880361ad9c76",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-04T12:34:40.563Z",
+    "timestamp": "2026-12-04T13:09:44.115Z",
     "tools": [
       {
         "vendor": "RandPhyQuGeA",
