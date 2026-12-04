@@ -18,8 +18,8 @@ export function createFullExamBlueprint(options: FullExamBlueprintOptions = {}):
 			id: "mcq",
 			title: "Section I: Multiple Choice",
 			kind: "multiple-choice",
-			questionCount: 40,
-			durationMinutes: 80,
+			questionCount: 42,
+			durationMinutes: 85,
 			pointsPerQuestion: 1,
 			familyIds: options.familyIds,
 			unitIds: options.unitIds
@@ -29,8 +29,8 @@ export function createFullExamBlueprint(options: FullExamBlueprintOptions = {}):
 			title: "Section II: Free Response",
 			kind: "free-response",
 			questionCount: 4,
-			durationMinutes: 100,
-			pointsPerQuestion: 10,
+			durationMinutes: 95,
+			pointsPerQuestion: 10.5,
 			familyIds: options.familyIds,
 			unitIds: options.unitIds
 		}
@@ -39,7 +39,7 @@ export function createFullExamBlueprint(options: FullExamBlueprintOptions = {}):
 		id: AP_PHYSICS_1_FULL_BLUEPRINT_ID,
 		title: "AP Physics 1 Full-Length Practice Exam",
 		description:
-			"Full-length practice blueprint matching the current AP Physics 1 examination structure: 40 multiple-choice questions in 80 minutes and 4 free-response questions in 100 minutes, with the two sections equally weighted. This is an independent practice environment, not a College Board product.",
+			"Full-length practice blueprint matching the current AP Physics 1 examination structure: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, with the two sections equally weighted. This is an independent practice environment, not a College Board product.",
 		kind: "full",
 		curriculumId: AP_PHYSICS_1_CURRICULUM_ID,
 		sections,
@@ -81,7 +81,7 @@ export function createTopicBlueprint(options: TopicBlueprintOptions): ExamBluepr
 			kind: "free-response",
 			questionCount: freeResponseCount,
 			durationMinutes: freeResponseMinutes,
-			pointsPerQuestion: 10,
+			pointsPerQuestion: 10.5,
 			familyIds: options.familyIds,
 			unitIds: [options.unitId]
 		}
@@ -131,7 +131,7 @@ export function createMixedBlueprint(options: MixedBlueprintOptions = {}): ExamB
 			kind: "free-response",
 			questionCount: freeResponseCount,
 			durationMinutes: freeResponseMinutes,
-			pointsPerQuestion: 10,
+			pointsPerQuestion: 10.5,
 			familyIds: options.familyIds,
 			unitIds: options.unitIds
 		}

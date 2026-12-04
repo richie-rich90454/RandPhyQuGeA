@@ -74,7 +74,7 @@ export function ExaminePage(): JSX.Element {
 								<span>
 									<strong style={{ display: "block" }}>Full-length examination</strong>
 									<span style={{ color: "var(--text-secondary)", "font-size": "var(--text-sm)" }}>
-										40 multiple-choice questions in 80 minutes and 4 free-response questions in 100 minutes, equally weighted.
+										42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, equally weighted.
 									</span>
 								</span>
 							</label>
