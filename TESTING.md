@@ -15,7 +15,7 @@ pnpm test:e2e
 
 - TypeScript 6.0.3 strict typecheck: pass.
 - Vitest: 15 files, 147 tests passing.
-- Playwright Chromium: 10 tests passing.
+- Playwright: 34 project runs passing across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari.
 - Production build: pass, with a generated Workbox service worker.
 - Tauri 2 Rust shell: `cargo check` pass.
 

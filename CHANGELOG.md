@@ -26,7 +26,7 @@ All notable changes to this project are recorded here. The project follows Conve
 - Dexie/IndexedDB persistence with schema migration, integrity reporting, backup, and atomic restore.
 - PWA manifest, icons, Workbox precache, and verified offline reload.
 - Tauri 2 desktop shell sharing the web build; `cargo check` passing.
-- 147 Vitest tests, 10 Playwright acceptance tests, and axe serious/critical checks on primary pages.
+- 147 Vitest tests, 34 Playwright project runs across Chromium, Firefox, WebKit, and emulated mobile Chrome and Safari, and axe serious/critical checks on primary pages.
 
 ### Security
 
