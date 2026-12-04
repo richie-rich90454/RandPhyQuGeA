@@ -12,9 +12,9 @@ export default defineConfig({
 			manifest: {
 				name: "RandPhyQuGeA",
 				short_name: "RandPhyQuGeA",
-				description: "An offline AP Physics 1 textbook, procedural question generator, examination environment, simulation suite, and experimental laboratory.",
-				theme_color: "#263F59",
-				background_color: "#F7F8FA",
+				description: "An offline physics textbook, procedural question generator, examination environment, simulation suite, and experimental laboratory. The first curriculum is AP Physics 1.",
+				theme_color: "#1f1f21",
+				background_color: "#ffffff",
 				display: "standalone",
 				start_url: "./",
 				scope: "./",

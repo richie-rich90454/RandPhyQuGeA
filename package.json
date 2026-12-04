@@ -2,7 +2,7 @@
 	"name": "randphyqugea",
 	"private": true,
 	"version": "0.1.0",
-	"description": "An open-source, offline AP Physics 1 learning environment with a textbook, procedural question generator, examinations, simulations, and labs.",
+	"description": "An open-source, offline physics learning environment with a textbook, procedural question generator, examinations, simulations, and laboratories. The first curriculum is AP Physics 1.",
 	"license": "Apache-2.0",
 	"homepage": "https://richie-rich90454.github.io/RandPhyQuGeA/",
 	"repository": {
@@ -17,6 +17,9 @@
 		"ap-physics-1",
 		"physics",
 		"physics-education",
+		"physics-textbook",
+		"physics-learning",
+		"physics-laboratory",
 		"question-generator",
 		"simulations",
 		"exam-practice",

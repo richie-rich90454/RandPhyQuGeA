@@ -1,7 +1,7 @@
 [package]
 name = "randphyqugea"
 version = "0.1.0"
-description = "An offline AP Physics 1 learning environment with a textbook, question generator, simulations, and labs."
+description = "An offline physics learning environment with a textbook, question generator, simulations, and laboratories. The first curriculum is AP Physics 1."
 authors = ["RandPhyQuGeA contributors"]
 license = "Apache-2.0"
 edition = "2021"
