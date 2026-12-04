@@ -117,13 +117,13 @@ export const EXPERIMENTS: readonly ExperimentDefinition[] = [
 		researchQuestion: "How does the period of a simple pendulum depend on its length?",
 		hypothesis: "For small angular amplitudes, the period is T = 2π√(L/g), so a graph of T² against L is linear with slope 4π²/g.",
 		variables: [
-			variable("length", "Pendulum length", "L", "independent", "m", "Distance from pivot to the centre of the bob."),
+			variable("length", "Pendulum length", "L", "independent", "m", "Distance from pivot to the center of the bob."),
 			variable("period", "Period", "T", "dependent", "s", "Time for one complete oscillation."),
 			variable("mass", "Bob mass", "m", "controlled", "kg", "Held fixed across trials."),
 			variable("amplitude", "Angular amplitude", "θ₀", "controlled", "°", "Kept below 5° so the small-angle approximation applies.")
 		],
 		procedure: [
-			"Attach the bob to the string and measure the length from the pivot to the bob centre.",
+			"Attach the bob to the string and measure the length from the pivot to the bob center.",
 			"Displace the bob by less than 5° and release it from rest.",
 			"Time at least ten complete oscillations and divide by the number of oscillations.",
 			"Repeat for several lengths, keeping the bob and amplitude unchanged.",
