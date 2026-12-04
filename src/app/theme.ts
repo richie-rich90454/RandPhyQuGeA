@@ -1,0 +1,67 @@
+import { createSignal } from "solid-js";
+
+export type ThemePreference = "system" | "light" | "dark" | "paper";
+
+const STORAGE_KEY = "randphyqugea.preferences";
+
+interface StoredPreferences {
+	theme?: ThemePreference;
+	highContrast?: boolean;
+	reducedMotion?: boolean;
+}
+
+function readPreferences(): StoredPreferences {
+	try {
+		const raw = localStorage.getItem(STORAGE_KEY);
+		if (!raw) return {};
+		const parsed = JSON.parse(raw) as StoredPreferences;
+		return parsed && typeof parsed === "object" ? parsed : {};
+	} catch {
+		return {};
+	}
+}
+
+const stored = typeof localStorage === "undefined" ? {} : readPreferences();
+
+export const [themePreference, setThemePreference] = createSignal<ThemePreference>(stored.theme ?? "system");
+export const [highContrast, setHighContrast] = createSignal<boolean>(stored.highContrast ?? false);
+export const [reducedMotion, setReducedMotion] = createSignal<boolean>(stored.reducedMotion ?? false);
+
+function resolvedTheme(theme: ThemePreference): "light" | "dark" | "paper" {
+	if (theme === "system") {
+		if (typeof matchMedia === "undefined") return "light";
+		return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+	}
+	return theme;
+}
+
+export function applyAppearance(): void {
+	if (typeof document === "undefined") return;
+	const root = document.documentElement;
+	const theme = resolvedTheme(themePreference());
+	root.dataset.theme = theme;
+	root.dataset.contrast = highContrast() ? "high" : "normal";
+	root.dataset.motion = reducedMotion() ? "reduced" : "normal";
+	try {
+		localStorage.setItem(
+			STORAGE_KEY,
+			JSON.stringify({
+				theme: themePreference(),
+				highContrast: highContrast(),
+				reducedMotion: reducedMotion()
+			})
+		);
+	} catch {
+		// Preferences remain usable for this session when storage is unavailable.
+	}
+}
+
+export function initializeAppearance(): void {
+	applyAppearance();
+	if (typeof matchMedia !== "undefined") {
+		const media = matchMedia("(prefers-color-scheme: dark)");
+		media.addEventListener("change", () => {
+			if (themePreference() === "system") applyAppearance();
+		});
+	}
+}
