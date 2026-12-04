@@ -2,7 +2,7 @@
 
 ## State
 
-The repository builds, typechecks, and passes 163 Vitest tests plus 46 Playwright project runs (16 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari). The static production build and offline reload work. The desktop release binary compiles and launches, but installers have not been built.
+The repository builds, typechecks, and passes 163 Vitest tests plus 49 Playwright project runs (17 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari). The static production build and offline reload work. The desktop release binary compiles and launches, and the Windows NSIS installer is built; other platform installers remain.
 
 ## Exact next tasks
 
