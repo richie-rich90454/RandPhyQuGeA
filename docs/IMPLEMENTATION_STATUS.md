@@ -9,7 +9,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 | Clean-slate reconstruction | Implemented, integrated | 116 bounded deletion commits; `RESET_LOG.md`; new baseline |
 | Static build and PWA | Implemented, integrated, automated tests passing | `pnpm build`; Playwright offline reload |
 | Design system | Implemented, integrated, automated tests passing | Tokens, shell, responsive layouts, axe serious/critical clean |
-| Mathematics | Implemented, integrated, automated tests passing | 31 focused tests incl. rational, parser, algebra, calculus, limits, linear algebra |
+| Mathematics | Implemented, integrated, automated tests passing | Focused tests incl. rational, complex, interval, precision, polynomial roots, parser fuzzing, algebra, calculus, limits, linear algebra |
 | Units and uncertainty | Implemented, integrated, automated tests passing | Unit/dimension/uncertainty tests |
 | Physics solvers | Implemented, integrated, automated tests passing | Scientific tests for mechanics, rotation, oscillations, fluids |
 | AP Physics 1 curriculum | Implemented, integrated, automated tests passing | 8 units, 40 topics, 80 objectives; coverage tests |
