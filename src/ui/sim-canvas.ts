@@ -130,22 +130,33 @@ export function drawSimulation(
 			context.lineTo(padding, height * 0.75);
 			context.stroke();
 			context.strokeStyle = palette.accent;
+			context.lineWidth = 1.6;
 			context.beginPath();
-			context.moveTo(padding, y);
-			const coils = 12;
-			const span = massX - 22 - padding;
-			for (let index = 1; index < coils; index++) {
-				const x = padding + (span * index) / coils;
-				context.lineTo(x, y + (index % 2 === 0 ? -9 : 9));
+			const span = Math.max(18, massX - 22 - padding);
+			const turns = 10;
+			const samples = turns * 20;
+			for (let index = 0; index <= samples; index++) {
+				const t = index / samples;
+				const x = padding + span * t;
+				const coilY = y + Math.sin(t * turns * Math.PI * 2) * 10;
+				if (index === 0) context.moveTo(x, coilY);
+				else context.lineTo(x, coilY);
 			}
 			context.lineTo(massX - 22, y);
 			context.stroke();
+			context.strokeStyle = palette.border;
+			context.setLineDash([3, 4]);
+			context.beginPath();
+			context.moveTo(equilibriumX, y - 44);
+			context.lineTo(equilibriumX, y + 58);
+			context.stroke();
+			context.setLineDash([]);
 			context.fillStyle = palette.surface;
 			context.strokeStyle = palette.accent;
 			context.fillRect(massX - 22, y - 16, 32, 32);
 			context.strokeRect(massX - 22, y - 16, 32, 32);
 			context.fillStyle = palette.secondary;
-			context.fillText("equilibrium", equilibriumX - 30, y + 40);
+			context.fillText("equilibrium", equilibriumX + 6, y + 72);
 			context.fillText(`x = ${displacement.toFixed(2)} m`, padding, height - 10);
 			break;
 		}
