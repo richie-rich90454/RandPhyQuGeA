@@ -14,6 +14,7 @@ The static web build in `dist/` distributes the following runtime components. Ve
 | `@solidjs/web` | 2.0.4 | MIT | Copyright (c) 2016-2025 Ryan Carniato | Runtime JavaScript |
 | `@solidjs/signals`, transitive dependency of `solid-js` | 2.0.4 | MIT | Copyright (c) 2023-2025 Ryan Carniato | Reactivity runtime bundled through SolidJS |
 | Dexie | 4.4.7 | Apache License 2.0 | Copyright (c) 2014-2017 David Fahlander; see the NOTICE below | Runtime JavaScript |
+| decimal.js | 10.6.0 | MIT | Copyright (c) 2025 Michael Mclaughlin | Runtime JavaScript |
 | uPlot | 1.6.32 | MIT | Copyright (c) 2022 Leon Sorokin | Runtime JavaScript and CSS |
 | Workbox runtime, generated into `dist/workbox-*.js` | 7.4.x | MIT | Copyright 2018 Google LLC | Service-worker caching runtime |
 | `vite-plugin-pwa` | 2.0.0 | MIT | Copyright (c) 2020-PRESENT Anthony Fu (https://github.com/antfu) | Build-time plugin; generates the service worker and Workbox assets |

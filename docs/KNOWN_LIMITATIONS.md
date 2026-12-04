@@ -23,9 +23,9 @@ This file records verified limitations. It is not a claim that the list is exhau
 
 ## Mathematics
 
-- The symbolic engine covers exact rational arithmetic, polynomial expansion, simplification, differentiation, basic symbolic integration, limits, linear and quadratic equations, linear systems, and trigonometric identity reduction. General high-degree polynomial solving, advanced integration techniques, and general differential-equation solving are not implemented; unsupported requests fail explicitly.
-- Complex numbers are not yet represented in the expression graph. Complex roots of quadratics are reported as no real solution.
-- Arbitrary-precision decimal and interval arithmetic are not integrated; floating-point evaluation is used for numerical work with explicit failure checks.
+- The symbolic engine covers exact rational arithmetic, polynomial expansion, simplification, differentiation, basic symbolic integration, limits, linear and quadratic equations, linear systems, and trigonometric identity reduction. General high-degree closed-form polynomial solving, advanced symbolic integration, and general differential-equation solving are not implemented; unsupported requests fail explicitly. High-degree polynomial roots can be found numerically.
+- Complex arithmetic is implemented in a dedicated module, but the shared real-valued expression AST and evaluator do not carry complex-valued nodes. Complex roots of quadratics are reported as no real solution by the real solver.
+- Arbitrary-precision decimal evaluation and interval arithmetic are implemented as dedicated modules. Grading and default numerical evaluation still use floating-point arithmetic with explicit failure checks.
 - Equivalence is proven by symbolic simplification or expansion where possible. Otherwise bounded numerical sampling reports `undetermined`.
 
 ## Content and packages
