@@ -81,6 +81,6 @@ describe("vectors and matrices", () => {
 			[2, 0],
 			[0, 3]
 		]);
-		expect(result.values.sort()).toEqual([2, 3]);
+		expect([...result.values].sort()).toEqual([2, 3]);
 	});
 });
