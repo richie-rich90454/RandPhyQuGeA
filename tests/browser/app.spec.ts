@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 test.describe("RandPhyQuGeA static application", () => {
 	test("loads the home environment and renders navigation", async ({ page }) => {
@@ -46,8 +47,8 @@ test.describe("RandPhyQuGeA static application", () => {
 	test("opens the examination setup with a full paper structure", async ({ page }) => {
 		await page.goto("/#/examine");
 		await expect(page.locator("h1")).toContainText("AP Physics 1 examinations");
-		await expect(page.getByText("40", { exact: true }).first()).toBeVisible();
-		await expect(page.getByText("100 min").first()).toBeVisible();
+		await expect(page.getByText("42", { exact: true }).first()).toBeVisible();
+		await expect(page.getByText("95 min").first()).toBeVisible();
 	});
 
 	test("begins a full generated examination and shows timer and navigator", async ({ page }) => {
@@ -57,6 +58,51 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByText(/remaining/)).toBeVisible();
 		await expect(page.getByRole("heading", { name: /Question navigator/i })).toBeVisible();
 		await expect(page.getByRole("button", { name: /Submit examination/i })).toBeVisible();
+	});
+
+	test("submits a full examination and reports a score", async ({ page }) => {
+		await page.goto("/#/examine");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
+		await page.getByRole("button", { name: "Submit examination" }).click();
+		await page.getByRole("button", { name: "Submit and score" }).click();
+		await expect(page.getByText("Examination report")).toBeVisible({ timeout: 30000 });
+		await expect(page.getByText("Question review")).toBeVisible();
+		await expect(page.getByText(/Total points/)).toBeVisible();
+	});
+
+	test("grades a practice response and records it in the library", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page).toHaveURL(/practice\/session/);
+		await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();
+		const numeric = page.getByLabel("Your answer");
+		const symbolic = page.getByLabel("Your expression");
+		const part = page.getByLabel(/Answer for part/).first();
+		if (await numeric.count()) {
+			await numeric.fill("0");
+		} else if (await page.locator("button.choice").count()) {
+			await page.locator("button.choice").first().click();
+		} else if (await symbolic.count()) {
+			await symbolic.fill("0");
+		} else {
+			await part.fill("0");
+		}
+		await page.getByRole("button", { name: "Check answer" }).click();
+		await expect(page.locator(".feedback")).toBeVisible();
+		await page.goto("/#/library");
+		await expect(page.getByText("Recorded attempts")).toBeVisible();
+		await expect(page.getByText("Mean score")).toBeVisible();
+	});
+
+	test("has no serious accessibility violations on primary pages", async ({ page }) => {
+		for (const route of ["/", "/#/learn", "/#/practice", "/#/explore", "/#/library", "/#/settings"]) {
+			await page.goto(route);
+			await page.waitForTimeout(300);
+			const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+			const serious = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+			expect(serious.map((violation) => `${route} ${violation.id}: ${violation.nodes.map((node) => `${node.target.join(" ")} ${node.failureSummary ?? ""}`).join(" | ")}`)).toEqual([]);
+		}
 	});
 
 	test("persists appearance preference and works offline after caching", async ({ page, context }) => {
@@ -74,6 +120,12 @@ test.describe("RandPhyQuGeA static application", () => {
 		await context.setOffline(true);
 		await page.reload();
 		await expect(page.locator("h1")).toContainText("Physics from models");
+		await page.goto("/#/learn");
+		await expect(page.locator("h1")).toContainText("AP Physics 1");
+		await page.getByRole("link", { name: /Unit 1/ }).first().click();
+		await expect(page.locator("h1")).toContainText("Kinematics");
+		await page.locator("a.list-link").first().click();
+		await expect(page.locator("article.lesson h1")).toBeVisible();
 		await context.setOffline(false);
 	});
 });
