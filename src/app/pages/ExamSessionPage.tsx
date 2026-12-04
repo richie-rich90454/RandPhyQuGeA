@@ -270,8 +270,7 @@ export function ExamSessionPage(): JSX.Element {
 									{(examQuestion) => (
 										<div class="workspace-panel" style={{ gap: "20px" }}>
 											<div class="metadata-row">
-												<Badge>{examQuestion().sectionId === "mcq" ? "Multiple choice" : "Free response"}</Badge>
-												<span>{examQuestion().points} points</span>
+												<span>{examQuestion().points === 1 ? "1 point" : `${examQuestion().points} points`}</span>
 												<span>{examQuestion().question.title}</span>
 												<button
 													type="button"
@@ -346,7 +345,7 @@ export function ExamSessionPage(): JSX.Element {
 								<div class="workspace-panel">
 									<h2 class="card-title">Examination conditions</h2>
 									<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
-										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The timer continues while you move between questions. Seed: {active().instance.seed}.
+										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The timer continues while you move between questions.
 									</p>
 								</div>
 							</aside>

@@ -125,8 +125,6 @@ export function UnitPage(props: { unitId: string }): JSX.Element {
 									<dd>{lessons().length}</dd>
 									<dt>Objectives</dt>
 									<dd>{curriculum.objectives.filter((objective) => objective.topicId.startsWith(resolved().id)).length}</dd>
-									<dt>Exam weight</dt>
-									<dd>{resolved().examWeight}</dd>
 								</dl>
 							</div>
 							<div class="workspace-panel">

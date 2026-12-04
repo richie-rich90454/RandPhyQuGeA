@@ -217,8 +217,6 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 										<Show when={current().energy !== null}>
 											<div class="metadata-row">
 												<span>{currentModel().energyLabel ?? "Energy"}: {current().energy!.toFixed(4)} {currentModel().energyUnit ?? ""}</span>
-												<span>Step count: {current().stepCount}</span>
-												<span>Fixed step: {current().fixedDt} s</span>
 											</div>
 										</Show>
 									)}
@@ -236,7 +234,7 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 										series={series()}
 										xLabel="time (s)"
 										yLabel={currentModel().stateLabels.slice(0, 2).join(", ")}
-										caption={`Recorded ${currentModel().stateLabels[0] ?? "state"} and ${currentModel().stateLabels[1] ?? "state"} against time. The plot is generated from the integrator state, not from a decorative animation.`}
+										caption={`Recorded ${currentModel().stateLabels[0] ?? "state"} and ${currentModel().stateLabels[1] ?? "state"} against time.`}
 									/>
 								</Show>
 							</div>
@@ -273,10 +271,8 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 							</div>
 
 							<div class="workspace-panel">
-								<h2 class="card-title">Model integrity</h2>
+								<h2 class="card-title">Model</h2>
 								<dl class="definition-list">
-									<dt>Valid state</dt>
-									<dd>{snapshot()?.validation.valid ? "Yes" : "No"}</dd>
 									<dt>Energy</dt>
 									<dd>{typeof snapshot()?.energy === "number" ? `${snapshot()!.energy!.toFixed(3)} ${currentModel().energyUnit ?? ""}` : "Not conserved by this model"}</dd>
 									<dt>Model</dt>
