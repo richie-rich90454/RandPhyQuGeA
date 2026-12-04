@@ -10,7 +10,7 @@ import { activeProfile } from "../profile";
 import { deleteDraft, listDrafts, saveDraft, saveSavedQuestion } from "../../storage";
 import type { AuthoringDraft, SavedQuestion } from "../../storage/types";
 import { createContentPackage, exportContentPackageJson, importContentPackage } from "../../export";
-import { allLessonsIncludingImported, installImportedLessons, installedLessonIds, lessonById, removeImportedLesson } from "../../content";
+import { allLessons, allLessonsIncludingImported, installImportedLessons, installedLessonIds, lessonById, removeImportedLesson } from "../../content";
 import { downloadJson, downloadText } from "../download";
 import { parseMath } from "../../math";
 import { parseUnit } from "../../units";
@@ -220,6 +220,7 @@ export function CreatePage(): JSX.Element {
 			for (const entry of result.value.lessons) {
 				const lesson = entry as Lesson;
 				if (!lesson || typeof lesson.id !== "string" || !Array.isArray(lesson.blocks)) continue;
+				if (allLessons.some((core) => core.id === lesson.id)) continue;
 				const saved = await saveImportedLesson({
 					id: lesson.id,
 					packageId: result.value.manifest.id,

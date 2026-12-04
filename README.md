@@ -48,7 +48,7 @@ Current verification status is recorded in [docs/IMPLEMENTATION_STATUS.md](docs/
 
 ## Documentation
 
-All project documentation is under [`docs/`](docs/). Start with:
+All project documentation is under [`docs/`](docs/). See the [documentation index](docs/README.md) or start with:
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
@@ -84,7 +84,7 @@ RandPhyQuGeA is an independent open-source educational project. It is not affili
 
 Generated questions, solutions, lessons, diagrams, simulations, experiments, and assessments are project material and are provided for practice and study without a guarantee of accuracy, completeness, or fitness for any assessment. Practice percentages are not predicted AP scores. Virtual experiments do not satisfy hands-on laboratory requirements. Nothing in the application is legal, medical, financial, or professional academic advice.
 
-Third-party software and fonts are distributed under their respective licenses; see [Third-party notices](docs/THIRD_PARTY_NOTICES.md), `release/licenses.json`, and `release/sbom.cdx.json`. The application is provided under the Apache License 2.0 on an “AS IS” basis, without warranties or conditions of any kind. See [LICENSE](LICENSE) and the full [legal notices](docs/LEGAL.md).
+Third-party software and fonts are distributed under their respective licenses; see [Third-party notices](docs/THIRD_PARTY_NOTICES.md), `release/licenses.json`, and `release/sbom.cdx.json`. The application is provided under the Apache License 2.0 on an “AS IS” basis, without warranties or conditions of any kind. See [LICENSE](LICENSE) and the full [legal notices](docs/LEGAL.md). This summary is not legal advice.
 
 ## Data and privacy
 

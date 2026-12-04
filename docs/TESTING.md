@@ -46,3 +46,4 @@ pnpm test:e2e
 ## Scientific verification policy
 
 Automated tests establish invariants and regression behavior; they do not replace peer review. Each question family includes model assumptions, parameter checks, a solution verification statement, and provenance. Independent human review is required before a family is classified release-ready.
+`tests/browser/accessibility-comprehensive.spec.ts` adds 9 broad accessibility checks and `tests/browser/offline.spec.ts` exercises disconnected essential workflows; `tests/browser/performance.spec.ts` enforces normal and throttled budgets.

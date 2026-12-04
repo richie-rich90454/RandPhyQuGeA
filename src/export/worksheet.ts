@@ -123,11 +123,13 @@ h3{font-size:16px;margin:0 0 6px}
 .key-item{break-inside:avoid;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #d8dee5}
 .solution ol,.rubric ul{margin:6px 0;padding-left:22px}
 .latex{font-family:"Cambria Math",Georgia,serif}
+.legal{font-size:11px;line-height:1.45;color:var(--muted);border-top:1px solid var(--rule);margin-top:28px;padding-top:8px}
 @media print{body{padding:0}.question{break-inside:avoid}@page{margin:18mm}}
 </style>
 </head>
 <body>
 <header><h1>${escapeHtml(title)}</h1><p class="subtitle">${escapeHtml(subtitle)}</p><div class="identity"><span>Name</span><span>Date</span><span>Period</span></div></header>
+<p class="legal">Independent educational project. Not affiliated with, authorized, sponsored, or endorsed by the College Board. AP® and Advanced Placement® are registered trademarks of the College Board. No official AP examination questions are reproduced. Generated practice content may contain errors and is not predicted AP score evidence. Virtual experiments are not hands-on laboratory work.</p>
 ${body}
 ${includeAnswerKey ? answerKeyHtml(questions, showRubric) : ""}
 </body>
