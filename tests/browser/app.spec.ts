@@ -150,6 +150,22 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByText(/Package verified/)).toBeVisible({ timeout: 30000 });
 	});
 
+	test("generates, analyzes, exports, and saves a synthetic experiment", async ({ page }) => {
+		await page.goto("/#/explore/lab/constant-acceleration");
+		await page.getByRole("button", { name: "Generate synthetic dataset" }).first().click();
+		await expect(page.getByRole("heading", { name: "Analysis" })).toBeVisible();
+		await expect(page.getByText("Slope", { exact: true })).toBeVisible();
+		const downloadPromise = page.waitForEvent("download");
+		await page.getByRole("button", { name: "Export CSV" }).click();
+		const download = await downloadPromise;
+		expect(download.suggestedFilename()).toMatch(/\.csv$/);
+		await page.getByRole("button", { name: "Save to notebook" }).click();
+		await expect(page.getByText("Experiment record saved to the library.")).toBeVisible();
+		await page.goto("/#/library");
+		await page.getByRole("tab", { name: "Experiments" }).click();
+		await expect(page.getByText("Constant Acceleration on a Ramp").first()).toBeVisible();
+	});
+
 	test("persists appearance preference and works offline after caching", async ({ page, context }) => {
 		await page.goto("/#/settings");
 		await page.getByRole("radio", { name: /Dark/ }).check();
