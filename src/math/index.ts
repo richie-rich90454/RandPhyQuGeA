@@ -7,3 +7,5 @@ export * from "./calculus";
 export * from "./latex";
 export * from "./equivalence";
 export * from "./numerical";
+export * from "./limit";
+export * from "./linear";
