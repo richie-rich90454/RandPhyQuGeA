@@ -266,6 +266,16 @@ test.describe("RandPhyQuGeA static application", () => {
 		}
 	});
 
+	test("resets the dataset when switching experiments", async ({ page }) => {
+		await page.goto("/#/explore/lab/constant-acceleration");
+		await page.getByRole("button", { name: "Generate synthetic dataset" }).first().click();
+		await expect(page.getByRole("heading", { name: "Analysis" })).toBeVisible();
+		await page.goto("/#/explore/lab/hookes-law");
+		await expect(page.locator("h1")).toContainText("Hooke's Law");
+		await expect(page.getByRole("button", { name: "Generate synthetic dataset" })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Generate synthetic dataset" })).toHaveCount(1);
+	});
+
 	test("persists appearance preference and works offline after caching", async ({ page, context }) => {
 		await page.goto("/#/settings");
 		await page.getByRole("radio", { name: /Dark/ }).check();

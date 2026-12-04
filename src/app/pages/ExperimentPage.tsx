@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Callout, EmptyState } from "../../ui/Feedback";
@@ -26,6 +26,17 @@ export function ExperimentPage(props: { experimentId: string }): JSX.Element {
 	const [analysis, setAnalysis] = createSignal<ExperimentAnalysis | null>(null);
 	const [error, setError] = createSignal("");
 	const [saveMessage, setSaveMessage] = createSignal("");
+
+	createEffect(
+		() => props.experimentId,
+		() => {
+			setSeed(newSeed());
+			setDataset(null);
+			setAnalysis(null);
+			setError("");
+			setSaveMessage("");
+		}
+	);
 
 	const run = () => {
 		setError("");

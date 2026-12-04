@@ -712,6 +712,17 @@ legend {
 	margin-top: var(--space-5);
 }
 
+.lesson-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	padding-bottom: 14px;
+	border-bottom: 1px solid var(--border);
+	margin-bottom: 28px;
+}
+
 .breadcrumbs {
 	display: flex;
 	align-items: center;

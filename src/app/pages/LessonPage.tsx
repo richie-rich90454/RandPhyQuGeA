@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, Show } from "solid-js";
-import { PageHeader } from "../../ui/PageHeader";
+import { Breadcrumbs } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { LessonView } from "../../ui/LessonView";
 import { curriculum } from "../../curriculum";
@@ -19,25 +19,22 @@ export function LessonPage(props: { unitId: string; lessonId: string }): JSX.Ele
 		<Show when={lesson()} fallback={<p>Lesson not found.</p>}>
 			{(resolved) => (
 				<div class="page wide">
-					<div class="no-print">
-						<PageHeader
-							breadcrumbs={[
+					<div class="lesson-toolbar no-print">
+						<Breadcrumbs
+							items={[
 								{ label: "Learn", href: "/learn" },
 								{ label: unit()?.title ?? "Unit", href: `/learn/${props.unitId}` },
 								{ label: resolved().title }
 							]}
-							title=""
-							actions={
-								<>
-									<Button href={`/practice?unit=${props.unitId}`} variant="primary">
-										Practice
-									</Button>
-									<Button onClick={() => window.print()} variant="secondary">
-										Print lesson
-									</Button>
-								</>
-							}
 						/>
+						<div class="control-row">
+							<Button href={`/practice?unit=${props.unitId}`} variant="primary" size="sm">
+								Practice
+							</Button>
+							<Button onClick={() => window.print()} variant="secondary" size="sm">
+								Print lesson
+							</Button>
+						</div>
 					</div>
 
 					<div class="split-layout lesson-layout">
