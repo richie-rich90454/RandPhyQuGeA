@@ -7,7 +7,7 @@ export const unit2Lessons: readonly Lesson[] = [
 		title: "Systems, Free-Body Diagrams, and Interaction Pairs",
 		summary: "Choose a system, locate its center of mass, draw only the external forces acting on it, and recognize that third-law pairs always act on two different objects.",
 		readingMinutes: 20,
-		objectiveIds: ["ap1.u2.t1.o1", "ap1.u2.t2.o1", "ap1.u2.t2.o2", "ap1.u2.t3.o1", "ap1.u2.t3.o2"],
+		objectiveIds: ["ap1.u2.t1.o1", "ap1.u2.t1.o2", "ap1.u2.t2.o1", "ap1.u2.t2.o2", "ap1.u2.t3.o1", "ap1.u2.t3.o2"],
 		blocks: [
 			{ kind: "heading", level: 2, text: "A system is a choice, not a fact of nature" },
 			{ kind: "paragraph", text: "Dynamics problems begin by deciding what belongs inside the system. A block alone, a block plus a rope, and a block plus Earth are three different systems. The choice determines which forces are internal and which are external, so it must be made before writing Newton's laws." },
@@ -45,7 +45,7 @@ export const unit2Lessons: readonly Lesson[] = [
 		title: "Newton's Laws and Gravitational Force",
 		summary: "Use inertia and equilibrium to explain constant velocity, apply the second law along perpendicular axes, and extend force analysis to the inverse-square gravitational interaction.",
 		readingMinutes: 21,
-		objectiveIds: ["ap1.u2.t4.o1", "ap1.u2.t4.o2", "ap1.u2.t5.o1", "ap1.u2.t5.o2", "ap1.u2.t6.o1"],
+		objectiveIds: ["ap1.u2.t4.o1", "ap1.u2.t4.o2", "ap1.u2.t5.o1", "ap1.u2.t5.o2", "ap1.u2.t6.o1", "ap1.u2.t6.o2"],
 		blocks: [
 			{ kind: "heading", level: 2, text: "Newton's first law defines the inertial frame" },
 			{ kind: "paragraph", text: "An object at rest stays at rest, and an object moving at constant velocity keeps that velocity, when the net force on it is zero. This is not a special case of the second law with zero acceleration; it is the statement that identifies the frames in which the second law is valid. In an accelerating frame, an object can appear to accelerate without a net interaction force." },
@@ -85,7 +85,7 @@ export const unit2Lessons: readonly Lesson[] = [
 		title: "Friction, Springs, and Circular Motion",
 		summary: "Model dry friction and ideal springs as force laws, then analyze circular motion by identifying the real force that points toward the center.",
 		readingMinutes: 22,
-		objectiveIds: ["ap1.u2.t7.o1", "ap1.u2.t7.o2", "ap1.u2.t8.o1", "ap1.u2.t8.o2", "ap1.u2.t9.o1"],
+		objectiveIds: ["ap1.u2.t7.o1", "ap1.u2.t7.o2", "ap1.u2.t8.o1", "ap1.u2.t8.o2", "ap1.u2.t9.o1", "ap1.u2.t9.o2"],
 		blocks: [
 			{ kind: "heading", level: 2, text: "Static friction adjusts; kinetic friction is fixed" },
 			{ kind: "paragraph", text: "Static friction acts when two surfaces are not sliding relative to each other. Its magnitude is whatever is needed to prevent slipping, up to a maximum proportional to the normal force. Kinetic friction acts when the surfaces slide, and its magnitude is approximately constant. Both act parallel to the surface, and kinetic friction points opposite the relative sliding." },

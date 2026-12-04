@@ -90,7 +90,7 @@ describe("AP Physics 1 curriculum coverage", () => {
 			expect(unitById.has(lesson.unitId), `${lesson.id} unit`).toBe(true);
 			expect(lesson.topicIds.length).toBeGreaterThanOrEqual(1);
 			expect(lesson.objectiveIds.length).toBeGreaterThanOrEqual(2);
-			expect(lesson.objectiveIds.length).toBeLessThanOrEqual(5);
+			expect(lesson.objectiveIds.length).toBeLessThanOrEqual(6);
 			expect(lesson.blocks.length).toBeGreaterThanOrEqual(8);
 			expect(lesson.blocks.length).toBeLessThanOrEqual(14);
 			expect(lesson.readingMinutes).toBeGreaterThan(0);
