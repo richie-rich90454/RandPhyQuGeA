@@ -34,10 +34,19 @@ RandPhyQuGeA is a static client-side application. It has no application server, 
 
 Do not open a public issue containing an unpatched exploit. Report privately to the repository maintainer with reproduction steps, affected version, and impact. No zero-vulnerability claim is made.
 
+## Current audit evidence
+
+- `pnpm audit` reports zero advisories after overriding `glob` and `minimatch` to patched releases and aligning the Babel syntax plugin with Babel 8.
+- `pnpm peers check` reports no peer-dependency issues.
+- `release/sbom.cdx.json` contains a CycloneDX 1.5 inventory of 447 resolved components.
+- `release/licenses.json` maps every resolved component to its reported license.
+- `release/SHA256SUMS.txt` covers the static build and Windows installer.
+- `release/build-info.json` records version, commit, branch, and toolchain versions.
+
 ## Outstanding
 
 - Independent security review.
-- Dependency and license audit with SBOM.
-- Fuzzing of parser, unit parser, package validator, and diagram specs.
-- Explicit cancellation/time limits for expensive symbolic operations.
-- Signed release artifacts and reproducible-build verification.
+- Fuzzing of the parser, unit parser, package validator, and diagram specifications.
+- Explicit cancellation and wall-clock limits for expensive symbolic operations.
+- A trusted signing identity and signed release artifacts. The current release artifacts are inventoried and hashed but not cryptographically signed because no maintainer key is available.
+- Reproducible-build verification on a second toolchain.

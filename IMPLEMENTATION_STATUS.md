@@ -47,4 +47,4 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 3. Manual accessibility review with assistive technology.
 4. Build and test installers for macOS and Linux; Windows NSIS installer is built, the MSI bundler is pending.
 5. Performance measurements on physical low-memory devices; automated normal and 4× CPU-throttled budgets pass.
-6. Release artifacts: SBOM, signed builds, scientific and mathematical validation reports reviewed by humans.
+6. Signed builds and human-reviewed scientific/mathematical validation reports; SBOM, license inventory, dependency audit, checksums, and build metadata are generated.

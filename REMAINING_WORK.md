@@ -9,7 +9,7 @@
 - [ ] Manual assistive-technology review: screen reader, keyboard-only, reduced motion, high contrast.
 - [ ] Tauri installers for macOS and Linux; Windows NSIS installer is built, and the MSI bundler is pending.
 - [ ] Performance budgets measured on representative low-memory devices.
-- [ ] SBOM, dependency/license report, signed builds, and release verification.
+- [ ] Signed builds and independent release verification; SBOM, license inventory, audit, checksums, and build metadata are generated.
 - [ ] Scientific validation report, mathematical validation report, and curriculum coverage report approved by humans.
 
 ## Functional expansion
