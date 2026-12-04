@@ -29,7 +29,6 @@ Release qualification preparation. Core functionality and integration are comple
 ## Not complete
 
 - Human scientific review of models, families, lessons, and curriculum mappings.
-- Firefox, WebKit, mobile-device, and screen-reader acceptance.
-- Runtime installation of imported lessons into the Learn environment.
-- Tauri installers and platform packaging tests.
+- Real physical-device and assistive-technology acceptance; emulated cross-browser and mobile checks pass.
+- macOS and Linux installers, the Windows MSI, and installed-app smoke tests; the Windows NSIS installer is built.
 - Performance budgets, SBOM, signed release artifacts, and final audits.

@@ -43,7 +43,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 ## Release blockers
 
 1. Independent human review of physics models, curriculum mappings, lessons, and all question families.
-2. Full cross-browser and mobile-device acceptance testing.
+2. Real physical-device acceptance testing; emulated cross-browser and mobile checks pass.
 3. Manual accessibility review with assistive technology.
 4. Build and test installers for macOS and Linux; Windows NSIS installer is built, the MSI bundler is pending.
 5. Performance budgets measured on representative low-memory devices.
