@@ -2,6 +2,22 @@
 
 All notable changes to this project are recorded here. The project follows Conventional Commits.
 
+## Unreleased
+
+### Changed
+
+- Rebuilt the interface as a scientific editorial system with a pure-white light surface, independent graphite dark mode, vermilion accent, tighter radii, and theme-aware scientific plots.
+- Replaced the promotional homepage with a course index, a worked projectile figure, and compact study-tool panels.
+- Framed RandPhyQuGeA as a physics platform and AP Physics 1 as its first complete curriculum across the application, repository metadata, and documentation.
+- Removed the warm-paper theme; stored paper preferences now resolve to light.
+- Removed repeated status copy from the library, unit, examination, and simulation pages.
+- Added a full curriculum sequence and engineering-phase roadmap.
+
+### Fixed
+
+- Module-level icon elements were reused across the rail and page content, leaving later icons empty; icon components now create their own elements.
+- Plot backgrounds and worksheet notation now follow the shared palette and sentence-case conventions.
+
 ## 0.1.0 — 2026-12-04
 
 ### Added

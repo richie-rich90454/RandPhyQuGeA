@@ -11,7 +11,7 @@ test.describe("disconnected browser acceptance", () => {
 		await page.waitForTimeout(800);
 		await context.setOffline(true);
 		await page.reload();
-		await expect(page.locator("h1")).toContainText("Physics from models");
+		await expect(page.locator("h1")).toContainText("Motion, forces, energy, and fluids");
 
 		await page.goto("/#/learn");
 		await page.getByRole("link", { name: /Unit 1/ }).first().click();

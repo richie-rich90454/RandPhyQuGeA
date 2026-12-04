@@ -7,7 +7,7 @@ test.describe("mobile workflows", () => {
 		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 		expect(overflow).toBeLessThanOrEqual(1);
 		await page.locator(".mobile-nav").getByRole("link", { name: "Learn" }).click();
-		await expect(page.locator("h1")).toContainText("AP Physics 1");
+		await expect(page.locator("h1")).toContainText("Physics");
 		await page.locator(".mobile-nav").getByRole("link", { name: "Practice" }).click();
 		await page.getByRole("button", { name: "Start practice" }).click();
 		await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();

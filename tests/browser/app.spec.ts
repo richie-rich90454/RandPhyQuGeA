@@ -4,18 +4,19 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("RandPhyQuGeA static application", () => {
 	test("loads the home environment and renders navigation", async ({ page }) => {
 		await page.goto("/");
-		await expect(page.locator("h1")).toContainText("Physics from models");
-		await expect(page.getByRole("link", { name: "Learn", exact: true })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Practice", exact: true })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Examine", exact: true })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Library", exact: true })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Create", exact: true })).toBeVisible();
+		await expect(page.locator("h1")).toContainText("Motion, forces, energy, and fluids");
+		const navigation = page.getByRole("complementary", { name: "Primary navigation" });
+		await expect(navigation.getByRole("link", { name: "Learn", exact: true })).toBeVisible();
+		await expect(navigation.getByRole("link", { name: "Practice", exact: true })).toBeVisible();
+		await expect(navigation.getByRole("link", { name: "Examine", exact: true })).toBeVisible();
+		await expect(navigation.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+		await expect(navigation.getByRole("link", { name: "Library", exact: true })).toBeVisible();
+		await expect(navigation.getByRole("link", { name: "Create", exact: true })).toBeVisible();
 	});
 
 	test("reads a curriculum unit and lesson with typeset mathematics", async ({ page }) => {
 		await page.goto("/#/learn");
-		await expect(page.locator("h1")).toContainText("AP Physics 1");
+		await expect(page.locator("h1")).toContainText("Physics");
 		await page.getByRole("link", { name: /Unit 1/ }).first().click();
 		await expect(page.locator("h1")).toContainText("Kinematics");
 		await page.locator("a.list-link").first().click();
@@ -46,7 +47,7 @@ test.describe("RandPhyQuGeA static application", () => {
 
 	test("opens the examination setup with a full paper structure", async ({ page }) => {
 		await page.goto("/#/examine");
-		await expect(page.locator("h1")).toContainText("AP Physics 1 examinations");
+		await expect(page.locator("h1")).toContainText("Examinations");
 		await expect(page.getByText("42", { exact: true }).first()).toBeVisible();
 		await expect(page.getByText("95 min").first()).toBeVisible();
 	});
@@ -208,9 +209,9 @@ test.describe("RandPhyQuGeA static application", () => {
 		await page.waitForTimeout(800);
 		await context.setOffline(true);
 		await page.reload();
-		await expect(page.locator("h1")).toContainText("Physics from models");
+		await expect(page.locator("h1")).toContainText("Motion, forces, energy, and fluids");
 		await page.goto("/#/learn");
-		await expect(page.locator("h1")).toContainText("AP Physics 1");
+		await expect(page.locator("h1")).toContainText("Physics");
 		await page.getByRole("link", { name: /Unit 1/ }).first().click();
 		await expect(page.locator("h1")).toContainText("Kinematics");
 		await page.locator("a.list-link").first().click();

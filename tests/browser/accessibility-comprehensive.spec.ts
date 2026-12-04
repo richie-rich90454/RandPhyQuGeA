@@ -48,10 +48,10 @@ test.describe("comprehensive accessibility", () => {
 		test.setTimeout(240000);
 		const issues: string[] = [];
 		await page.goto("/");
-		await expect(page.locator("h1")).toContainText("Physics from models");
+		await expect(page.locator("h1")).toContainText("Motion, forces, energy, and fluids");
 		await audit(page, "home /", issues);
 		await page.goto("/#/learn");
-		await expect(page.locator("h1")).toContainText("AP Physics 1");
+		await expect(page.locator("h1")).toContainText("Physics");
 		await audit(page, "curriculum /#/learn", issues);
 		await page.goto("/#/learn/ap1.u1/ap1.u1.l1");
 		await expect(page.locator("article.lesson h1")).toBeVisible();
@@ -64,7 +64,7 @@ test.describe("comprehensive accessibility", () => {
 		await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();
 		await audit(page, "practice session /#/practice/session", issues);
 		await page.goto("/#/examine");
-		await expect(page.locator("h1")).toContainText("AP Physics 1 examinations");
+		await expect(page.locator("h1")).toContainText("Examinations");
 		await audit(page, "examine setup /#/examine", issues);
 		await page.getByRole("button", { name: "Begin examination" }).click();
 		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
@@ -110,7 +110,7 @@ test.describe("comprehensive accessibility", () => {
 		await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 		await page.keyboard.press("Enter");
 		await expect(page.locator("#main-content")).toBeFocused();
-		await expect(page.locator("h1")).toContainText("Physics from models");
+		await expect(page.locator("h1")).toContainText("Motion, forces, energy, and fluids");
 	});
 	test("Ctrl+K opens the command palette and Escape closes it", async ({ page }) => {
 		await page.goto("/");
@@ -184,10 +184,10 @@ test.describe("comprehensive accessibility", () => {
 		await page.getByRole("radio", { name: /Dark/ }).check();
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 		await page.goto("/");
-		await expect(page.locator("h1")).toContainText("Physics from models");
+		await expect(page.locator("h1")).toContainText("Motion, forces, energy, and fluids");
 		await audit(page, "dark home /", issues);
 		await page.goto("/#/learn");
-		await expect(page.locator("h1")).toContainText("AP Physics 1");
+		await expect(page.locator("h1")).toContainText("Physics");
 		await audit(page, "dark curriculum /#/learn", issues);
 		await page.goto("/#/settings");
 		await page.getByRole("radio", { name: /Light/ }).check();
