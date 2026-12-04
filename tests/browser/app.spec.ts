@@ -109,6 +109,12 @@ test.describe("RandPhyQuGeA static application", () => {
 		const darkResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
 		const darkSerious = darkResults.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
 		expect(darkSerious.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
+		await page.goto("/#/settings");
+		await page.getByRole("checkbox", { name: /High contrast/ }).check();
+		await page.goto("/#/learn");
+		const contrastResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+		const contrastSerious = contrastResults.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+		expect(contrastSerious.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
 	});
 
 	test("validates and saves an authoring draft and exports a profile backup", async ({ page }) => {
