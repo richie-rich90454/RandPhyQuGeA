@@ -9,3 +9,7 @@ export * from "./equivalence";
 export * from "./numerical";
 export * from "./limit";
 export * from "./linear";
+export * from "./complex";
+export * from "./interval";
+export * from "./polynomial";
+export * from "./precision";
