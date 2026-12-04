@@ -65,8 +65,7 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 	};
 
 	const toggleChoice = (id: string) => {
-		const answer = props.question.answer;
-		if (answer.type === "choice") {
+		if (props.question.format === "multiple-choice") {
 			setSelected([id]);
 			return;
 		}
@@ -74,6 +73,13 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 	};
 
 	const isSelected = (id: string) => selected().includes(id);
+
+	const hasAnswer = () => {
+		const answer = props.question.answer;
+		if (answer.type === "choice") return selected().length > 0;
+		if (answer.type === "free-response") return Object.values(partTexts()).some((value) => value.trim().length > 0);
+		return text().trim().length > 0;
+	};
 
 	return (
 		<div style={{ display: "flex", "flex-direction": "column", gap: "24px" }}>
@@ -216,7 +222,7 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 										}
 									>
 										<textarea
-											class="input"
+											class="textarea"
 											rows={3}
 											aria-label={`Reasoning for part ${String.fromCharCode(97 + index())}`}
 											placeholder="Write your reasoning. This part is reviewed against the rubric and is not graded automatically."
@@ -242,7 +248,7 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 					type="button"
 					class="btn btn-primary"
 					onClick={submit}
-					disabled={props.disabled || (props.question.answer.type !== "choice" && props.question.answer.type !== "free-response" && !text().trim())}
+					disabled={props.disabled || !hasAnswer()}
 				>
 					{props.submitLabel ?? "Check answer"}
 				</button>

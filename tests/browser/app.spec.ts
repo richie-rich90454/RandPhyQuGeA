@@ -195,6 +195,77 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByText("Constant Acceleration on a Ramp").first()).toBeVisible();
 	});
 
+	test("selects and grades a multiple-choice problem", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByLabel("Multiple choice", { exact: true }).check();
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page).toHaveURL(/practice\/session/);
+		const choice = page.locator("button.choice").first();
+		await expect(choice).toBeVisible();
+		await choice.click();
+		await expect(choice).toHaveAttribute("aria-checked", "true");
+		await expect
+			.poll(() => choice.evaluate((node) => getComputedStyle(node).backgroundColor))
+			.not.toBe("rgb(255, 255, 255)");
+		const check = page.getByRole("button", { name: "Check answer" });
+		await expect(check).toBeEnabled();
+		await check.click();
+		await expect(page.locator(".feedback")).toBeVisible();
+	});
+
+	test("selects and grades a multi-select problem", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByLabel("Multi-select", { exact: true }).check();
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page).toHaveURL(/practice\/session/);
+		const choices = page.locator("button.choice");
+		await expect(choices.first()).toBeVisible();
+		await choices.nth(0).click();
+		await choices.nth(1).click();
+		await expect(choices.nth(0)).toHaveAttribute("aria-checked", "true");
+		await expect(choices.nth(1)).toHaveAttribute("aria-checked", "true");
+		await page.getByRole("button", { name: "Check answer" }).click();
+		await expect(page.locator(".feedback")).toBeVisible();
+	});
+
+	test("saves a free-response part and restores it after navigation", async ({ page }) => {
+		await page.goto("/#/examine");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/);
+		await page.getByRole("button", { name: /^Question 46/ }).click();
+		const panel = page.locator(".workspace-panel").first();
+		const firstPart = panel.locator("input.input").first();
+		await expect(firstPart).toBeVisible();
+		await firstPart.fill("9.8");
+		await page.getByRole("button", { name: "Save answer" }).click();
+		await page.getByRole("button", { name: /^Question 45/ }).click();
+		await page.getByRole("button", { name: /^Question 46/ }).click();
+		await expect(panel.locator("input.input").first()).toHaveValue("9.8");
+	});
+
+	test("runs every simulation model and draws to the canvas", async ({ page }) => {
+		const models = ["projectile", "incline", "spring-oscillator", "pendulum", "circular-motion", "spin", "fluid-column"];
+		for (const model of models) {
+			await page.goto(`/#/explore/sim/${model}`);
+			await expect(page.locator("h1")).toBeVisible();
+			await page.getByRole("button", { name: /Run/ }).click();
+			await page.waitForTimeout(500);
+			const painted = await page.locator("canvas").first().evaluate((element) => {
+				const canvas = element as HTMLCanvasElement;
+				const context = canvas.getContext("2d");
+				if (!context) return 0;
+				const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+				let count = 0;
+				for (let index = 3; index < data.length; index += 4) {
+					if (data[index] !== 0) count++;
+				}
+				return count;
+			});
+			expect(painted).toBeGreaterThan(100);
+			await page.getByRole("button", { name: "Reset" }).click();
+		}
+	});
+
 	test("persists appearance preference and works offline after caching", async ({ page, context }) => {
 		await page.goto("/#/settings");
 		await page.getByRole("radio", { name: /Dark/ }).check();
