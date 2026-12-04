@@ -2,6 +2,8 @@
 
 Status vocabulary: Not started, In design, Implemented, Integrated, Automated tests passing, Scientifically verified (automated checks only), Independently reviewed, Release-ready.
 
+RandPhyQuGeA is a physics learning and exploration environment. AP Physics 1 is the first complete curriculum, not the boundary of the product. Later curricula in [ROADMAP.md](ROADMAP.md) are planned and are not claimed as implemented.
+
 No subsystem is marked Independently reviewed or Release-ready. That judgment requires human scientific, mathematical, and educational review, which has not occurred.
 
 | Area | Status | Evidence |

@@ -76,7 +76,7 @@ Active practice sessions are stored in the settings table under a profile-scoped
 
 ## Design system
 
-Scientific Editorial Minimalism governs the interface: Noto Sans throughout, KaTeX only for mathematics, restrained navy and academic-blue accents, thin rules, limited elevation, and no decorative elements. CSS custom properties define light, dark, warm-paper, and high-contrast palettes. Colors are never the sole carrier of meaning.
+Scientific Editorial Minimalism governs the interface: Noto Sans throughout, KaTeX only for mathematics, a pure-white light surface, graphite type, a restrained vermilion accent, thin rules, limited elevation, and no decorative elements. CSS custom properties define light, dark, and high-contrast palettes; dark mode is designed independently rather than inverted. Colors are never the sole carrier of meaning.
 
 ## Testing boundaries
 

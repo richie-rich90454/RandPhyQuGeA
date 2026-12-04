@@ -1,6 +1,6 @@
 # RandPhyQuGeA
 
-**A free, open-source, offline AP Physics 1 learning environment.** RandPhyQuGeA (Random Physics Question Generator) combines an algebra-based physics textbook, a procedural question generator, mathematical grading, full-length exam practice, interactive simulations, and synthetic laboratory investigations in one static web application. No account, backend, telemetry, or mandatory AI service is required.
+**An offline, open-source physics learning environment.** RandPhyQuGeA (Random Physics Question Generator) combines a digital textbook, a procedural question generator, mathematical grading, examination practice, interactive simulations, and synthetic laboratory investigations in one static web application. The first complete curriculum is AP Physics 1: Algebra-Based; the scientific core and content model are designed to support additional curricula. No account, backend, telemetry, or mandatory AI service is required.
 
 [![CI](https://github.com/richie-rich90454/RandPhyQuGeA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/richie-rich90454/RandPhyQuGeA/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
@@ -11,24 +11,14 @@
 
 [**Live demo**](https://richie-rich90454.github.io/RandPhyQuGeA/) · [Documentation](docs/README.md) · [Releases](https://github.com/richie-rich90454/RandPhyQuGeA/releases) · [Report an issue](https://github.com/richie-rich90454/RandPhyQuGeA/issues)
 
-![RandPhyQuGeA: physics from models, not memorized answers](docs/assets/social-preview.png)
+![RandPhyQuGeA: an offline physics learning environment](docs/assets/social-preview.png)
 
-## Why RandPhyQuGeA?
-
-Most physics practice is a fixed question bank. RandPhyQuGeA generates each problem from a physical model, records the seed and parameters, and checks the answer against the same model. The result is reproducible practice with worked solutions, not a static answer key.
-
-- **Actually offline.** The production build is a static site with a Workbox service worker. After the first visit, the textbook, question engine, simulations, and stored progress work without a network.
-- **No account and no cloud.** Profiles, attempts, saved questions, notebooks, and experiments live in IndexedDB on your device. Backup is an explicit JSON export.
-- **More than multiple choice.** Numeric, symbolic, multi-select, and multi-part free-response questions use units, dimensional analysis, uncertainty, algebraic equivalence, and rubric-based review.
-- **One scientific core.** The textbook, generator, simulations, experiments, and exams share the same typed physics models, units, and mathematics.
-- **Open and inspectable.** Every generated question carries provenance, assumptions, a solution graph, misconceptions, and validation findings.
-
-## What is inside
+## What the application contains
 
 | Environment | What it provides |
 |---|---|
-| **Learn** | 24 AP Physics 1 lessons across 8 units, with definitions, derivations, worked examples, diagrams, equations, and misconception notes |
-| **Practice** | 38 seeded question families covering every topic, with hints, worked solutions, units-aware grading, and reproducible seeds |
+| **Learn** | The complete first curriculum: 24 lessons across 8 units, with definitions, derivations, worked examples, diagrams, equations, and misconception notes |
+| **Practice** | 38 seeded question families covering every topic in the current curriculum, with hints, worked solutions, units-aware grading, and reproducible seeds |
 | **Examine** | AP Physics 1 blueprint practice: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, equally weighted; plus mixed, unit, and custom papers |
 | **Explore** | 7 interactive simulation models with RK4 integration and 6 synthetic experiments with instrument resolution, seeded noise, regression, uncertainty, and CSV export |
 | **Library** | Local profiles, mastery evidence, recommendations, spaced review, saved questions, collections, notebooks, experiment records, and backup/restore |
@@ -36,20 +26,24 @@ Most physics practice is a fixed question bank. RandPhyQuGeA generates each prob
 
 Additional capabilities:
 
-- 8 units, 40 topics, 80 project-authored learning objectives, 73 equations, and 39 misconceptions mapped to the AP Physics 1 course framework.
+- The first curriculum covers 8 units, 40 topics, 80 project-authored learning objectives, 73 equations, and 39 misconceptions mapped to the AP Physics 1 course framework.
 - A typed expression engine with exact rationals, complex and interval arithmetic, arbitrary-precision evaluation, safe parsing, simplification, calculus, linear algebra, polynomial roots, and LaTeX output.
 - An installable PWA with responsive layouts, keyboard navigation, reduced-motion support, high-contrast themes, and self-hosted KaTeX.
 - A Tauri 2 desktop shell for Windows and Linux that shares the same web build.
+
+## How generated problems work
+
+Most physics practice is a fixed question bank. RandPhyQuGeA generates each problem from a physical model, records the seed, family, and parameters, and checks the answer against the same model. A fixed seed reproduces the same problem and solution. Numeric, symbolic, multi-select, and multi-part free-response questions use units, dimensional analysis, uncertainty, algebraic equivalence, and rubric-based review. Every generated question carries provenance, assumptions, a solution graph, misconceptions, and validation findings.
 
 ## Screenshots
 
 | Learn and practice | Simulations and experiments |
 |---|---|
-| ![AP Physics 1 practice question with multiple-choice answers, hints, and a worked solution](docs/assets/practice.png) | ![Projectile motion simulation with a trajectory plot and parameter controls](docs/assets/simulation.png) |
+| ![AP Physics 1 practice question with a numerical response, a progressive hint, and model context](docs/assets/practice.png) | ![Projectile motion simulation with a trajectory plot and parameter controls](docs/assets/simulation.png) |
 
 | Home | Examination practice |
 |---|---|
-| ![RandPhyQuGeA home page with Learn, Practice, Examine, and Explore environments](docs/assets/home.png) | ![AP Physics 1 exam setup with multiple-choice and free-response sections](docs/assets/exam.png) |
+| ![RandPhyQuGeA home page with the course contents and study tools](docs/assets/home.png) | ![AP Physics 1 exam setup with multiple-choice and free-response sections](docs/assets/exam.png) |
 
 Screenshots are from the production build. The interface uses the first-party design system described in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
@@ -81,9 +75,11 @@ pnpm tauri:dev
 pnpm tauri:build
 ```
 
-## AP Physics 1 coverage
+## Curriculum
 
-The curriculum follows the eight-unit structure of the College Board AP Physics 1: Algebra-Based Course and Exam Description effective Fall 2024:
+The curriculum model separates universal physical concepts from the framework that presents them. A curriculum supplies objectives, depth, mathematical requirements, representations, prerequisites, exclusions, and assessment expectations; the underlying models, mathematics, and units remain shared.
+
+The first complete curriculum is AP Physics 1: Algebra-Based, following the eight-unit structure of the College Board Course and Exam Description effective Fall 2024:
 
 1. Kinematics
 2. Force and Translational Dynamics
@@ -96,7 +92,27 @@ The curriculum follows the eight-unit structure of the College Board AP Physics 
 
 Objective wording and identifiers are project-authored and mapped to topics. They are not official College Board objective identifiers. See [docs/AP_PHYSICS_1.md](docs/AP_PHYSICS_1.md) and [docs/CURRICULUM.md](docs/CURRICULUM.md).
 
-## How it works
+### Planned curricula
+
+The current release includes the AP Physics 1 curriculum. The planned sequence is:
+
+1. AP Physics 2
+2. AP Physics C: Mechanics
+3. AP Physics C: Electricity and Magnetism
+4. Middle-school physics
+5. High-school honors physics
+6. University introductory physics
+7. Advanced classical mechanics
+8. Advanced electromagnetism
+9. Thermodynamics and statistical mechanics
+10. Quantum mechanics
+11. Relativity and gravitation
+12. Advanced mathematical physics
+13. Research-level physics
+
+Each curriculum must reuse the scientific core, carry a versioned curriculum package, provide complete coverage evidence, and pass the same scientific, accessibility, platform, and review gates before it is advertised. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Architecture
 
 ```text
 SolidJS 2 + Vite 8 + strict TypeScript
@@ -159,8 +175,10 @@ All project documentation lives in [`docs/`](docs/). Start with the [documentati
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Roadmap](docs/ROADMAP.md)
 - [Testing](docs/TESTING.md)
-- [Curriculum](docs/CURRICULUM.md)
+- [Curriculum architecture](docs/CURRICULUM.md)
+- [AP Physics 1 coverage](docs/AP_PHYSICS_1.md)
 - [Physics engine](docs/PHYSICS_ENGINE.md)
 - [Question generation](docs/GENERATION.md)
 - [Simulations](docs/SIMULATION.md) and [experiments](docs/EXPERIMENTS.md)
