@@ -1112,6 +1112,28 @@ legend {
 	display: none;
 }
 
+.site-footer {
+	border-top: 1px solid var(--border);
+	padding: var(--space-4) var(--content-pad) var(--space-6);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3);
+	color: var(--text-secondary);
+	font-size: var(--text-xs);
+	line-height: 1.6;
+}
+
+.site-footer p {
+	max-width: 64rem;
+	margin: 0;
+}
+
+.site-footer a {
+	flex: none;
+}
+
 .skip-link {
 	z-index: 200;
 }

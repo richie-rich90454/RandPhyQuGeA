@@ -149,6 +149,12 @@ export function AppShell(props: AppShellProps): JSX.Element {
 				<main class="main-content" id="main-content" tabindex="-1">
 					{props.children}
 				</main>
+				<footer class="site-footer no-print">
+					<p>
+						Independent educational project. Not affiliated with or endorsed by the College Board. AP® is a registered trademark of the College Board. Generated content is for practice and may contain errors.
+					</p>
+					<a href={linkTo("/legal")}>Legal notices</a>
+				</footer>
 				<nav class="mobile-nav" aria-label="Primary navigation">
 					<For each={primaryNavigation}>
 						{(item) => (

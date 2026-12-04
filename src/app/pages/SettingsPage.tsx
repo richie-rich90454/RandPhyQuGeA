@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
+import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Dialog";
 import {
 	highContrast,
@@ -172,6 +173,9 @@ export function SettingsPage(): JSX.Element {
 				<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.6" }}>
 					This application is an independent educational environment. It does not reproduce or claim affiliation with the College Board's examination delivery software.
 				</p>
+				<Button href="/legal" variant="ghost" size="sm">
+					Read the legal and trademark notices
+				</Button>
 			</section>
 		</div>
 	);

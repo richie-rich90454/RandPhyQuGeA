@@ -4,8 +4,7 @@ import { AppShell } from "./AppShell";
 import { currentRoute } from "./router";
 import type { Command } from "./CommandPalette";
 import { HomePage } from "./pages/HomePage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { LearnPage } from "./pages/LearnPage";
+import { NotFoundPage } from "./pages/NotFoundPage";import { LearnPage } from "./pages/LearnPage";
 import { UnitPage } from "./pages/UnitPage";
 import { LessonPage } from "./pages/LessonPage";
 import { PracticePage } from "./pages/PracticePage";
@@ -19,6 +18,7 @@ import { ExaminePage } from "./pages/ExaminePage";
 import { ExamSessionPage } from "./pages/ExamSessionPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { CreatePage } from "./pages/CreatePage";
+import { LegalPage } from "./pages/LegalPage";
 import { applyAppearance, highContrast, reducedMotion, themePreference } from "./theme";
 import { initializeProfile, profileDisplayName, activeProfile } from "./profile";
 import { restorePracticeSession } from "./practice";
@@ -113,6 +113,9 @@ export function App(): JSX.Element {
 				</Match>
 				<Match when={section() === "settings"}>
 					<SettingsPage />
+				</Match>
+				<Match when={section() === "legal"}>
+					<LegalPage />
 				</Match>
 			</Switch>
 		</AppShell>
