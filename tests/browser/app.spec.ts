@@ -21,6 +21,7 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.locator("h1")).toContainText("Kinematics");
 		await page.locator("a.list-link").first().click();
 		await expect(page.locator("article.lesson h1")).toBeVisible();
+		await expect(page.locator("h1")).toHaveCount(1);
 		await expect(page.locator(".katex").first()).toBeVisible();
 		await expect(page.getByRole("link", { name: "Practice" }).first()).toBeVisible();
 	});
