@@ -25,7 +25,7 @@
 ## Quality
 
 - [ ] Expand browser tests to cover backup restore, package import, authoring, collections, and resume after reload.
-- [ ] Add IndexedDB integration tests with a real or fake-indexeddb adapter.
+- [ ] 
 - [ ] Add fuzz tests for the parser, unit parser, package validator, and generated content.
 - [ ] Add screenshot and visual regression tests at desktop, tablet, and phone widths.
 - [ ] Measure and document generation, grading, simulation, and search performance.

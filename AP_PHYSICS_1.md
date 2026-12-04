@@ -25,7 +25,7 @@ Objective statements and identifiers in this repository are authored for the pro
 | 8 Fluids | 4 | 8 | 3 | 5 |
 | **Total** | **40** | **80** | **24** | **38** |
 
-Counts include families whose primary topic spans units. Automated tests verify that every topic has at least one lesson and one family, and every objective has at least one lesson.
+Counts include families whose primary topic spans units. Automated tests verify that every topic has at least one lesson and one family, every objective has at least one lesson and one declared family mapping.
 
 ## Examination blueprints
 
