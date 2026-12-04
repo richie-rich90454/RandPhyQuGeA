@@ -96,7 +96,7 @@ test.describe("RandPhyQuGeA static application", () => {
 	});
 
 	test("has no serious accessibility violations on primary pages", async ({ page }) => {
-		for (const route of ["/", "/#/learn", "/#/practice", "/#/explore", "/#/library", "/#/settings"]) {
+		for (const route of ["/", "/#/learn", "/#/learn/ap1.u1/ap1.u1.l1", "/#/practice", "/#/explore", "/#/library", "/#/settings"]) {
 			await page.goto(route);
 			await page.waitForTimeout(300);
 			const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
