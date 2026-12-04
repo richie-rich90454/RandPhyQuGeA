@@ -25,7 +25,6 @@
 ## Quality
 
 - [ ] Expand browser tests to cover backup restore, package import, authoring, collections, and resume after reload.
-- [ ] 
 - [x] Property-based fuzz tests for the parser, unit parser, package validator, and question validator.
 - [ ] Add screenshot and visual regression tests at desktop, tablet, and phone widths.
 - [ ] Measure and document generation, grading, simulation, and search performance.
