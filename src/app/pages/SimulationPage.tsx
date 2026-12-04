@@ -76,6 +76,18 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 	createEffect(
 		() => true,
 		() => {
+			if (!canvas || typeof ResizeObserver === "undefined") return;
+			const observer = new ResizeObserver(() => {
+				if (canvas && model() && snapshot()) drawSimulation(canvas, model()!, snapshot()!, trail());
+			});
+			observer.observe(canvas);
+			onCleanup(() => observer.disconnect());
+		}
+	);
+
+	createEffect(
+		() => true,
+		() => {
 			let frame = 0;
 			let last = performance.now();
 			const loop = (now: number) => {
@@ -160,6 +172,7 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 											.map((observable) => `${observable.label} ${observable.value.toFixed(observable.digits)} ${observable.unit}`)
 											.join(", ")}`}
 									/>
+									<span class="sim-time">{snapshot()?.time.toFixed(2) ?? "0.00"} s</span>
 								</div>
 								<div style={{ padding: "12px", display: "flex", "flex-wrap": "wrap", gap: "8px", "align-items": "center" }}>
 									<Button onClick={toggleRun} variant="primary" size="sm" disabled={Boolean(snapshot()?.event)}>
@@ -185,7 +198,6 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 										/>
 										<span class="slider-value">{speed().toFixed(1)}×</span>
 									</label>
-									<span class="badge">{snapshot()?.time.toFixed(2) ?? "0.00"} s</span>
 								</div>
 							</div>
 

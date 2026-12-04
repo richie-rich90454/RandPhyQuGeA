@@ -53,16 +53,26 @@ export function drawSimulation(
 	switch (model.id) {
 		case "projectile": {
 			const x = state[0] ?? 0;
-			const y = state[1] ?? 0;
-			const maxX = Math.max(10, x, ...trail.map((point) => point[0]));
-			const maxY = Math.max(10, y, ...trail.map((point) => point[1]));
+			const y = Math.max(0, state[1] ?? 0);
+			const visibleTrail = trail.filter((point) => point[1] >= 0);
+			const parameter = (id: string, fallback: number) => model.parameters.find((entry) => entry.id === id)?.value ?? fallback;
+			const speed = parameter("speed", 20);
+			const angle = parameter("angleDeg", 45) * (Math.PI / 180);
+			const launchHeight = parameter("height", 0);
+			const gravity = parameter("gravity", 9.8);
+			const verticalSpeed = speed * Math.sin(angle);
+			const apex = launchHeight + (verticalSpeed * verticalSpeed) / (2 * gravity);
+			const flight = (verticalSpeed + Math.sqrt(verticalSpeed * verticalSpeed + 2 * gravity * launchHeight)) / gravity;
+			const range = speed * Math.cos(angle) * flight;
+			const maxX = Math.max(10, range * 1.12, x * 1.04);
+			const maxY = Math.max(10, apex * 1.18, y * 1.04);
 			const toX = (value: number) => padding + (value / maxX) * (width - 2 * padding);
-			const toY = (value: number) => height - padding - (value / maxY) * (height - 2 * padding);
+			const toY = (value: number) => height - padding - (Math.max(0, value) / maxY) * (height - 2 * padding);
 			drawAxes("x (m)", "y (m)");
 			context.strokeStyle = palette.accent;
 			context.lineWidth = 1.6;
 			context.beginPath();
-			trail.forEach((point, index) => {
+			visibleTrail.forEach((point, index) => {
 				if (index === 0) context.moveTo(toX(point[0]), toY(point[1]));
 				else context.lineTo(toX(point[0]), toY(point[1]));
 			});
@@ -75,7 +85,7 @@ export function drawSimulation(
 		}
 		case "incline": {
 			const angle = ((model.parameters.find((parameter) => parameter.id === "angleDeg")?.value ?? 25) * Math.PI) / 180;
-			const base = width * 0.72;
+			const base = Math.min(width * 0.72, (height - 2 * padding) / Math.max(0.03, Math.tan(angle)));
 			const rise = Math.tan(angle) * base;
 			const originX = padding;
 			const originY = height - padding;
@@ -104,7 +114,13 @@ export function drawSimulation(
 		}
 		case "spring-oscillator": {
 			const displacement = state[0] ?? 0;
-			const scale = Math.min(80, (width * 0.4) / Math.max(0.5, Math.abs(displacement) || 1));
+			const parameter = (id: string, fallback: number) => model.parameters.find((entry) => entry.id === id)?.value ?? fallback;
+			const stiffness = parameter("stiffness", 4);
+			const mass = parameter("mass", 1);
+			const initialPosition = parameter("initialPosition", 1);
+			const initialVelocity = parameter("initialVelocity", 0);
+			const amplitude = Math.max(0.05, Math.abs(initialPosition), Math.abs(initialVelocity) / Math.sqrt(stiffness / mass));
+			const scale = Math.min(70, (width * 0.35) / amplitude);
 			const equilibriumX = width * 0.55;
 			const massX = equilibriumX + displacement * scale;
 			const y = height / 2;
