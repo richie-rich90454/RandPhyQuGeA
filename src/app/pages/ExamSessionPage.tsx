@@ -1,0 +1,395 @@
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { PageHeader } from "../../ui/PageHeader";
+import { Button } from "../../ui/Button";
+import { Badge, Callout, EmptyState, ProgressBar } from "../../ui/Feedback";
+import { Dialog } from "../../ui/Dialog";
+import { QuestionView } from "../../ui/QuestionView";
+import { RichText, TeX } from "../../ui/TeX";
+import { formatDuration, formatPercent } from "../format";
+import {
+	advanceExamTimer,
+	answerExamQuestion,
+	clearExam,
+	examError,
+	examSaving,
+	examSession,
+	finishExam,
+	jumpToQuestion,
+	moveExam,
+	toggleExamFlag
+} from "../exam-session";
+import { buildReviewData } from "../../assessment";
+import { navigate } from "../router";
+
+export function ExamSessionPage(): JSX.Element {
+	const [showReference, setShowReference] = createSignal(false);
+	const [confirmSubmit, setConfirmSubmit] = createSignal(false);
+	const [savedNotice, setSavedNotice] = createSignal("");
+
+	const session = examSession;
+	const attempt = createMemo(() => session()?.attempt);
+	const submitted = createMemo(() => attempt()?.status === "submitted");
+	const current = createMemo(() => {
+		const active = session();
+		if (!active) return null;
+		const index = Math.min(active.attempt.currentIndex, active.instance.questions.length - 1);
+		return active.instance.questions[index] ?? null;
+	});
+	const review = createMemo(() => {
+		const active = session();
+		if (!active || !active.attempt.result) return [];
+		return buildReviewData(active.instance, active.attempt, active.attempt.result);
+	});
+
+	createEffect(
+		() => attempt()?.status,
+		(status) => {
+			if (status !== "in-progress") return;
+			const interval = setInterval(() => {
+				advanceExamTimer(1);
+				const active = examSession();
+				if (active && active.attempt.remainingSeconds <= 0 && active.attempt.status === "in-progress") {
+					void finishExam();
+				}
+			}, 1000);
+			onCleanup(() => clearInterval(interval));
+		}
+	);
+
+	createEffect(
+		() => current()?.question.id,
+		() => {
+			setSavedNotice("");
+		}
+	);
+
+	const remaining = createMemo(() => {
+		const active = session();
+		return active ? active.attempt.remainingSeconds : 0;
+	});
+
+	const sectionLabel = (sectionId: string) => {
+		if (sectionId === "mcq") return "Section I: Multiple Choice";
+		if (sectionId === "frq") return "Section II: Free Response";
+		return sectionId;
+	};
+
+	return (
+		<>
+		<Show
+			when={session()}
+			fallback={
+				<div class="page narrow">
+					<EmptyState action={<Button href="/examine" variant="primary">Choose an examination</Button>}>
+						No examination session is active.
+					</EmptyState>
+				</div>
+			}
+		>
+			{(active) => (
+				<Show
+					when={!submitted()}
+					fallback={
+						<div class="page">
+							<PageHeader
+								eyebrow="Examination report"
+								title={active().instance.title}
+								lede={`${active().attempt.result?.totalScore ?? 0} of ${active().attempt.result?.maximumScore ?? active().instance.totalPoints} points (${formatPercent(active().attempt.result?.percentage ?? 0, 1)}). ${examSaving() ? "Saving attempt records." : ""}`}
+								actions={
+									<>
+										<Button
+											onClick={() => {
+												clearExam();
+												navigate("/examine");
+											}}
+											variant="primary"
+										>
+											New examination
+										</Button>
+										<Button onClick={() => window.print()} variant="secondary">
+											Print report
+										</Button>
+									</>
+								}
+							/>
+
+							<Show when={examError()}>
+								<p role="alert" style={{ color: "var(--danger)" }}>{examError()}</p>
+							</Show>
+
+							<div class="stat-row">
+								<div class="stat">
+									<div class="stat-value">{active().attempt.result?.totalScore ?? 0}</div>
+									<div class="stat-label">Total points</div>
+								</div>
+								<div class="stat">
+									<div class="stat-value">{formatPercent(active().attempt.result?.percentage ?? 0, 1)}</div>
+									<div class="stat-label">Overall</div>
+								</div>
+								<For each={active().attempt.result?.sectionScores ?? []}>
+									{(section) => (
+										<div class="stat">
+											<div class="stat-value">{section.score}/{section.maximum}</div>
+											<div class="stat-label">{sectionLabel(section.sectionId)}</div>
+										</div>
+									)}
+								</For>
+							</div>
+
+							<Callout tone="note" title="Score interpretation">
+								This is a practice score against the generated rubric, not a predicted AP score. Qualitative free-response reasoning requires review against the displayed rubric and is not automatically judged.
+							</Callout>
+
+							<section class="section" aria-labelledby="review-heading">
+								<div class="section-header">
+									<h2 class="section-title" id="review-heading">
+										Question review
+									</h2>
+									<span class="section-note">{active().instance.questions.length} questions</span>
+								</div>
+								<div style={{ display: "flex", "flex-direction": "column", gap: "10px" }}>
+									<For each={review()}>
+										{(entry) => (
+											<details class="workspace-panel" style={{ padding: "0" }}>
+												<summary style={{ padding: "12px 16px", cursor: "pointer", display: "flex", "justify-content": "space-between", gap: "12px", "align-items": "center" }}>
+													<span>
+														<strong>{entry.order + 1}.</strong> <RichText text={entry.prompt.slice(0, 160)} />
+													</span>
+													<span style={{ display: "flex", gap: "8px", "align-items": "center", "flex-shrink": "0" }}>
+														<Show when={entry.needsManualReview}>
+															<Badge tone="warning">Rubric review</Badge>
+														</Show>
+														<Badge tone={entry.status === "correct" ? "success" : entry.score > 0 ? "warning" : "neutral"}>
+															{entry.score}/{entry.maximum}
+														</Badge>
+													</span>
+												</summary>
+												<div style={{ padding: "0 16px 16px", display: "flex", "flex-direction": "column", gap: "12px" }}>
+													<Show when={entry.submission}>
+														<div>
+															<div class="field-label">Your answer</div>
+															<pre style={{ "white-space": "pre-wrap", "font-family": "var(--font-sans)", margin: "4px 0", "font-size": "var(--text-sm)" }}>
+																{JSON.stringify(entry.submission, null, 2)}
+															</pre>
+														</div>
+													</Show>
+													<div>
+														<div class="field-label">Correct answer</div>
+														<RichText text={entry.correctAnswer} />
+													</div>
+													<div>
+														<div class="field-label">Worked solution</div>
+														<For each={entry.solution.steps}>
+															{(step) => (
+																<div style={{ "margin-top": "6px" }}>
+																	<div style={{ "font-size": "var(--text-sm)", "font-weight": "600" }}>{step.title}</div>
+																	<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)" }}>{step.explanation}</p>
+																	<Show when={step.latex}>
+																		<TeX source={step.latex!} display />
+																	</Show>
+																</div>
+															)}
+														</For>
+													</div>
+													<div>
+														<div class="field-label">Rubric</div>
+														<ul style={{ "font-size": "var(--text-sm)", "padding-left": "18px" }}>
+															<For each={entry.rubric}>{(criterion) => <li>{criterion.description} ({criterion.points})</li>}</For>
+														</ul>
+													</div>
+													<Show when={entry.needsManualReview}>
+														<Callout tone="warning">
+															This response contains reasoning that cannot be graded from a final value alone. Use the rubric to assess the explanation or ask an instructor to review it.
+														</Callout>
+													</Show>
+												</div>
+											</details>
+										)}
+									</For>
+								</div>
+							</section>
+						</div>
+					}
+				>
+					<div class="page wide">
+						<div style={{ display: "flex", "align-items": "center", "justify-content": "space-between", gap: "12px", "flex-wrap": "wrap" }}>
+							<div>
+								<div class="eyebrow">{active().instance.title}</div>
+								<div class="section-note">
+									Question {active().attempt.currentIndex + 1} of {active().instance.questions.length}
+								</div>
+							</div>
+							<div class="control-row">
+								<span class="badge" style={{ "font-variant-numeric": "tabular-nums", color: remaining() < 300 ? "var(--danger)" : undefined }}>
+									{formatDuration(remaining())} remaining
+								</span>
+								<Button onClick={() => setShowReference(true)} variant="ghost" size="sm" disabled={active().referenceSheets.length === 0}>
+									Reference sheet
+								</Button>
+								<Button onClick={() => setConfirmSubmit(true)} variant="primary" size="sm">
+									Submit examination
+								</Button>
+							</div>
+						</div>
+
+						<ProgressBar value={active().attempt.currentIndex + 1} max={active().instance.questions.length} label="Examination progress" />
+
+						<div class="split-layout">
+							<div>
+								<Show when={current()}>
+									{(examQuestion) => (
+										<div class="workspace-panel" style={{ gap: "20px" }}>
+											<div class="metadata-row">
+												<Badge>{examQuestion().sectionId === "mcq" ? "Multiple choice" : "Free response"}</Badge>
+												<span>{examQuestion().points} points</span>
+												<span>{examQuestion().question.title}</span>
+												<button
+													type="button"
+													class="btn btn-ghost btn-sm"
+													style={{ "margin-left": "auto" }}
+													onClick={() => toggleExamFlag(examQuestion().question.id)}
+												>
+													{active().attempt.flaggedQuestionIds.includes(examQuestion().question.id) ? "Unflag" : "Flag for review"}
+												</button>
+											</div>
+											<QuestionView
+												question={examQuestion().question}
+												submission={active().attempt.submissions[examQuestion().question.id]}
+												onSubmit={(submission) => {
+													answerExamQuestion(examQuestion().question.id, submission);
+													setSavedNotice("Answer saved locally for this examination.");
+												}}
+												submitLabel="Save answer"
+											/>
+											<Show when={savedNotice()}>
+												<p class="section-note" role="status">{savedNotice()}</p>
+											</Show>
+											<div class="control-row" style={{ "border-top": "1px solid var(--border)", "padding-top": "12px" }}>
+												<Button onClick={() => moveExam(-1)} variant="ghost" size="sm">
+													Previous
+												</Button>
+												<Button onClick={() => moveExam(1)} variant="secondary" size="sm">
+													Next
+												</Button>
+											</div>
+										</div>
+									)}
+								</Show>
+							</div>
+
+							<aside class="sticky-aside">
+								<div class="workspace-panel">
+									<h2 class="card-title">Question navigator</h2>
+									<div style={{ display: "flex", "flex-wrap": "wrap", gap: "5px" }}>
+										<For each={active().instance.questions}>
+											{(examQuestion, index) => {
+												const answered = Boolean(active().attempt.submissions[examQuestion.question.id]);
+												const flagged = active().attempt.flaggedQuestionIds.includes(examQuestion.question.id);
+												const isCurrent = index() === active().attempt.currentIndex;
+												return (
+													<button
+														type="button"
+														class="btn btn-sm"
+														style={{
+															"min-width": "32px",
+															padding: "4px 6px",
+															background: isCurrent ? "var(--accent)" : answered ? "var(--accent-soft)" : "var(--surface)",
+															color: isCurrent ? "#fff" : "var(--text)",
+															border: flagged ? "1px solid var(--warning)" : undefined
+														}}
+														aria-label={`Question ${index() + 1}${answered ? ", answered" : ""}${flagged ? ", flagged" : ""}`}
+														onClick={() => jumpToQuestion(examQuestion.question.id)}
+													>
+														{index() + 1}
+													</button>
+												);
+											}}
+										</For>
+									</div>
+									<dl class="definition-list" style={{ "margin-top": "12px" }}>
+										<dt>Answered</dt>
+										<dd>{Object.keys(active().attempt.submissions).length}</dd>
+										<dt>Flagged</dt>
+										<dd>{active().attempt.flaggedQuestionIds.length}</dd>
+									</dl>
+								</div>
+								<div class="workspace-panel">
+									<h2 class="card-title">Examination conditions</h2>
+									<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
+										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The timer continues while you move between questions.
+									</p>
+								</div>
+							</aside>
+						</div>
+					</div>
+				</Show>
+			)}
+		</Show>
+		<Dialog
+			open={showReference()}
+			title="AP Physics 1 reference sheet"
+			onClose={() => setShowReference(false)}
+			actions={<Button onClick={() => setShowReference(false)} variant="secondary">Close</Button>}
+		>
+			<For each={session()?.referenceSheets ?? []}>
+				{(sheet) => (
+					<div style={{ display: "flex", "flex-direction": "column", gap: "16px" }}>
+						<For each={sheet.sections}>
+							{(section) => (
+								<section>
+									<h3 style={{ "font-size": "var(--text-sm)", "font-weight": "600", "margin-bottom": "6px" }}>{section.heading}</h3>
+									<For each={section.equations}>
+										{(equation) => (
+											<div style={{ display: "flex", "flex-direction": "column", gap: "2px", "margin-bottom": "6px" }}>
+												<TeX source={equation.latex} display />
+												<span style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)" }}>{equation.description}</span>
+											</div>
+										)}
+									</For>
+								</section>
+							)}
+						</For>
+						<section>
+							<h3 style={{ "font-size": "var(--text-sm)", "font-weight": "600", "margin-bottom": "6px" }}>Constants</h3>
+							<dl class="definition-list">
+								<For each={sheet.constants}>
+									{(constant) => (
+										<>
+											<dt>{constant.symbol}</dt>
+											<dd>{constant.value} {constant.unit}</dd>
+										</>
+									)}
+								</For>
+							</dl>
+						</section>
+					</div>
+				)}
+			</For>
+		</Dialog>
+		<Dialog
+			open={confirmSubmit()}
+			title="Submit the examination?"
+			onClose={() => setConfirmSubmit(false)}
+			actions={
+				<>
+					<Button onClick={() => setConfirmSubmit(false)} variant="secondary">Keep working</Button>
+					<Button
+						onClick={() => {
+							setConfirmSubmit(false);
+							void finishExam();
+						}}
+						variant="primary"
+					>
+						Submit and score
+					</Button>
+				</>
+			}
+		>
+			<p style={{ "font-size": "var(--text-sm)", color: "var(--text-secondary)", "line-height": "1.6" }}>
+				{Object.keys(session()?.attempt.submissions ?? {}).length} of {session()?.instance.questions.length ?? 0} questions have saved answers. You will not be able to change answers after submission.
+			</p>
+		</Dialog>
+		</>
+	);
+}
