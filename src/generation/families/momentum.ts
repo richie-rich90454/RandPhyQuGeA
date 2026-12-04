@@ -73,7 +73,7 @@ const elasticCollision: QuestionFamily = {
 				finalAnswer: `${fmt(result.finalVelocity2)} m/s`,
 				misconceptions: [
 					{ statement: "The heavier target remains at rest because it is heavier.", correction: "It moves forward with a smaller velocity; only an infinitely massive target would remain effectively at rest." },
-					{ statement: "The incoming cart rebounds whenever the target is heavier.", correction: "A rebound occurs only when the incoming cart is lighter than the target; that is the case here, so the first cart rebounds while the target moves forward." }
+					{ statement: "The incoming cart continues forward after hitting a heavier target.", correction: "The incoming cart is lighter than the target, so it rebounds; an incoming cart heavier than the target would continue forward, and an equal-mass incoming cart would stop." }
 				],
 				verification: `Substituting into momentum conservation gives ${fmt(mass1 * speed)} = ${fmt(mass1 * result.finalVelocity1)} + ${fmt(mass2 * result.finalVelocity2)} kg·m/s, and the kinetic energies are equal.`,
 				difficulty: 0.65,
@@ -142,7 +142,7 @@ const inelastic2D: QuestionFamily = {
 		return buildQuestion(context, inelastic2D, {
 			suffix: `unknown-${variant}`,
 			title: `Two-dimensional inelastic collision: ${ask}`,
-			prompt: `A ${fmt(mass1)} kg lump of clay moves east at ${fmt(speed1)} m/s and collides with a ${fmt(mass2)} kg lump moving north at ${fmt(speed2)} m/s. The lumps stick together. What is the ${ask}?`,
+			prompt: `A ${fmt(mass1)} kg lump of clay moves east at ${fmt(speed1)} m/s and collides with a ${fmt(mass2)} kg lump moving north at ${fmt(speed2)} m/s. The lumps stick together. What is the ${ask}${variant === 1 ? " measured counterclockwise from east" : ""}?`,
 			format: "numeric",
 			answer: { type: "numeric", value: answerValue, unit, toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["Momentum is conserved independently in the east and north directions.", "The final momentum components are the sums of the initial components.", "The combined mass is the sum of the two masses."],
@@ -218,7 +218,7 @@ const impulseCase: QuestionFamily = {
 		return buildQuestion(context, impulseCase, {
 			suffix: "momentum-change",
 			title: "Impulse from a velocity reversal",
-			prompt: `A ${fmt(mass)} kg ball moves east at ${fmt(initialVelocity)} m/s and rebounds west at ${fmt(Math.abs(finalVelocity))} m/s. Take east as positive. What impulse acted on the ball?`,
+			prompt: `A ${fmt(mass)} kg ball moves east at ${fmt(initialVelocity)} m/s and rebounds west at ${fmt(Math.abs(finalVelocity))} m/s. Take east as positive. What is the x-component of the impulse that acted on the ball?`,
 			format: "numeric",
 			answer: { type: "numeric", value: result.impulse, unit: "N*s", toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["Assign the westbound final velocity a negative sign.", "Impulse equals the change in momentum.", "A rebound gives a negative momentum change even though the speed may be similar."],

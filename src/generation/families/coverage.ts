@@ -43,7 +43,7 @@ const centerOfMass: QuestionFamily = {
 					{ id: "sum", title: "Compute the mass-weighted position sum", explanation: `m1x1 + m2x2 = (${fmt(mass1)})(${fmt(x1)}) + (${fmt(mass2)})(${fmt(x2)}) = ${fmt(mass1 * x1 + mass2 * x2)} kg·m.`, principle: "Center-of-mass definition" },
 					{ id: "mass", title: "Compute the total mass", explanation: `m1 + m2 = ${fmt(mass1)} + ${fmt(mass2)} = ${fmt(mass1 + mass2)} kg.` },
 					{ id: "divide", title: "Divide to locate the center of mass", explanation: `x_cm = ${fmt(mass1 * x1 + mass2 * x2)} / ${fmt(mass1 + mass2)} = ${fmt(center)} m.`, latex: "x_{\\mathrm{cm}}=\\frac{m_1x_1+m_2x_2}{m_1+m_2}" },
-					{ id: "check", title: "Check the location", explanation: `The result lies between ${fmt(x1)} m and ${fmt(x2)} m and is closer to the more massive object.` }
+					{ id: "check", title: "Check the location", explanation: `The result lies between ${fmt(x1)} m and ${fmt(x2)} m, at the mass-weighted balance point.` }
 				],
 				finalAnswer: `${fmt(center)} m`,
 				misconceptions: [
@@ -73,7 +73,7 @@ const centerOfMass: QuestionFamily = {
 					{ id: "weighted", title: "Sum the weighted positions", explanation: `The 0.0 m object contributes zero moment. The other terms give (${fmt(middle)})(0.50) + (${fmt(right)})(1.00) = ${fmt(middle * 0.5 + right)} kg·m.`, principle: "Center-of-mass definition" },
 					{ id: "total", title: "Sum the masses", explanation: `Σm = ${fmt(left)} + ${fmt(middle)} + ${fmt(right)} = ${fmt(left + middle + right)} kg.` },
 					{ id: "locate", title: "Divide the moment by the total mass", explanation: `x_cm = ${fmt(middle * 0.5 + right)} / ${fmt(left + middle + right)} = ${fmt(center)} m.` },
-					{ id: "check", title: "Check the balance point", explanation: "The center of mass lies between the middle and right objects when the right side carries enough mass, and the weighted moment balance is zero about that point." }
+					{ id: "check", title: "Check the balance point", explanation: "The center of mass lies between the leftmost and rightmost objects, and the weighted moment balance is zero about that point." }
 				],
 				finalAnswer: `${fmt(center)} m`,
 				misconceptions: [
@@ -275,7 +275,7 @@ const springForceFamily: QuestionFamily = {
 			return buildQuestion(context, springForceFamily, {
 				suffix: "spring-constant",
 				title: "Spring constant from force and extension",
-				prompt: `A force of ${fmt(force)} N stretches an ideal spring by ${fmt(displacement)} m from its relaxed length. What is the spring constant?`,
+				prompt: `A force of ${fmt(force)} N holds an ideal spring stretched by ${fmt(displacement)} m from its relaxed length at rest. What is the spring constant?`,
 				format: "numeric",
 				answer: numeric(springConstant, "N/m"),
 				hints: ["Rearrange Hooke's law to solve for k.", "Use the applied force magnitude at equilibrium; it equals the spring force magnitude.", "The units of k are newtons per meter."],

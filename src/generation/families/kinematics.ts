@@ -144,7 +144,7 @@ const projectile: QuestionFamily = {
 		const unknown = rng.int(0, 3);
 		const solution = projectileMotion({ speed, angleDeg, height });
 		const result = requireValidSolution(solution, "projectile-motion");
-		const label = ["horizontal range", "flight time", "maximum height", "impact speed"][unknown]!;
+		const label = ["horizontal range", "flight time", "maximum height above the ground", "impact speed"][unknown]!;
 		const value = [result.range, result.flightTime, result.maxHeight, result.impactSpeed][unknown]!;
 		const unit = ["m", "s", "m", "m/s"][unknown]!;
 		const platform = height > 0 ? ` from a platform ${fmt(height)} m above level ground` : " from level ground";
@@ -172,7 +172,7 @@ const projectile: QuestionFamily = {
 			parameters: { speed, angleDeg, height, unknown, value },
 			validation: ["projectile-components", "positive-flight-time", "contact-maintained"],
 			tags: ["kinematics", "projectile", "numeric"],
-			diagram: { kind: "projectile", caption: "Projectile launched over level ground", speed, angleDeg, height, gravity: 9.8 },
+			diagram: { kind: "projectile", caption: height > 0 ? "Projectile launched from an elevated platform" : "Projectile launched over level ground", speed, angleDeg, height, gravity: 9.8 },
 			curriculumNotes: ["Horizontal and vertical motions are independent after the launch."]
 		});
 	}

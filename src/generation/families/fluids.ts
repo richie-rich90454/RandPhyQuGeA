@@ -29,12 +29,12 @@ const pressureDepth: QuestionFamily = {
 			return buildQuestion(context, pressureDepth, {
 				suffix: "absolute",
 				title: "Absolute pressure at depth",
-				prompt: `What is the absolute pressure at a depth of ${fmt(depth)} m in ${fluid} of density ${fmt(fluidDensity)} kg/m³? The atmospheric pressure at the surface is 101,325 Pa. Take g = 9.8 m/s².`,
+				prompt: `What is the absolute pressure at a depth of ${fmt(depth)} m in ${fluid} of density ${fmt(fluidDensity, 4)} kg/m³? The atmospheric pressure at the surface is 101,325 Pa. Take g = 9.8 m/s².`,
 				format: "numeric",
 				answer: { type: "numeric", value: result.pressure, unit: "Pa", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Absolute pressure includes both the surface pressure and the pressure from the fluid above.", "The pressure increase with depth is ρgh.", "Add the atmospheric pressure to the gauge pressure."],
 				steps: [
-					{ id: "gauge", title: "Compute the gauge pressure", explanation: `ρgh = (${fmt(fluidDensity)})(${fmt(9.8)})(${fmt(depth)}) = ${fmt(result.gaugePressure)} Pa.`, latex: "P_{gauge}=\\rho gh" },
+					{ id: "gauge", title: "Compute the gauge pressure", explanation: `ρgh = (${fmt(fluidDensity, 4)})(${fmt(9.8)})(${fmt(depth)}) = ${fmt(result.gaugePressure)} Pa.`, latex: "P_{gauge}=\\rho gh" },
 					{ id: "absolute", title: "Add the surface pressure", explanation: `P = P_atm + ρgh = 101,325 + ${fmt(result.gaugePressure)} = ${fmt(result.pressure)} Pa.`, latex: "P=P_0+\\rho gh" },
 					{ id: "check", title: "Check the magnitude", explanation: "The absolute pressure is greater than atmospheric pressure and increases with depth." }
 				],
@@ -55,7 +55,7 @@ const pressureDepth: QuestionFamily = {
 			return buildQuestion(context, pressureDepth, {
 				suffix: "gauge",
 				title: "Gauge pressure at depth",
-				prompt: `What is the gauge pressure at a depth of ${fmt(depth)} m in ${fluid} of density ${fmt(fluidDensity)} kg/m³? Take g = 9.8 m/s².`,
+				prompt: `What is the gauge pressure at a depth of ${fmt(depth)} m in ${fluid} of density ${fmt(fluidDensity, 4)} kg/m³? Take g = 9.8 m/s².`,
 				format: "numeric",
 				answer: { type: "numeric", value: result.gaugePressure, unit: "Pa", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Gauge pressure is the pressure above atmospheric pressure.", "Only the fluid column contributes to gauge pressure.", "Use P_gauge = ρgh."],
@@ -81,7 +81,7 @@ const pressureDepth: QuestionFamily = {
 		return buildQuestion(context, pressureDepth, {
 			suffix: "pressure-force",
 			title: "Force from hydrostatic pressure",
-			prompt: `A horizontal window of area ${fmt(area)} m² is at a depth of ${fmt(depth)} m in ${fluid} of density ${fmt(fluidDensity)} kg/m³. What is the net force on the window due to the water, using gauge pressure? Take g = 9.8 m/s².`,
+			prompt: `A horizontal window of area ${fmt(area)} m² is at a depth of ${fmt(depth)} m in ${fluid} of density ${fmt(fluidDensity, 4)} kg/m³. What is the net force on the window due to the water, using gauge pressure? Take g = 9.8 m/s².`,
 			format: "numeric",
 			answer: { type: "numeric", value: force, unit: "N", toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["The water exerts a force equal to pressure times area.", "Use the gauge pressure at the window's depth.", "F = ρghA for a horizontal area."],
@@ -128,13 +128,13 @@ const buoyancyFamily: QuestionFamily = {
 			return buildQuestion(context, buoyancyFamily, {
 				suffix: "submerged-volume",
 				title: "Submerged volume of a floating block",
-				prompt: `A block of density ${fmt(objectDensity)} kg/m³ and volume ${fmt(objectVolume)} m³ floats in a fluid of density ${fmt(fluidDensity)} kg/m³. What volume of the block is submerged?`,
+				prompt: `A block of density ${fmt(objectDensity)} kg/m³ and volume ${fmt(objectVolume)} m³ floats in a fluid of density ${fmt(fluidDensity, 4)} kg/m³. What volume of the block is submerged?`,
 				format: "numeric",
 				answer: { type: "numeric", value: result.submergedVolume, unit: "m^3", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["A floating object displaces a volume of fluid whose weight equals the object's weight.", "Set ρ_object V g equal to ρ_fluid V_submerged g.", "The fraction submerged is the density ratio."],
 				steps: [
 					{ id: "balance", title: "Balance weight and buoyant force", explanation: "For a floating object, the buoyant force equals its weight.", latex: "\\rho_f V_{sub}g=\\rho_o V g" },
-					{ id: "ratio", title: "Solve for the submerged fraction", explanation: `V_sub/V = ρ_o/ρ_f = ${fmt(objectDensity)}/${fmt(fluidDensity)} = ${fmt(result.fractionSubmerged)}.`, latex: "\\frac{V_{sub}}{V}=\\frac{\\rho_o}{\\rho_f}" },
+					{ id: "ratio", title: "Solve for the submerged fraction", explanation: `V_sub/V = ρ_o/ρ_f = ${fmt(objectDensity)}/${fmt(fluidDensity, 4)} = ${fmt(result.fractionSubmerged)}.`, latex: "\\frac{V_{sub}}{V}=\\frac{\\rho_o}{\\rho_f}" },
 					{ id: "check", title: "Check the range", explanation: "The fraction lies between 0 and 1 because the object is less dense than the fluid." }
 				],
 				finalAnswer: `${fmt(result.submergedVolume)} m^3`,
@@ -154,26 +154,28 @@ const buoyancyFamily: QuestionFamily = {
 			const objectVolume = rng.pick([0.002, 0.003, 0.004, 0.005]);
 			const solution = buoyancy({ objectMass, objectVolume, fluidDensity });
 			const result = requireValidSolution(solution, "buoyancy-force");
+			const buoyantForce = fluidDensity * objectVolume * 9.8;
+			const tendency = result.state === "sinking" ? "would sink if released" : result.state === "floating" ? "would rise to the surface if released" : "would remain suspended if released";
 			return buildQuestion(context, buoyancyFamily, {
 				suffix: "buoyant-force",
 				title: "Buoyant force on a submerged object",
-				prompt: `A ${fmt(objectMass)} kg object of volume ${fmt(objectVolume)} m³ is fully submerged in a fluid of density ${fmt(fluidDensity)} kg/m³. What is the buoyant force on the object? Take g = 9.8 m/s².`,
+				prompt: `A ${fmt(objectMass)} kg object of volume ${fmt(objectVolume)} m³ is held fully submerged in a fluid of density ${fmt(fluidDensity, 4)} kg/m³. What is the buoyant force on the object? Take g = 9.8 m/s².`,
 				format: "numeric",
-				answer: { type: "numeric", value: result.buoyantForce, unit: "N", toleranceRelative: 0.02, sigFigs: 3 },
+				answer: { type: "numeric", value: buoyantForce, unit: "N", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Archimedes' principle says the buoyant force equals the weight of the displaced fluid.", "The displaced volume equals the object's full volume when fully submerged.", "Use Fb = ρ_fluid V g."],
 				steps: [
-					{ id: "displaced", title: "Identify the displaced volume", explanation: `Fully submerged means the displaced volume equals the object volume ${fmt(objectVolume)} m³.` },
-					{ id: "buoyancy", title: "Apply Archimedes' principle", explanation: `Fb = ρ_f V g = ${fmt(fluidDensity)} × ${fmt(objectVolume)} × 9.8 = ${fmt(result.buoyantForce)} N.`, latex: "F_b=\\rho_f V g" },
-					{ id: "compare", title: "Compare with the object's weight", explanation: `The object's weight is ${fmt(result.weight)} N, so the object ${result.state === "sinking" ? "sinks" : "floats"}.` }
+					{ id: "displaced", title: "Identify the displaced volume", explanation: `Held fully submerged, the object displaces its full volume, ${fmt(objectVolume)} m³.` },
+					{ id: "buoyancy", title: "Apply Archimedes' principle", explanation: `Fb = ρ_f V g = ${fmt(fluidDensity, 4)} × ${fmt(objectVolume)} × 9.8 = ${fmt(buoyantForce)} N.`, latex: "F_b=\\rho_f V g" },
+					{ id: "compare", title: "Compare with the object's weight", explanation: `The object's weight is ${fmt(result.weight)} N, so the object ${tendency}.` }
 				],
-				finalAnswer: `${fmt(result.buoyantForce)} N`,
+				finalAnswer: `${fmt(buoyantForce)} N`,
 				misconceptions: [
-					{ statement: "The buoyant force equals the object's weight.", correction: "Only for a floating object. A submerged object's buoyant force equals the weight of the displaced fluid, which may differ from its own weight." },
+					{ statement: "The buoyant force equals the object's weight.", correction: "Only for a floating object in equilibrium. A fully submerged object's buoyant force equals the weight of the displaced fluid, which may differ from its own weight." },
 					{ statement: "Buoyant force depends on the object's density.", correction: "The buoyant force depends on the fluid density and displaced volume; the object's density determines whether it floats." }
 				],
-				verification: `The displaced fluid mass is ${fmt(fluidDensity * objectVolume)} kg, whose weight is ${fmt(result.buoyantForce)} N.`,
+				verification: `The displaced fluid mass is ${fmt(fluidDensity * objectVolume)} kg, whose weight is ${fmt(buoyantForce)} N.`,
 				difficulty: 0.45,
-				parameters: { objectMass, objectVolume, fluidDensity, buoyantForce: result.buoyantForce },
+				parameters: { objectMass, objectVolume, fluidDensity, buoyantForce },
 				validation: ["archimedes-principle", "submerged-volume"],
 				tags: ["fluids", "buoyancy", "numeric"]
 			});
@@ -186,7 +188,7 @@ const buoyancyFamily: QuestionFamily = {
 		return buildQuestion(context, buoyancyFamily, {
 			suffix: "apparent-weight",
 			title: "Apparent weight of a submerged object",
-			prompt: `A ${fmt(objectMass)} kg object of volume ${fmt(objectVolume)} m³ is fully submerged in a fluid of density ${fmt(fluidDensity)} kg/m³ and suspended from a string. What is the tension in the string? Take g = 9.8 m/s².`,
+			prompt: `A ${fmt(objectMass)} kg object of volume ${fmt(objectVolume)} m³ is fully submerged in a fluid of density ${fmt(fluidDensity, 4)} kg/m³ and suspended from a string. What is the tension in the string? Take g = 9.8 m/s².`,
 			format: "numeric",
 			answer: { type: "numeric", value: apparentWeight, unit: "N", toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["Draw a free-body diagram: tension up, buoyant force up, weight down.", "The object is in equilibrium while suspended.", "T = mg - Fb."],
@@ -266,13 +268,13 @@ const bernoulliContinuity: QuestionFamily = {
 			return buildQuestion(context, bernoulliContinuity, {
 				suffix: "bernoulli-pressure",
 				title: "Pressure change along a streamline",
-				prompt: `Water of density ${fmt(fluidDensity)} kg/m³ flows through a pipe. Assume the flow is steady, incompressible, and nonviscous. At point 1, the pressure is ${fmt(pressure1)} Pa, the speed is ${fmt(velocity1)} m/s, and the height is ${fmt(height1)} m. At point 2, the speed is ${fmt(velocity2)} m/s and the height is ${fmt(height2)} m. What is the pressure at point 2? Take g = 9.8 m/s².`,
+				prompt: `Water of density ${fmt(fluidDensity, 4)} kg/m³ flows through a pipe. Assume the flow is steady, incompressible, and nonviscous. At point 1, the pressure is ${fmt(pressure1)} Pa, the speed is ${fmt(velocity1)} m/s, and the height is ${fmt(height1)} m. At point 2, the speed is ${fmt(velocity2)} m/s and the height is ${fmt(height2)} m. What is the pressure at point 2? Take g = 9.8 m/s².`,
 				format: "numeric",
 				answer: { type: "numeric", value: result.pressure2, unit: "Pa", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Bernoulli's equation relates pressure, kinetic energy per volume, and gravitational potential energy per volume.", "Use P + ½ρv² + ρgh = constant along the streamline.", "Solve for P2 by subtracting the changes in the kinetic and potential terms."],
 				steps: [
 					{ id: "bernoulli", title: "Write Bernoulli's equation", explanation: "Along a streamline in steady, incompressible, nonviscous flow, the sum of pressure, kinetic, and potential terms is constant.", latex: "P_1+\\tfrac{1}{2}\\rho v_1^2+\\rho gh_1=P_2+\\tfrac{1}{2}\\rho v_2^2+\\rho gh_2" },
-					{ id: "terms", title: "Compute the changes in the dynamic terms", explanation: `As the water rises and slows, the kinetic pressure term drops by ${fmt(-result.kineticTermChange)} Pa and the height term drops by ${fmt(-result.potentialTermChange)} Pa; both reductions lower the pressure at point 2.` },
+					{ id: "terms", title: "Compute the changes in the dynamic terms", explanation: `As the water rises and speeds up, the kinetic pressure term drops by ${fmt(-result.kineticTermChange)} Pa and the height term drops by ${fmt(-result.potentialTermChange)} Pa; both reductions lower the pressure at point 2.` },
 					{ id: "solve", title: "Solve for the second pressure", explanation: `P2 = ${fmt(result.pressure2)} Pa.` },
 					{ id: "check", title: "Check the pressure", explanation: "The pressure remains positive, so the incompressible-liquid model is physically admissible." }
 				],

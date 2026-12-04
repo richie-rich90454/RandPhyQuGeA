@@ -21,7 +21,7 @@ const inclineFriction: QuestionFamily = {
 		const rng = context.rng.fork("incline-friction");
 		const mass = rng.int(4, 12);
 		const staticFriction = rng.pick([0.25, 0.3, 0.35, 0.4]);
-		const kineticFriction = rng.pick([0.15, 0.2, 0.25, 0.3]);
+		const kineticFriction = Math.min(rng.pick([0.15, 0.2, 0.25, 0.3]), staticFriction - 0.05);
 		const variant = rng.int(0, 2);
 		if (variant === 1) {
 			const angleDeg = rng.int(15, 38);
