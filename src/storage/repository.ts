@@ -20,6 +20,7 @@ import {
 	getDatabase,
 	storageResult,
 	type SettingRecord,
+	type ImportedLessonRecord,
 	type StoredExamInstance,
 	type StoredReviewItem
 } from "./db";
@@ -708,6 +709,27 @@ export async function listExamAttempts(profileId: string): Promise<Result<ExamAt
 export async function deleteExamAttempt(id: string): Promise<Result<boolean>> {
 	const database = getDatabase();
 	return storageResult(async () => deleteRecord(database.examAttempts, id), "STORAGE_DELETE_FAILED");
+}
+
+export async function saveImportedLesson(record: ImportedLessonRecord): Promise<Result<ImportedLessonRecord>> {
+	const database = getDatabase();
+	return storageResult(async () => {
+		await database.importedLessons.put(record);
+		return record;
+	}, "STORAGE_WRITE_FAILED");
+}
+
+export async function listImportedLessons(): Promise<Result<ImportedLessonRecord[]>> {
+	const database = getDatabase();
+	return storageResult(async () => {
+		const records = await database.importedLessons.toArray();
+		return records.sort((left, right) => left.importedAt.localeCompare(right.importedAt));
+	}, "STORAGE_LIST_FAILED");
+}
+
+export async function deleteImportedLesson(id: string): Promise<Result<boolean>> {
+	const database = getDatabase();
+	return storageResult(async () => deleteRecord(database.importedLessons, id), "STORAGE_DELETE_FAILED");
 }
 
 function validTimestamp(value: string): boolean {

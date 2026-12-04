@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { ExamAttempt, ExamInstance } from "../assessment/types";
 import type { ReviewItem } from "../learning/types";
+import type { Lesson } from "../content/types";
 import type { AppError } from "../core/result";
 import type {
 	AuthoringDraft,
@@ -13,7 +14,7 @@ import type {
 } from "./types";
 
 export const DATABASE_NAME = "randphyqugea";
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 export const ACTIVE_PROFILE_KEY = "app.activeProfileId";
 export const MIGRATIONS_KEY = "storage.migrations";
 
@@ -35,6 +36,13 @@ export interface StoredExamInstance {
 	readonly createdAt: string;
 }
 
+export interface ImportedLessonRecord {
+	readonly id: string;
+	readonly packageId: string;
+	readonly importedAt: string;
+	readonly lesson: Lesson;
+}
+
 export class RandPhyQuGeADatabase extends Dexie {
 	profiles!: EntityTable<Profile, "id">;
 	attempts!: EntityTable<AttemptRecord, "id">;
@@ -47,6 +55,7 @@ export class RandPhyQuGeADatabase extends Dexie {
 	settings!: EntityTable<SettingRecord, "key">;
 	examInstances!: EntityTable<StoredExamInstance, "id">;
 	examAttempts!: EntityTable<ExamAttempt, "id">;
+	importedLessons!: EntityTable<ImportedLessonRecord, "id">;
 
 	constructor(name = DATABASE_NAME) {
 		super(name);
@@ -61,7 +70,7 @@ export class RandPhyQuGeADatabase extends Dexie {
 			reviewItems: "id, profileId, objectiveId, dueAt, [profileId+objectiveId], [profileId+dueAt]",
 			settings: "key"
 		});
-		this.version(CURRENT_SCHEMA_VERSION).stores({
+		this.version(2).stores({
 			profiles: "id, name, createdAt, updatedAt",
 			attempts: "id, profileId, questionId, familyId, submittedAt, [profileId+questionId], [profileId+familyId], [profileId+submittedAt]",
 			savedQuestions: "id, profileId, savedAt, [profileId+questionId]",
@@ -79,7 +88,30 @@ export class RandPhyQuGeADatabase extends Dexie {
 			const history = Array.isArray(existing?.value) ? existing.value : [];
 			await settings.put({
 				key: MIGRATIONS_KEY,
-				value: [...history, { version: CURRENT_SCHEMA_VERSION, at: new Date().toISOString(), action: "add exam instance and attempt persistence" }],
+				value: [...history, { version: 2, at: new Date().toISOString(), action: "add exam instance and attempt persistence" }],
+				updatedAt: new Date().toISOString()
+			});
+		});
+		this.version(3).stores({
+			profiles: "id, name, createdAt, updatedAt",
+			attempts: "id, profileId, questionId, familyId, submittedAt, [profileId+questionId], [profileId+familyId], [profileId+submittedAt]",
+			savedQuestions: "id, profileId, savedAt, [profileId+questionId]",
+			collections: "id, profileId, name, updatedAt",
+			notebook: "id, profileId, createdAt, updatedAt, [profileId+updatedAt]",
+			experiments: "id, profileId, createdAt, updatedAt",
+			drafts: "id, profileId, kind, updatedAt, [profileId+updatedAt]",
+			reviewItems: "id, profileId, objectiveId, dueAt, [profileId+objectiveId], [profileId+dueAt]",
+			settings: "key",
+			examInstances: "id, profileId, createdAt",
+			examAttempts: "id, instanceId, profileId, status, [profileId+status]",
+			importedLessons: "id, packageId, importedAt"
+		}).upgrade(async (transaction) => {
+			const settings = transaction.table<SettingRecord, string>("settings");
+			const existing = await settings.get(MIGRATIONS_KEY);
+			const history = Array.isArray(existing?.value) ? existing.value : [];
+			await settings.put({
+				key: MIGRATIONS_KEY,
+				value: [...history, { version: 3, at: new Date().toISOString(), action: "add imported lesson installation" }],
 				updatedAt: new Date().toISOString()
 			});
 		});
