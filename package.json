@@ -25,6 +25,7 @@
 	},
 	"devDependencies": {
 		"@babel/core": "^8.1.5",
+		"@playwright/test": "^1.65.2",
 		"@solidjs/babel-plugin": "^2.0.3",
 		"@solidjs/testing-library": "^0.8.10",
 		"@solidjs/vite-plugin": "^3.0.1",
