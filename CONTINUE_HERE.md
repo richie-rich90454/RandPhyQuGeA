@@ -2,17 +2,28 @@
 
 ## State
 
-The repository builds, typechecks, and passes 163 Vitest tests plus 55 Playwright project runs (21 test cases across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari). The static production build and offline reload work. The desktop release binary compiles and launches, and the Windows NSIS installer is built; other platform installers remain.
+The repository typechecks, passes 163 Vitest tests, and passes 55 Playwright project runs across Chromium, Firefox, WebKit, emulated mobile Chrome, and emulated mobile Safari. The static build, offline acceptance workflow, SBOM, license inventory, audit, checksums, Windows release binary, and Windows NSIS installer exist.
+
+All project documentation now lives under `docs/`. The repository root retains only `README.md`, `CONTINUE_HERE.md`, `AGENTS.md`, the local untracked master specification, and `LICENSE`.
 
 ## Exact next tasks
 
-1. Conduct independent human review of the 38 question families and physics solvers. Record reviewer, date, family/version, findings, and disposition under `docs/review/`.
-2. Add provenance labels and an uninstall action for installed imported lessons.
-3. Smoke-test the built Windows NSIS installer, then build macOS and Linux packages where infrastructure permits.
-4. Perform manual accessibility review: screen reader, keyboard-only, reduced motion, high contrast, and mathematical reading.
-5. Add performance measurements on a low-memory mobile profile for startup, generation batches, symbolic operations, simulation frame time, and storage.
-6. Produce release artifacts: SBOM, dependency and license report, signed builds, scientific validation summary, mathematical validation summary, curriculum coverage report, security report.
-7. Verify the GitHub Pages deploy workflow in repository settings.
+1. Conduct independent human scientific and educational review of the 38 question families, solvers, lessons, rubrics, and curriculum mappings. Record evidence under `docs/review/`.
+2. Perform real-device acceptance on physical Android and iOS hardware and manual assistive-technology review.
+3. Obtain a trusted maintainer signing identity and sign the release checksums/artifacts. The current SBOM, licenses, audit, checksums, and build metadata are generated but not cryptographically signed.
+4. Build and smoke-test macOS and Linux packages; smoke-test the Windows NSIS installer. The Windows MSI bundler previously failed while downloading WiX.
+5. Verify the GitHub Pages deployment workflow in repository settings.
+6. Ask qualified counsel to review `docs/LEGAL.md`, `docs/THIRD_PARTY_NOTICES.md`, the trademark language, and the distribution model. The project does not claim legal review.
+
+## Key documentation
+
+- `docs/IMPLEMENTATION_STATUS.md`
+- `docs/REMAINING_WORK.md`
+- `docs/TESTING.md`
+- `docs/LEGAL.md`
+- `docs/THIRD_PARTY_NOTICES.md`
+- `docs/review/`
+- `docs/decisions/`
 
 ## Commands to resume
 
@@ -22,6 +33,8 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e
+pnpm audit
+pnpm release:artifacts
 cargo check --manifest-path src-tauri/Cargo.toml
 ```
 
@@ -29,6 +42,7 @@ cargo check --manifest-path src-tauri/Cargo.toml
 
 - Do not rewrite Git history or force-push.
 - Keep commits at five files or fewer.
-- Do not claim human review, release readiness, or platform support that has not been performed.
-- Do not remove the static-site or offline requirements.
+- Do not create new root documentation; use `docs/`.
+- Do not claim human review, legal review, release readiness, or platform support that has not been recorded.
+- Keep the static-site, offline, local-first requirements intact.
 - Scientific correctness takes precedence over feature count.

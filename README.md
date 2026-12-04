@@ -44,7 +44,18 @@ pnpm build         # static production build
 pnpm test:e2e      # Playwright static-site, offline, and accessibility acceptance tests
 ```
 
-Current verification status is recorded in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [TESTING.md](TESTING.md). Independent human scientific and educational review of every question family is still required before those families can be described as release-ready.
+Current verification status is recorded in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) and [docs/TESTING.md](docs/TESTING.md). Independent human scientific and educational review of every question family is still required before those families can be described as release-ready.
+
+## Documentation
+
+All project documentation is under [`docs/`](docs/). Start with:
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Testing](docs/TESTING.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Legal notices](docs/LEGAL.md)
+- [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
 ## Static deployment
 
@@ -66,6 +77,14 @@ The desktop shell uses the same `dist/` application. The desktop build adds no s
 The eight-unit structure follows the College Board AP Physics 1: Algebra-Based Course and Exam Description effective Fall 2024. The current exam structure was re-verified against the College Board AP Students assessment page on 2026-12-04: Section I has 42 multiple-choice questions in 1 hour 25 minutes; Section II has 4 free-response questions in 1 hour 35 minutes; each section is 50% of the score. Learning-objective wording and identifiers in this repository are project-authored and mapped to topics; they are not official College Board objective identifiers.
 
 This project is independent and is not affiliated with or endorsed by the College Board.
+
+## Legal and trademarks
+
+RandPhyQuGeA is an independent open-source educational project. It is not affiliated with, authorized by, sponsored by, endorsed by, or approved by the College Board or any educational institution. AP® and Advanced Placement® are registered trademarks of the College Board. References to AP Physics 1 identify the curriculum context only. No official AP examination questions or proprietary College Board content are reproduced.
+
+Generated questions, solutions, lessons, diagrams, simulations, experiments, and assessments are project material and are provided for practice and study without a guarantee of accuracy, completeness, or fitness for any assessment. Practice percentages are not predicted AP scores. Virtual experiments do not satisfy hands-on laboratory requirements. Nothing in the application is legal, medical, financial, or professional academic advice.
+
+Third-party software and fonts are distributed under their respective licenses; see [Third-party notices](docs/THIRD_PARTY_NOTICES.md), `release/licenses.json`, and `release/sbom.cdx.json`. The application is provided under the Apache License 2.0 on an “AS IS” basis, without warranties or conditions of any kind. See [LICENSE](LICENSE) and the full [legal notices](docs/LEGAL.md).
 
 ## Data and privacy
 
