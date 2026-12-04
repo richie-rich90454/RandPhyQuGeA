@@ -1,0 +1,51 @@
+# Implementation Status
+
+Status vocabulary: Not started, In design, Implemented, Integrated, Automated tests passing, Scientifically verified (automated checks only), Independently reviewed, Release-ready.
+
+No subsystem is marked Independently reviewed or Release-ready. That judgment requires human scientific, mathematical, and educational review, which has not occurred.
+
+| Area | Status | Evidence |
+|---|---|---|
+| Clean-slate reconstruction | Implemented, integrated | 116 bounded deletion commits; `RESET_LOG.md`; new baseline |
+| Static build and PWA | Implemented, integrated, automated tests passing | `pnpm build`; Playwright offline reload |
+| Design system | Implemented, integrated, automated tests passing | Tokens, shell, responsive layouts, axe serious/critical clean |
+| Mathematics | Implemented, integrated, automated tests passing | 31 focused tests incl. rational, parser, algebra, calculus, limits, linear algebra |
+| Units and uncertainty | Implemented, integrated, automated tests passing | Unit/dimension/uncertainty tests |
+| Physics solvers | Implemented, integrated, automated tests passing | Scientific tests for mechanics, rotation, oscillations, fluids |
+| AP Physics 1 curriculum | Implemented, integrated, automated tests passing | 8 units, 40 topics, 80 objectives; coverage tests |
+| Textbook | Implemented, integrated, automated tests passing | 24 lessons; objective and topic coverage tests |
+| Question generation | Implemented, integrated, automated tests passing | 38 families; every topic and unit covered; 200-question sweeps |
+| Solutions and hints | Implemented, integrated, automated tests passing | Every family supplies steps, hints, verification |
+| Grading | Implemented, integrated, automated tests passing | Numeric, units, symbolic equivalence, choices, FRQ parts |
+| Practice | Implemented, integrated, automated tests passing | Session creation, grading, hints, persistence, review |
+| Examinations | Implemented, integrated, automated tests passing | 42 MCQ / 85 min + 4 FRQ / 95 min; resume, scoring, review |
+| Simulations | Implemented, integrated, automated tests passing | Seven models, RK4, plots, parameter changes |
+| Experiments | Implemented, integrated, automated tests passing | Six investigations, regression, uncertainty, CSV export |
+| Learning analytics | Implemented, integrated, automated tests passing | Mastery, recommendations, spaced review |
+| Storage and backup | Implemented, integrated, automated tests passing | Dexie schema, repository, integrity, backup/restore |
+| Authoring and packages | Implemented, integrated, automated tests passing | Draft validation, package integrity, import/export |
+| Desktop shell | Implemented; compile verified | Tauri 2 `cargo check`; installer not built in this environment |
+| Cross-browser testing | Not started | Chromium only so far |
+| Scientific peer review | Not started | Required before release-ready classification |
+| Accessibility audit | Implemented, automated partial | axe A/AA primary pages; manual screen-reader review pending |
+| Security audit | Implemented, automated partial | No `eval`, safe parser, package validation, CSP; no external audit |
+| Performance benchmarks | Not started | No device budgets measured |
+
+## Current counts
+
+- 8 units, 40 topics, 80 objectives, 73 equations, 39 misconceptions.
+- 24 lessons.
+- 38 question families.
+- 7 simulations, 6 experiments.
+- 147 Vitest tests, 10 Playwright tests.
+- AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
+
+## Release blockers
+
+1. Independent human review of physics models, curriculum mappings, lessons, and all question families.
+2. Full cross-browser and mobile-device acceptance testing.
+3. Runtime installation of imported lesson packages into the textbook (packages validate and questions can enter the library, but imported lessons are not yet merged into the Learn environment).
+4. Manual accessibility review with assistive technology.
+5. Built and tested Tauri installers for each target platform.
+6. Performance budgets measured on representative low-memory devices.
+7. Release artifacts: SBOM, signed builds, scientific and mathematical validation reports reviewed by humans.
