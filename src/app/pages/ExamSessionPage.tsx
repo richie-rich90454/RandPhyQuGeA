@@ -323,7 +323,7 @@ export function ExamSessionPage(): JSX.Element {
 															"min-width": "32px",
 															padding: "4px 6px",
 															background: isCurrent ? "var(--accent)" : answered ? "var(--accent-soft)" : "var(--surface)",
-															color: isCurrent ? "#fff" : "var(--text)",
+															color: isCurrent ? "var(--accent-contrast)" : "var(--text)",
 															border: flagged ? "1px solid var(--warning)" : undefined
 														}}
 														aria-label={`Question ${index() + 1}${answered ? ", answered" : ""}${flagged ? ", flagged" : ""}`}

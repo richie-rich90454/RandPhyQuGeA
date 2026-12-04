@@ -275,7 +275,7 @@ export function PracticeSessionPage(): JSX.Element {
 															style={{
 																"min-width": "34px",
 																background: itemIndex() === index() ? "var(--accent)" : item.grade ? "var(--accent-soft)" : "var(--surface)",
-																color: itemIndex() === index() ? "#fff" : "var(--text)"
+																color: itemIndex() === index() ? "var(--accent-contrast)" : "var(--text)"
 															}}
 															aria-label={`Question ${itemIndex() + 1}`}
 															onClick={() => setIndex(itemIndex())}

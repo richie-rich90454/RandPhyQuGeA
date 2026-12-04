@@ -1046,6 +1046,10 @@ legend {
 	background: var(--surface-hover);
 }
 
+.choice:disabled {
+	cursor: default;
+}
+
 .choice[aria-checked="true"] {
 	border-color: var(--accent);
 	background: var(--accent-soft);

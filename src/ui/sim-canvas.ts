@@ -109,7 +109,7 @@ export function drawSimulation(
 			context.strokeRect(-11, -14, 22, 14);
 			context.restore();
 			context.fillStyle = palette.secondary;
-			context.fillText(`s = ${(state[0] ?? 0).toFixed(2)} m`, padding + 6, padding);
+			context.fillText(`s = ${(state[0] ?? 0).toFixed(2)} m`, padding, height - 10);
 			break;
 		}
 		case "spring-oscillator": {
