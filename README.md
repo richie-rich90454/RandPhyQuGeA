@@ -1,96 +1,177 @@
 # RandPhyQuGeA
 
-RandPhyQuGeA is an open-source, static, offline-capable physics learning and exploration environment. The first complete curriculum is AP Physics 1: Algebra-Based.
+**A free, open-source, offline AP Physics 1 learning environment.** RandPhyQuGeA (Random Physics Question Generator) combines an algebra-based physics textbook, a procedural question generator, mathematical grading, full-length exam practice, interactive simulations, and synthetic laboratory investigations in one static web application. No account, backend, telemetry, or mandatory AI service is required.
 
-The application combines a textbook, a procedural question generator, mathematical grading, examinations, interactive simulations, synthetic experiments, a local learning library, and content authoring. All core computation and persistence run in the browser. There is no application backend, account system, mandatory AI provider, or required CDN.
+[![CI](https://github.com/richie-rich90454/RandPhyQuGeA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/richie-rich90454/RandPhyQuGeA/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![PWA offline](https://img.shields.io/badge/PWA-offline--ready-5A7FA3)](docs/ARCHITECTURE.md)
+[![Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-24C8DB)](src-tauri)
 
-## Implemented in this build
+[**Live demo**](https://richie-rich90454.github.io/RandPhyQuGeA/) · [Documentation](docs/README.md) · [Releases](https://github.com/richie-rich90454/RandPhyQuGeA/releases) · [Report an issue](https://github.com/richie-rich90454/RandPhyQuGeA/issues)
 
-- Eight AP Physics 1 units, 40 topics, 80 project-authored learning objectives, 73 equations, and 39 misconceptions.
-- 24 textbook lessons covering every topic, with worked examples, diagrams, equations, misconceptions, and sources.
-- 38 versioned question families covering every topic and all eight units, including numeric, symbolic, multiple-choice, multi-select, and multi-part free-response formats with rubric-only qualitative parts.
-- Seeded, reproducible generation with provenance and structural validation.
-- A typed expression engine with exact rational arithmetic, a safe parser, simplification, differentiation, integration, limits, linear and quadratic solving, linear systems, symbolic equivalence, LaTeX output, vectors, matrices, and numerical methods.
-- Dimensional analysis, units, exact quantities, uncertainty propagation, and units-aware grading.
-- AP Physics 1 examination blueprints: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, equally weighted; plus mixed, unit, and custom practice papers.
-- Seven simulation models with RK4 integration, parameter controls, observable state, and recorded plots.
-- Six synthetic experimental investigations with instrument resolution, seeded Gaussian noise, regression, uncertainty, and outlier analysis.
-- Local profiles, evidence-based mastery, recommendations, spaced review, saved questions, collections, notebooks, experiment records, and exam resume.
-- Versioned content packages, draft validation, printable worksheets and answer keys, profile backup and restore.
-- Installable PWA with offline asset caching, a first-party design system, KaTeX mathematics, and responsive layouts.
-- Tauri 2 desktop shell sharing the same web application.
+![RandPhyQuGeA: physics from models, not memorized answers](docs/assets/social-preview.png)
 
-## Requirements
+## Why RandPhyQuGeA?
 
-- Node.js 22.12 or newer (the SolidJS 2 runtime requirement).
-- pnpm 12 or newer.
-- Rust 1.77 or newer for the desktop shell.
+Most physics practice is a fixed question bank. RandPhyQuGeA generates each problem from a physical model, records the seed and parameters, and checks the answer against the same model. The result is reproducible practice with worked solutions, not a static answer key.
 
-## Development
+- **Actually offline.** The production build is a static site with a Workbox service worker. After the first visit, the textbook, question engine, simulations, and stored progress work without a network.
+- **No account and no cloud.** Profiles, attempts, saved questions, notebooks, and experiments live in IndexedDB on your device. Backup is an explicit JSON export.
+- **More than multiple choice.** Numeric, symbolic, multi-select, and multi-part free-response questions use units, dimensional analysis, uncertainty, algebraic equivalence, and rubric-based review.
+- **One scientific core.** The textbook, generator, simulations, experiments, and exams share the same typed physics models, units, and mathematics.
+- **Open and inspectable.** Every generated question carries provenance, assumptions, a solution graph, misconceptions, and validation findings.
+
+## What is inside
+
+| Environment | What it provides |
+|---|---|
+| **Learn** | 24 AP Physics 1 lessons across 8 units, with definitions, derivations, worked examples, diagrams, equations, and misconception notes |
+| **Practice** | 38 seeded question families covering every topic, with hints, worked solutions, units-aware grading, and reproducible seeds |
+| **Examine** | AP Physics 1 blueprint practice: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, equally weighted; plus mixed, unit, and custom papers |
+| **Explore** | 7 interactive simulation models with RK4 integration and 6 synthetic experiments with instrument resolution, seeded noise, regression, uncertainty, and CSV export |
+| **Library** | Local profiles, mastery evidence, recommendations, spaced review, saved questions, collections, notebooks, experiment records, and backup/restore |
+| **Create** | Versioned content-package authoring, schema validation, integrity checking, import/export, and printable worksheets |
+
+Additional capabilities:
+
+- 8 units, 40 topics, 80 project-authored learning objectives, 73 equations, and 39 misconceptions mapped to the AP Physics 1 course framework.
+- A typed expression engine with exact rationals, complex and interval arithmetic, arbitrary-precision evaluation, safe parsing, simplification, calculus, linear algebra, polynomial roots, and LaTeX output.
+- An installable PWA with responsive layouts, keyboard navigation, reduced-motion support, high-contrast themes, and self-hosted KaTeX.
+- A Tauri 2 desktop shell for Windows and Linux that shares the same web build.
+
+## Screenshots
+
+| Learn and practice | Simulations and experiments |
+|---|---|
+| ![AP Physics 1 practice question with multiple-choice answers, hints, and a worked solution](docs/assets/practice.png) | ![Projectile motion simulation with a trajectory plot and parameter controls](docs/assets/simulation.png) |
+
+| Home | Examination practice |
+|---|---|
+| ![RandPhyQuGeA home page with Learn, Practice, Examine, and Explore environments](docs/assets/home.png) | ![AP Physics 1 exam setup with multiple-choice and free-response sections](docs/assets/exam.png) |
+
+Screenshots are from the production build. The interface uses the first-party design system described in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+
+## Quick start
+
+### Use the hosted app
+
+Open the [live demo](https://richie-rich90454.github.io/RandPhyQuGeA/). Install it from your browser menu to run it as an offline PWA.
+
+### Run the web app locally
+
+Requirements: Node.js 22.12 or newer and pnpm 12 or newer.
 
 ```bash
+git clone https://github.com/richie-rich90454/RandPhyQuGeA.git
+cd RandPhyQuGeA
 pnpm install
 pnpm dev
 ```
 
-The web application runs at the Vite development URL. It works without any backend service.
+Build the static site with `pnpm build`; the output in `dist/` can be hosted at a domain root or subdirectory. No rewrite rules are required because routes are hash-based.
 
-## Verification
+### Build the desktop app
 
-```bash
-pnpm typecheck
-pnpm test          # deterministic unit, scientific, generation, grading, storage, and curriculum tests
-pnpm build         # static production build
-pnpm test:e2e      # Playwright static-site, offline, and accessibility acceptance tests
-```
-
-Current verification status is recorded in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) and [docs/TESTING.md](docs/TESTING.md). Independent human scientific and educational review of every question family is still required before those families can be described as release-ready.
-
-## Documentation
-
-All project documentation is under [`docs/`](docs/). See the [documentation index](docs/README.md) or start with:
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [Testing](docs/TESTING.md)
-- [Known limitations](docs/KNOWN_LIMITATIONS.md)
-- [Legal notices](docs/LEGAL.md)
-- [Privacy](docs/PRIVACY.md)
-- [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
-
-## Static deployment
-
-`pnpm build` writes an ordinary static site to `dist/`. The build uses relative asset paths and hash-based routes, so it can be hosted at a domain root or a subdirectory on GitHub Pages, an ordinary static server, or any object-storage static host. No rewrite rules are required.
-
-The web build precaches application assets and content with a generated service worker. After the first successful load, essential routes work offline.
-
-## Desktop
+Rust 1.77 or newer is also required.
 
 ```bash
 pnpm tauri:dev
 pnpm tauri:build
 ```
 
-The desktop shell uses the same `dist/` application. The desktop build adds no separate scientific engine.
+## AP Physics 1 coverage
 
-## Curriculum source
+The curriculum follows the eight-unit structure of the College Board AP Physics 1: Algebra-Based Course and Exam Description effective Fall 2024:
 
-The eight-unit structure follows the College Board AP Physics 1: Algebra-Based Course and Exam Description effective Fall 2024. The current exam structure was re-verified against the College Board AP Students assessment page on 2026-12-04: Section I has 42 multiple-choice questions in 1 hour 25 minutes; Section II has 4 free-response questions in 1 hour 35 minutes; each section is 50% of the score. Learning-objective wording and identifiers in this repository are project-authored and mapped to topics; they are not official College Board objective identifiers.
+1. Kinematics
+2. Force and Translational Dynamics
+3. Work, Energy, and Power
+4. Linear Momentum
+5. Torque and Rotational Dynamics
+6. Energy and Momentum of Rotating Systems
+7. Oscillations
+8. Fluids
 
-This project is independent and is not affiliated with or endorsed by the College Board.
+Objective wording and identifiers are project-authored and mapped to topics. They are not official College Board objective identifiers. See [docs/AP_PHYSICS_1.md](docs/AP_PHYSICS_1.md) and [docs/CURRICULUM.md](docs/CURRICULUM.md).
 
-## Legal and trademarks
+## How it works
 
-RandPhyQuGeA is an independent open-source educational project. It is not affiliated with, authorized by, sponsored by, endorsed by, or approved by the College Board or any educational institution. AP® and Advanced Placement® are registered trademarks of the College Board. References to AP Physics 1 identify the curriculum context only. No official AP examination questions or proprietary College Board content are reproduced.
+```text
+SolidJS 2 + Vite 8 + strict TypeScript
+        |
+        +-- Typed mathematics, units, uncertainty
+        +-- Physics models and solvers
+        +-- Seeded question generation and validation
+        +-- Grading, exams, simulations, experiments
+        +-- Dexie / IndexedDB persistence
+        |
+        +-- Static PWA (Workbox)  ->  GitHub Pages
+        +-- Tauri 2 shell         ->  Windows / Linux desktop
+```
 
-Generated questions, solutions, lessons, diagrams, simulations, experiments, and assessments are project material and are provided for practice and study without a guarantee of accuracy, completeness, or fitness for any assessment. Practice percentages are not predicted AP scores. Virtual experiments do not satisfy hands-on laboratory requirements. Nothing in the application is legal, medical, financial, or professional academic advice.
+There is no application server. All computation and persistence run in the browser or the Tauri webview. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and decisions.
 
-Third-party software and fonts are distributed under their respective licenses; see [Third-party notices](docs/THIRD_PARTY_NOTICES.md), `release/licenses.json`, and `release/sbom.cdx.json`. The application is provided under the Apache License 2.0 on an “AS IS” basis, without warranties or conditions of any kind. See [LICENSE](LICENSE) and the full [legal notices](docs/LEGAL.md). This summary is not legal advice.
+## Verification
 
-## Data and privacy
+```bash
+pnpm typecheck
+pnpm test          # unit, scientific, generation, grading, storage, and curriculum tests
+pnpm build
+pnpm test:e2e      # Playwright: static site, offline, mobile, accessibility, performance
+pnpm audit
+```
 
-Profiles, attempts, saved work, notebooks, experiments, drafts, and examination attempts live in IndexedDB on the local device. Backups are explicit JSON exports. There is no telemetry, advertising, mandatory account, or remote synchronization.
+Current automated status: strict TypeScript pass, 192 Vitest tests pass, 64 Playwright project runs pass (18 Chromium-only accessibility entries skip by design on other browsers), zero dependency advisories, and a successful production build. A scientific audit independently recomputes every numeric and symbolic answer across all 38 question families.
 
-## License
+Automated checks are not a substitute for human review. Independent scientific, educational, accessibility, and legal review is still outstanding, so no subsystem is claimed release-ready. See [docs/TESTING.md](docs/TESTING.md), [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
-Apache License 2.0. See [LICENSE](LICENSE).
+## FAQ
+
+### Is RandPhyQuGeA affiliated with the College Board?
+
+No. RandPhyQuGeA is an independent open-source project. It is not affiliated with, authorized by, sponsored by, or endorsed by the College Board. AP and Advanced Placement are registered trademarks of the College Board. References to AP Physics 1 identify the curriculum context only. No official AP exam questions or proprietary College Board content are reproduced.
+
+### Does it work offline?
+
+Yes. The web build precaches application assets and content with a service worker. After the first successful load, essential routes work without a network. Progress is stored locally in IndexedDB.
+
+### Are these real AP exam questions?
+
+No. Questions are generated from physical models and project-authored content. Practice scores are not predicted AP scores. The examination environment is independent practice, not the official College Board delivery platform.
+
+### Do I need an account, API key, or internet connection?
+
+No account or API key is required. All core features run locally. A network connection is only needed for the initial download, updates, or optional links to external resources.
+
+### Does it run on phones and tablets?
+
+The PWA is responsive and installable on modern Android and iOS browsers. Emulated mobile Chrome and Safari workflows pass automated tests; physical-device acceptance and manual screen-reader review are still pending.
+
+### Can I use it in a classroom?
+
+The Apache 2.0 license permits reuse and adaptation. The project provides no warranty and is not a substitute for laboratory work, instruction, or professional academic advice. Review [docs/LEGAL.md](docs/LEGAL.md) before distribution.
+
+## Documentation
+
+All project documentation lives in [`docs/`](docs/). Start with the [documentation index](docs/README.md).
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Testing](docs/TESTING.md)
+- [Curriculum](docs/CURRICULUM.md)
+- [Physics engine](docs/PHYSICS_ENGINE.md)
+- [Question generation](docs/GENERATION.md)
+- [Simulations](docs/SIMULATION.md) and [experiments](docs/EXPERIMENTS.md)
+- [Security](docs/SECURITY.md), [privacy](docs/PRIVACY.md), and [legal notices](docs/LEGAL.md)
+- [Packaging report](docs/packaging-report.md) and [known limitations](docs/KNOWN_LIMITATIONS.md)
+
+## Contributing
+
+Issues and pull requests are welcome. Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) and [docs/CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md) before contributing. Scientific corrections should include a reproducible seed, the expected model behavior, and a derivation or source.
+
+## License and disclaimers
+
+RandPhyQuGeA is released under the [Apache License 2.0](LICENSE). Third-party software and fonts remain under their respective licenses; see [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) and `release/sbom.cdx.json`.
+
+The application is provided on an "AS IS" basis, without warranties or conditions of any kind. Nothing in the application or repository is legal, medical, financial, or professional academic advice. Generated content may contain errors. Virtual experiments do not satisfy hands-on laboratory requirements. This project is independent and is not endorsed by the College Board or any educational institution. See the full [legal notices](docs/LEGAL.md).
