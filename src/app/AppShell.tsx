@@ -63,7 +63,12 @@ export function AppShell(props: AppShellProps): JSX.Element {
 
 	return (
 		<div class="app-shell">
-			<a class="skip-link" href="#main-content">
+			<a class="skip-link" href="#main-content" onClick={(event) => {
+				event.preventDefault();
+				const main = document.getElementById("main-content");
+				main?.focus();
+				main?.scrollIntoView({ block: "start" });
+			}}>
 				Skip to content
 			</a>
 			<aside class="rail" aria-label="Primary navigation">

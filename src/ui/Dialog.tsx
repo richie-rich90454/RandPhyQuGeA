@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, Show } from "solid-js";
+import { createEffect, createUniqueId, Show } from "solid-js";
 import { CloseIcon } from "./icons";
 
 export interface DialogProps {
@@ -12,6 +12,7 @@ export interface DialogProps {
 
 export function Dialog(props: DialogProps): JSX.Element {
 	let dialog: HTMLDialogElement | undefined;
+	const titleId = `dialog-title-${createUniqueId()}`;
 
 	createEffect(
 		() => props.open,
@@ -26,14 +27,14 @@ export function Dialog(props: DialogProps): JSX.Element {
 		<dialog
 			ref={dialog}
 			class="dialog"
-			aria-labelledby="dialog-title"
+			aria-labelledby={titleId}
 			onClose={() => props.onClose()}
 			onClick={(event) => {
 				if (event.target === dialog) props.onClose();
 			}}
 		>
 			<div class="dialog-header">
-				<h2 class="dialog-title" id="dialog-title">
+				<h2 class="dialog-title" id={titleId}>
 					{props.title}
 				</h2>
 				<button type="button" class="icon-button" aria-label="Close dialog" onClick={() => props.onClose()}>

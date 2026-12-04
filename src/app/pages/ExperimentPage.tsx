@@ -120,14 +120,14 @@ export function ExperimentPage(props: { experimentId: string }): JSX.Element {
 									</h2>
 									<span class="section-note">{experiment().variables.length} variables</span>
 								</div>
-								<div class="definition-list">
+								<dl class="definition-list">
 									<dt>Hypothesis</dt>
 									<dd>{experiment().hypothesis}</dd>
 									<dt>Apparatus</dt>
 									<dd>{experiment().apparatus.join(", ")}</dd>
 									<dt>Analysis</dt>
 									<dd>{experiment().analysis.method}</dd>
-								</div>
+								</dl>
 								<ol style={{ "font-size": "var(--text-sm)", "padding-left": "20px", display: "flex", "flex-direction": "column", gap: "4px" }}>
 									<For each={experiment().procedure}>{(step) => <li>{step}</li>}</For>
 								</ol>

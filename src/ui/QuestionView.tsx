@@ -117,7 +117,6 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 									<button
 										type="button"
 										class={`choice ${gradedClass()}`}
-										aria-pressed={isSelected(choice.id) ? "true" : "false"}
 										role={props.question.format === "multiple-choice" ? "radio" : "checkbox"}
 										aria-checked={isSelected(choice.id) ? "true" : "false"}
 										disabled={props.disabled}
