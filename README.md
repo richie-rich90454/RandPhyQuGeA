@@ -8,7 +8,7 @@ The application combines a textbook, a procedural question generator, mathematic
 
 - Eight AP Physics 1 units, 40 topics, 80 project-authored learning objectives, 73 equations, and 39 misconceptions.
 - 24 textbook lessons covering every topic, with worked examples, diagrams, equations, misconceptions, and sources.
-- 38 versioned question families covering every topic and all eight units, including numeric, symbolic, multiple-choice, multi-select, and four-part free-response formats.
+- 38 versioned question families covering every topic and all eight units, including numeric, symbolic, multiple-choice, multi-select, and multi-part free-response formats with rubric-only qualitative parts.
 - Seeded, reproducible generation with provenance and structural validation.
 - A typed expression engine with exact rational arithmetic, a safe parser, simplification, differentiation, integration, limits, linear and quadratic solving, linear systems, symbolic equivalence, LaTeX output, vectors, matrices, and numerical methods.
 - Dimensional analysis, units, exact quantities, uncertainty propagation, and units-aware grading.

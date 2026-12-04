@@ -11,7 +11,7 @@ Updated 2026-12-04.
 - Units, dimensions, quantities, uncertainty, and units-aware arithmetic.
 - AP Physics 1 curriculum: 8 units, 40 topics, 80 objectives, 73 equations, 39 misconceptions.
 - 24 textbook lessons with complete topic and objective coverage.
-- 38 question families covering every topic, all eight units, five answer formats including four-part free response.
+- 38 question families covering every topic, all eight units, five answer formats including multi-part free response with rubric-only qualitative parts.
 - Physics solvers for mechanics, rotation, oscillations, and fluids with assumptions and validation.
 - Grading for numeric units, symbolic equivalence, choices, multi-select, and rubric parts.
 - Practice workflow with hints, worked solutions, local attempt persistence, session restore, and saved questions.
