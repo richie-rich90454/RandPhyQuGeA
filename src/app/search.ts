@@ -1,5 +1,5 @@
 import { curriculum, equationById } from "../curriculum";
-import { allLessons } from "../content";
+import { allLessonsIncludingImported } from "../content";
 import { allFamilies } from "../generation/api";
 
 export type SearchKind = "unit" | "topic" | "lesson" | "objective" | "equation" | "question-family";
@@ -53,7 +53,7 @@ export function searchIndex(): readonly SearchResult[] {
 			keywords: objective.statement
 		});
 	}
-	for (const lesson of allLessons) {
+	for (const lesson of allLessonsIncludingImported()) {
 		const text = stripMath(
 			lesson.blocks
 				.map((block) => {

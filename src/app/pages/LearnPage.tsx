@@ -4,11 +4,11 @@ import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Feedback";
 import { curriculum } from "../../curriculum";
-import { allLessons } from "../../content";
+import { allLessonsIncludingImported } from "../../content";
 import { linkTo } from "../router";
 
 export function LearnPage(): JSX.Element {
-	const lessonCount = createMemo(() => allLessons.length);
+	const lessonCount = createMemo(() => allLessonsIncludingImported().length);
 
 	return (
 		<div class="page wide">
@@ -39,7 +39,7 @@ export function LearnPage(): JSX.Element {
 			<div class="flat-list">
 				<For each={curriculum.units}>
 					{(unit) => {
-						const lessons = createMemo(() => allLessons.filter((lesson) => lesson.unitId === unit.id));
+						const lessons = createMemo(() => allLessonsIncludingImported().filter((lesson) => lesson.unitId === unit.id));
 						return (
 							<a class="list-link" href={linkTo(`/learn/${unit.id}`)} style={{ padding: "20px 4px" }}>
 								<div style={{ "min-width": "0" }}>

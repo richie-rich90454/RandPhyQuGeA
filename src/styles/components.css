@@ -1188,6 +1188,10 @@ legend {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
+	.lesson-layout .sticky-aside {
+		order: -1;
+	}
+
 	.sticky-aside {
 		position: static;
 	}

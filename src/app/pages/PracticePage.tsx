@@ -7,6 +7,7 @@ import { curriculum } from "../../curriculum";
 import { currentRoute, navigate } from "../router";
 import { defaultDifficulty, setDefaultDifficulty, saveLearningPreferences } from "../preferences";
 import { startPractice } from "../practice";
+import { difficultyLabel } from "../format";
 import { listFamilies } from "../../generation/api";
 import type { QuestionFormat } from "../../generation/types";
 
@@ -150,7 +151,7 @@ export function PracticePage(): JSX.Element {
 							<dt>Questions</dt>
 							<dd>{count()}</dd>
 							<dt>Difficulty</dt>
-							<dd>{difficulty()}</dd>
+							<dd>{difficultyLabel(difficulty())}</dd>
 							<dt>Families</dt>
 							<dd>{availableFamilies().length}</dd>
 						</dl>

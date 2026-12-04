@@ -165,7 +165,7 @@ export function ExaminePage(): JSX.Element {
 							</p>
 						</Show>
 						<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
-							Timing starts immediately. Answers are stored locally as you work. Closing the page does not submit the examination, but reloading starts a new session in this build unless a saved session exists.
+							Timing starts immediately. Answers are stored locally as you work. Closing or reloading pauses the attempt; resume it from the Library without resetting the timer.
 						</p>
 					</div>
 					<div class="workspace-panel">

@@ -40,7 +40,7 @@ export function LessonPage(props: { unitId: string; lessonId: string }): JSX.Ele
 						/>
 					</div>
 
-					<div class="split-layout">
+					<div class="split-layout lesson-layout">
 						<div>
 							<LessonView lesson={resolved()} />
 							<nav class="control-row no-print" style={{ "justify-content": "space-between", "margin-top": "32px", "border-top": "1px solid var(--border)", "padding-top": "16px" }}>
