@@ -7,6 +7,7 @@
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
 [![PWA offline](https://img.shields.io/badge/PWA-offline--ready-5A7FA3)](docs/ARCHITECTURE.md)
 [![Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-24C8DB)](src-tauri)
+[![Preview release](https://img.shields.io/github/v/release/richie-rich90454/RandPhyQuGeA?include_prereleases&label=preview)](https://github.com/richie-rich90454/RandPhyQuGeA/releases)
 
 [**Live demo**](https://richie-rich90454.github.io/RandPhyQuGeA/) · [Documentation](docs/README.md) · [Releases](https://github.com/richie-rich90454/RandPhyQuGeA/releases) · [Report an issue](https://github.com/richie-rich90454/RandPhyQuGeA/issues)
 
