@@ -146,7 +146,8 @@ test.describe("RandPhyQuGeA action audit", () => {
 	test("keeps simulation parameters scoped to their own model", async ({ page }) => {
 		await page.goto("/#/explore/sim/projectile");
 		const speed = page.locator("label.slider-row").filter({ hasText: "Launch speed" }).locator("input");
-		await speed.evaluate((input) => {
+		await speed.evaluate((element) => {
+			const input = element as HTMLInputElement;
 			input.value = "55";
 			input.dispatchEvent(new Event("input", { bubbles: true }));
 		});
