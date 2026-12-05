@@ -73,6 +73,17 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await expect(page.getByRole("button", { name: "Submit examination" })).toBeVisible();
 	});
 
+	test("configures and starts a custom examination", async ({ page }) => {
+		await page.goto("/#/examine");
+		await page.getByRole("radio", { name: /Custom examination/ }).check();
+		await page.getByRole("spinbutton", { name: /Multiple-choice questions/ }).fill("3");
+		await page.getByRole("spinbutton", { name: /Multiple-choice minutes/ }).fill("6");
+		await page.getByRole("spinbutton", { name: /Free-response questions/ }).fill("0");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
+		await expect(page.getByText("Question 1 of 3")).toBeVisible();
+	});
+
 	test("saves an examination answer and marks the navigator", async ({ page }) => {
 		await page.goto("/#/examine");
 		await page.getByRole("button", { name: "Begin examination" }).click();
@@ -84,9 +95,18 @@ test.describe("RandPhyQuGeA action audit", () => {
 	});
 
 	test("saves a practice question, a collection, and a notebook entry", async ({ page }) => {
+		await page.addInitScript(() => {
+			window.open = (() => {
+				const scope = window as unknown as { __printablesOpened?: number };
+				scope.__printablesOpened = (scope.__printablesOpened ?? 0) + 1;
+				return {} as Window;
+			}) as typeof window.open;
+		});
 		await page.goto("/#/practice");
 		await page.getByRole("button", { name: "Start practice" }).click();
 		await expect(page).toHaveURL(/practice\/session/);
+		await page.getByRole("button", { name: "Flag for review" }).click();
+		await expect(page.getByRole("button", { name: "Unflag" })).toBeVisible();
 		await page.getByRole("button", { name: "Save question" }).click();
 		await expect(page.getByText("Saved to the library.")).toBeVisible();
 		await page.goto("/#/library");
@@ -102,9 +122,15 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await questionDialog.getByLabel("Add to collection").selectOption({ label: "Mechanics review" });
 		await questionDialog.getByRole("button", { name: "Add to collection" }).click();
 		await expect(page.getByText("Added to Mechanics review.")).toBeVisible();
+		await questionDialog.getByLabel("Annotation").fill("Check the sign convention before reusing this question.");
+		await questionDialog.getByRole("button", { name: "Save annotation" }).click();
+		await expect(page.getByText("Question annotation saved.")).toBeVisible();
 		await questionDialog.getByRole("button", { name: "Close", exact: true }).click();
+		await expect(page.getByText("Check the sign convention before reusing this question.")).toBeVisible();
 		await expect(page.locator(".flat-list .list-link").filter({ hasText: "Mechanics review" }).first().getByText(/1 question/)).toBeVisible();
 		await page.getByText("View questions").click();
+		await page.locator(".list-link").filter({ hasText: "Mechanics review" }).getByRole("button", { name: "Print worksheet" }).click();
+		expect(await page.evaluate(() => (window as unknown as { __printablesOpened?: number }).__printablesOpened)).toBe(1);
 		await page.getByRole("tab", { name: "Notebook" }).click();
 		await page.getByRole("button", { name: "New entry" }).click();
 		const noteDialog = page.getByRole("dialog", { name: "New notebook entry" });
@@ -114,13 +140,22 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await page.getByRole("tab", { name: "Notebook" }).click();
 		await expect(page.getByText("Momentum check")).toBeVisible();
 		await page.getByText("Momentum check").click();
+		await page.locator("details").filter({ hasText: "Momentum check" }).getByRole("button", { name: "Edit" }).click();
+		const editDialog = page.getByRole("dialog", { name: "Edit notebook entry" });
+		await editDialog.getByLabel("Title").fill("Momentum check revised");
+		await editDialog.getByRole("button", { name: "Save changes" }).click();
+		await expect(page.getByText("Momentum check revised")).toBeVisible();
+		await page.getByText("Momentum check revised").click();
 		page.once("dialog", (dialog) => dialog.accept());
-		await page.locator("details").filter({ hasText: "Momentum check" }).getByRole("button", { name: "Delete" }).click();
-		await expect(page.getByText("Momentum check")).toHaveCount(0);
+		await page.locator("details").filter({ hasText: "Momentum check revised" }).getByRole("button", { name: "Delete" }).click();
+		await expect(page.getByText("Momentum check revised")).toHaveCount(0);
 		await page.getByRole("tab", { name: "Saved work" }).click();
 		page.once("dialog", (dialog) => dialog.accept());
 		await page.locator(".list-link").filter({ hasText: "Mechanics review" }).getByRole("button", { name: "Delete" }).click();
 		await expect(page.getByText("Mechanics review")).toHaveCount(0);
+		await page.getByRole("tab", { name: "Profiles and data" }).click();
+		await page.getByRole("button", { name: "Check integrity" }).click();
+		await expect(page.getByRole("heading", { name: "Integrity check passed" })).toBeVisible();
 	});
 
 	test("validates drafts and authoring expressions", async ({ page }) => {
@@ -135,6 +170,13 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await page.getByRole("button", { name: "Validate" }).click();
 		await expect(page.getByText("The draft is not valid JSON.")).toBeVisible();
 		await expect(page.getByRole("button", { name: "Save draft" })).toBeEnabled();
+		await page.getByLabel("Draft type").selectOption("lesson");
+		await page.getByLabel("Draft type").selectOption("question");
+		await page.getByRole("button", { name: "Publish" }).click();
+		await expect(page.getByText("Published Example question to Saved work.")).toBeVisible();
+		await page.getByLabel("Draft type").selectOption("collection");
+		await page.getByRole("button", { name: "Publish" }).click();
+		await expect(page.getByText("Published Example collection to Saved work.")).toBeVisible();
 	});
 
 	test("shows deferred practice feedback only after the session", async ({ page }) => {
@@ -159,6 +201,8 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await expect(page.locator(".feedback")).toHaveCount(0);
 		await page.getByRole("button", { name: "Finish session" }).click();
 		await expect(page.getByRole("heading", { name: "Session review" })).toBeVisible();
+		await page.getByRole("button", { name: "Practice again" }).click();
+		await expect(page.getByText(/Question 1 of \d+/)).toBeVisible();
 	});
 
 	test("keeps simulation parameters scoped to their own model", async ({ page }) => {
