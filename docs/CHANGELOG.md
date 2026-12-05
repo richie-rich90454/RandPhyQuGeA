@@ -17,6 +17,10 @@ All notable changes to this project are recorded here. The project follows Conve
 
 - Module-level icon elements were reused across the rail and page content, leaving later icons empty; icon components now create their own elements.
 - Plot backgrounds and worksheet notation now follow the shared palette and sentence-case conventions.
+- The examination countdown no longer doubles its interval each second; it now tracks elapsed wall-clock time, expires once, and submits expired attempts from any route.
+- Fixed stale settings persistence, simulation parameter leakage between models, slider replacement during drags, printable-document pop-up handling, and library links that bypassed the hash router.
+- Fixed grading so multi-select requires the exact set, units are required by default, omitted free-response parts cannot earn full credit, calculator-only unit examinations generate correctly, and backup/restore keeps examination and review data.
+- Fixed command-palette and dialog interaction edge cases, the calculator's open-parenthesis key, print layout chrome, and search links to library sections.
 
 ## 0.1.0 — 2026-12-04
 
