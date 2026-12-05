@@ -79,9 +79,11 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await page.getByRole("spinbutton", { name: /Multiple-choice questions/ }).fill("3");
 		await page.getByRole("spinbutton", { name: /Multiple-choice minutes/ }).fill("6");
 		await page.getByRole("spinbutton", { name: /Free-response questions/ }).fill("0");
+		await page.getByRole("checkbox", { name: /Untimed examination/ }).check();
 		await page.getByRole("button", { name: "Begin examination" }).click();
 		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
 		await expect(page.getByText("Question 1 of 3")).toBeVisible();
+		await expect(page.getByText("Untimed", { exact: true })).toBeVisible();
 	});
 
 	test("saves an examination answer and marks the navigator", async ({ page }) => {

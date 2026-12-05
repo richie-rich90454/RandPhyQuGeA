@@ -55,7 +55,7 @@ export function ExamSessionPage(): JSX.Element {
 		const interval = setInterval(() => {
 			const seconds = syncExamClock();
 			const active = examSession();
-			if (seconds <= 0 && active?.attempt.status === "in-progress") void finishExam();
+			if (seconds === 0 && active?.attempt.status === "in-progress") void finishExam();
 		}, 1000);
 		return () => clearInterval(interval);
 	});
@@ -292,8 +292,8 @@ export function ExamSessionPage(): JSX.Element {
 								</div>
 							</div>
 							<div class="control-row">
-								<span class="badge" style={{ "font-variant-numeric": "tabular-nums", color: remaining() < 300 ? "var(--danger)" : undefined }}>
-									{formatDuration(remaining())} remaining
+								<span class="badge" style={{ "font-variant-numeric": "tabular-nums", color: remaining() >= 0 && remaining() < 300 ? "var(--danger)" : undefined }}>
+									{remaining() < 0 ? "Untimed" : `${formatDuration(remaining())} remaining`}
 								</span>
 								<Button onClick={() => setShowReference(true)} variant="ghost" size="sm" disabled={active().referenceSheets.length === 0}>
 									Reference sheet
@@ -392,7 +392,7 @@ export function ExamSessionPage(): JSX.Element {
 								<div class="workspace-panel">
 									<h2 class="card-title">Examination conditions</h2>
 									<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
-										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The clock runs continuously until you submit.
+										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. {active().instance.untimed ? "No countdown or automatic submission applies to this paper." : "The clock runs continuously until you submit."}
 									</p>
 								</div>
 							</aside>

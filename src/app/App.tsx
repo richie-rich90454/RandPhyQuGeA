@@ -53,7 +53,7 @@ export function App(): JSX.Element {
 	onSettled(() => {
 		const interval = setInterval(() => {
 			const active = examSession();
-			if (active?.attempt.status === "in-progress" && remainingExamSeconds() <= 0) void finishExam();
+			if (active?.attempt.status === "in-progress" && remainingExamSeconds() === 0) void finishExam();
 		}, 5000);
 		return () => clearInterval(interval);
 	});

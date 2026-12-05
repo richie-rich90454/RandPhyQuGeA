@@ -31,6 +31,7 @@ export function ExaminePage(): JSX.Element {
 	const [customMcqMinutes, setCustomMcqMinutes] = createSignal(20);
 	const [customFrqCount, setCustomFrqCount] = createSignal(1);
 	const [customFrqMinutes, setCustomFrqMinutes] = createSignal(25);
+	const [untimed, setUntimed] = createSignal(false);
 
 	const customSections = createMemo<readonly ExamSectionBlueprint[]>(() => {
 		const sections: ExamSectionBlueprint[] = [];
@@ -72,7 +73,7 @@ export function ExaminePage(): JSX.Element {
 			customSections().some((section) => !Number.isFinite(section.durationMinutes) || section.durationMinutes < 1)
 	);
 
-	const blueprint = createMemo<ExamBlueprint>(() => {
+	const baseBlueprint = createMemo<ExamBlueprint>(() => {
 		if (mode() === "custom") {
 			return createCustomBlueprint({
 				id: "ap-physics-1.custom",
@@ -85,6 +86,8 @@ export function ExaminePage(): JSX.Element {
 		if (mode() === "mixed") return createMixedBlueprint({ unitIds: units.map((unit) => unit.id) });
 		return createTopicBlueprint({ unitId: topicUnit() });
 	});
+
+	const blueprint = createMemo<ExamBlueprint>(() => ({ ...baseBlueprint(), untimed: untimed() }));
 
 	const structure = createMemo(() =>
 		blueprint().sections.map((section) => ({
@@ -231,6 +234,15 @@ export function ExaminePage(): JSX.Element {
 								</Field>
 							</div>
 						</Show>
+						<label class="checkbox-row" style={{ "align-items": "flex-start" }}>
+							<input type="checkbox" checked={untimed()} onChange={(event) => setUntimed(event.currentTarget.checked)} />
+							<span>
+								<strong style={{ display: "block" }}>Untimed examination</strong>
+								<span style={{ color: "var(--text-secondary)", "font-size": "var(--text-sm)" }}>
+									No countdown and no automatic submission. Section durations remain the timed equivalents for reference.
+								</span>
+							</span>
+						</label>
 					</section>
 
 					<section class="section" aria-labelledby="structure-heading">
@@ -273,7 +285,7 @@ export function ExaminePage(): JSX.Element {
 						<h2 class="card-title">Before you begin</h2>
 						<dl class="definition-list">
 							<dt>Total time</dt>
-							<dd>{pluralize(blueprint().totalMinutes, "minute")}</dd>
+							<dd>{blueprint().untimed ? "Untimed" : pluralize(blueprint().totalMinutes, "minute")}</dd>
 							<dt>Calculator</dt>
 							<dd>{blueprint().calculatorAllowed ? "Permitted" : "Not permitted"}</dd>
 							<dt>Reference sheet</dt>

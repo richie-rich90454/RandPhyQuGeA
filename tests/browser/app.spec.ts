@@ -180,6 +180,33 @@ test.describe("RandPhyQuGeA static application", () => {
 		expect(download.suggestedFilename()).toMatch(/randphyqugea-backup-.*\.json/);
 	});
 
+	test("exports and restores a profile backup", async ({ page }) => {
+		await page.goto("/#/library?tab=notebook");
+		await page.getByRole("button", { name: "New entry" }).click();
+		const noteDialog = page.getByRole("dialog", { name: "New notebook entry" });
+		await noteDialog.getByLabel("Title").fill("Restore target");
+		await noteDialog.getByLabel("Notes").fill("This note should return after restoring the exported profile.");
+		await noteDialog.getByRole("button", { name: "Save entry" }).click();
+		await expect(page.getByText("Restore target")).toBeVisible();
+		await page.getByRole("tab", { name: "Profiles and data" }).click();
+		const downloadPromise = page.waitForEvent("download");
+		await page.getByRole("button", { name: "Export active profile" }).click();
+		const download = await downloadPromise;
+		const filePath = await download.path();
+		expect(filePath).toBeTruthy();
+		await page.getByRole("tab", { name: "Notebook" }).click();
+		await page.getByText("Restore target").click();
+		page.once("dialog", (dialog) => dialog.accept());
+		await page.locator("details").filter({ hasText: "Restore target" }).getByRole("button", { name: "Delete" }).click();
+		await expect(page.getByText("Restore target")).toHaveCount(0);
+		await page.getByRole("tab", { name: "Profiles and data" }).click();
+		page.once("dialog", (dialog) => dialog.accept());
+		await page.locator('input[type="file"]').setInputFiles(filePath!);
+		await expect(page.getByText("Backup restored. Reloading records.")).toBeVisible({ timeout: 30000 });
+		await page.getByRole("tab", { name: "Notebook" }).click();
+		await expect(page.getByText("Restore target")).toBeVisible();
+	});
+
 	test("opens the examination calculator and evaluates an expression", async ({ page }) => {
 		await page.goto("/#/examine");
 		await page.getByRole("button", { name: "Begin examination" }).click();
@@ -194,7 +221,13 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByLabel("Expression")).toHaveValue("");
 	});
 
-	test("exports and re-imports a verified content package", async ({ page }) => {
+	test("exports and re-imports a verified content package with its collection", async ({ page }) => {
+		await page.goto("/#/library?tab=saved");
+		await page.getByRole("button", { name: "New collection" }).click();
+		const collectionDialog = page.getByRole("dialog", { name: "New collection" });
+		await collectionDialog.getByLabel("Name").fill("Package collection");
+		await collectionDialog.getByRole("button", { name: "Create" }).click();
+		await expect(page.getByText("Package collection")).toBeVisible();
 		await page.goto("/#/create");
 		await page.getByRole("tab", { name: "Packages" }).click();
 		const downloadPromise = page.waitForEvent("download");
@@ -202,8 +235,16 @@ test.describe("RandPhyQuGeA static application", () => {
 		const download = await downloadPromise;
 		const filePath = await download.path();
 		expect(filePath).toBeTruthy();
+		await page.goto("/#/library?tab=saved");
+		page.once("dialog", (dialog) => dialog.accept());
+		await page.locator(".list-link").filter({ hasText: "Package collection" }).getByRole("button", { name: "Delete" }).click();
+		await expect(page.getByText("Package collection")).toHaveCount(0);
+		await page.goto("/#/create");
+		await page.getByRole("tab", { name: "Packages" }).click();
 		await page.locator('input[type="file"]').last().setInputFiles(filePath!);
-		await expect(page.getByText(/Package verified/)).toBeVisible({ timeout: 30000 });
+		await expect(page.getByText(/1 collections added/)).toBeVisible({ timeout: 30000 });
+		await page.goto("/#/library?tab=saved");
+		await expect(page.getByText("Package collection")).toBeVisible();
 	});
 
 	test("reproduces the same practice set from a fixed seed", async ({ page }) => {
