@@ -5,19 +5,20 @@ import { Button } from "../../ui/Button";
 import { Badge, Callout, EmptyState } from "../../ui/Feedback";
 import { Field } from "../../ui/Dialog";
 import { createDraft, validateDraftPayload, type DraftKind } from "../../authoring";
-import { formatValidationIssues, validateMathExpression, validateUnitString } from "../../authoring";
+import { validateMathExpression, validateUnitString } from "../../authoring";
 import { activeProfile } from "../profile";
-import { deleteDraft, listDrafts, saveDraft, saveSavedQuestion } from "../../storage";
+import { deleteDraft, listDrafts, saveCollection, saveDraft, saveSavedQuestion } from "../../storage";
 import type { AuthoringDraft, SavedQuestion } from "../../storage/types";
 import { createContentPackage, exportContentPackageJson, importContentPackage } from "../../export";
 import { allLessons, allLessonsIncludingImported, installImportedLessons, installedLessonIds, lessonById, removeImportedLesson } from "../../content";
-import { downloadJson, downloadText } from "../download";
+import { downloadText } from "../download";
 import { parseMath } from "../../math";
 import { parseUnit } from "../../units";
 import type { GeneratedQuestion } from "../../generation/types";
 import type { Lesson } from "../../content/types";
 import { listSavedQuestions, listCollections, saveImportedLesson } from "../../storage";
 import { deleteImportedLesson } from "../../storage";
+import { invalidateSearchIndex } from "../search";
 
 type Tab = "drafts" | "packages" | "tools";
 
@@ -78,7 +79,7 @@ const templates: Readonly<Record<DraftKind, string>> = {
 		null,
 		2
 	),
-	collection: JSON.stringify({ name: "Example collection", description: "Authored collection.", questionIds: [] }, null, 2)
+	collection: JSON.stringify({ id: "authored.collection.example", name: "Example collection", description: "Authored collection.", questionIds: [], lessonIds: [] }, null, 2)
 };
 
 export function CreatePage(): JSX.Element {
@@ -86,6 +87,7 @@ export function CreatePage(): JSX.Element {
 	const [kind, setKind] = createSignal<DraftKind>("question");
 	const [title, setTitle] = createSignal("Untitled draft");
 	const [payloadText, setPayloadText] = createSignal(templates.question);
+	const [editingDraftId, setEditingDraftId] = createSignal<string | null>(null);
 	const [issues, setIssues] = createSignal<readonly { severity: string; message: string }[]>([]);
 	const [drafts, setDrafts] = createSignal<readonly AuthoringDraft[]>([]);
 	const [message, setMessage] = createSignal("");
@@ -142,7 +144,8 @@ export function CreatePage(): JSX.Element {
 			setError(parsed.message);
 			return;
 		}
-		const draft = createDraft({ profileId: profile.id, kind: kind(), title: title(), payload: parsed.value });
+		const wasEditing = Boolean(editingDraftId());
+		const draft = createDraft({ profileId: profile.id, kind: kind(), title: title(), payload: parsed.value, id: editingDraftId() ?? undefined });
 		if (!draft.ok) {
 			setError(`${draft.error.message} ${draft.error.detail ?? ""}`);
 			return;
@@ -152,13 +155,82 @@ export function CreatePage(): JSX.Element {
 			setError(saved.error.message);
 			return;
 		}
-		setMessage("Draft saved locally.");
+		setEditingDraftId(saved.value.id);
+		setMessage(wasEditing ? "Draft updated locally." : "Draft saved locally.");
 		await refreshDrafts();
+	};
+
+	const publish = async () => {
+		setMessage("");
+		setError("");
+		const profile = activeProfile();
+		if (!profile) {
+			setError("A local profile is required.");
+			return;
+		}
+		const parsed = parsedPayload();
+		if (!parsed.ok) {
+			setIssues([{ severity: "error", message: parsed.message }]);
+			setError(parsed.message);
+			return;
+		}
+		const report = validateDraftPayload(kind(), parsed.value);
+		setIssues(report.issues.map((issue) => ({ severity: issue.severity, message: issue.message })));
+		if (!report.ok) {
+			setError("The draft has validation errors and was not published.");
+			return;
+		}
+		if (kind() === "question") {
+			const question = parsed.value as GeneratedQuestion;
+			const saved = await saveSavedQuestion({ profileId: profile.id, question, tags: ["authored", question.familyId] });
+			if (!saved.ok) {
+				setError(saved.error.message);
+				return;
+			}
+			setMessage(`Published ${question.title} to Saved work.`);
+			return;
+		}
+		if (kind() === "lesson") {
+			const lesson = parsed.value as Lesson;
+			if (allLessons.some((core) => core.id === lesson.id)) {
+				setError("This lesson identifier belongs to a built-in lesson and cannot be replaced. Choose a new identifier.");
+				return;
+			}
+			const saved = await saveImportedLesson({
+				id: lesson.id,
+				packageId: "local.authoring",
+				importedAt: new Date().toISOString(),
+				lesson
+			});
+			if (!saved.ok) {
+				setError(saved.error.message);
+				return;
+			}
+			installImportedLessons([lesson]);
+			invalidateSearchIndex();
+			setMessage(`Published ${lesson.title} to Learn. It is installed for this profile.`);
+			return;
+		}
+		const collection = parsed.value as { readonly id?: string; readonly name: string; readonly description?: string; readonly questionIds: readonly string[]; readonly lessonIds: readonly string[] };
+		const saved = await saveCollection({
+			profileId: profile.id,
+			id: collection.id,
+			name: collection.name,
+			description: collection.description ?? "",
+			questionIds: collection.questionIds,
+			lessonIds: collection.lessonIds
+		});
+		if (!saved.ok) {
+			setError(saved.error.message);
+			return;
+		}
+		setMessage(`Published ${saved.value.name} to Saved work.`);
 	};
 
 	const updateKind = (next: DraftKind) => {
 		setKind(next);
 		setPayloadText(templates[next]);
+		setEditingDraftId(null);
 		setIssues([]);
 		setMessage("");
 	};
@@ -230,7 +302,25 @@ export function CreatePage(): JSX.Element {
 				if (saved.ok) importedLessons.push(lesson);
 			}
 			installImportedLessons(importedLessons);
-			setMessage(`Package verified. ${imported} questions added to the library; ${importedLessons.length} lessons installed into Learn; ${result.value.collections.length} collections validated.`);
+			invalidateSearchIndex();
+			let importedCollections = 0;
+			let failedCollections = 0;
+			for (const entry of result.value.collections) {
+				const collection = entry as { readonly id?: string; readonly name?: string; readonly description?: string; readonly questionIds?: readonly string[]; readonly lessonIds?: readonly string[] };
+				if (!collection || typeof collection.name !== "string" || !Array.isArray(collection.questionIds)) continue;
+				const saved = await saveCollection({
+					profileId: profile.id,
+					id: collection.id,
+					name: collection.name,
+					description: collection.description ?? "",
+					questionIds: collection.questionIds.filter((id): id is string => typeof id === "string"),
+					lessonIds: Array.isArray(collection.lessonIds) ? collection.lessonIds.filter((id): id is string => typeof id === "string") : []
+				});
+				if (saved.ok) importedCollections++;
+				else failedCollections++;
+			}
+			setMessage(`Package verified. ${imported} questions added to the library; ${importedLessons.length} lessons installed into Learn; ${importedCollections} collections added to Saved work.`);
+			if (failedCollections > 0) setError(`${failedCollections} collections could not be stored. The package remains valid; retry the import after freeing storage.`);
 		} catch {
 			setError("The selected file is not valid JSON.");
 		}
@@ -288,7 +378,8 @@ export function CreatePage(): JSX.Element {
 						</Field>
 						<div class="control-row">
 							<Button onClick={validate} variant="secondary">Validate</Button>
-							<Button onClick={save} variant="primary">Save draft</Button>
+							<Button onClick={save} variant="secondary">{editingDraftId() ? "Update draft" : "Save draft"}</Button>
+							<Button onClick={publish} variant="primary">Publish</Button>
 						</div>
 						<Show when={issues().length > 0}>
 							<div class="workspace-panel">
@@ -322,6 +413,9 @@ export function CreatePage(): JSX.Element {
 															setKind(draft.kind);
 															setTitle(draft.title);
 															setPayloadText(JSON.stringify(draft.payload, null, 2));
+															setEditingDraftId(draft.id);
+															setIssues([]);
+															setMessage("");
 															setTab("drafts");
 														}}
 														variant="ghost"
@@ -416,6 +510,7 @@ export function CreatePage(): JSX.Element {
 															return;
 														}
 														removeImportedLesson(id);
+														invalidateSearchIndex();
 														setMessage("Imported lesson removed. The source package is unchanged.");
 													}}
 													variant="ghost"
