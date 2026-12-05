@@ -9,9 +9,9 @@
 [![Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-24C8DB)](src-tauri)
 [![Preview release](https://img.shields.io/github/v/release/richie-rich90454/RandPhyQuGeA?include_prereleases&label=preview)](https://github.com/richie-rich90454/RandPhyQuGeA/releases)
 
-[**Live demo**](https://richie-rich90454.github.io/RandPhyQuGeA/) · [Documentation](docs/README.md) · [Releases](https://github.com/richie-rich90454/RandPhyQuGeA/releases) · [Report an issue](https://github.com/richie-rich90454/RandPhyQuGeA/issues)
+[**Live demo**](https://richie-rich90454.github.io/RandPhyQuGeA/) | [Documentation](docs/README.md) | [Releases](https://github.com/richie-rich90454/RandPhyQuGeA/releases) | [Report an issue](https://github.com/richie-rich90454/RandPhyQuGeA/issues)
 
-![RandPhyQuGeA: an offline physics learning environment](docs/assets/social-preview.png)
+![Projectile motion diagram with launch angle, initial velocity, maximum height, and range](docs/assets/social-preview.png)
 
 ## What the application contains
 
