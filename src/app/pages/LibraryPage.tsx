@@ -6,9 +6,11 @@ import { Badge, Callout, EmptyState, Stat } from "../../ui/Feedback";
 import { Dialog, Field } from "../../ui/Dialog";
 import { RichText } from "../../ui/TeX";
 import { formatDate, formatDateTime, formatPercent, pluralize } from "../format";
-import { downloadJson, downloadText } from "../download";
+import { downloadJson, downloadText, openPrintableHtml } from "../download";
+import { renderWorksheetHtml } from "../../export";
 import { activeProfile, initializeProfile, switchProfile } from "../profile";
 import {
+	checkIntegrity,
 	createBackup,
 	createProfile,
 	deleteCollection,
@@ -28,8 +30,11 @@ import {
 	saveCollection,
 	saveNotebookEntry,
 	updateCollection,
-	updateProfile
+	updateNotebookEntry,
+	updateProfile,
+	updateSavedQuestion
 } from "../../storage";
+import type { IntegrityReport } from "../../storage";
 import type {
 	AttemptRecord,
 	Collection,
@@ -68,6 +73,7 @@ export function LibraryPage(): JSX.Element {
 	const [error, setError] = createSignal("");
 	const [notice, setNotice] = createSignal("");
 	const [loading, setLoading] = createSignal(true);
+	const [integrity, setIntegrity] = createSignal<IntegrityReport | null>(null);
 	const [selectedQuestion, setSelectedQuestion] = createSignal<SavedQuestion | null>(null);
 	const [targetCollectionId, setTargetCollectionId] = createSignal("");
 	const [showCollectionDialog, setShowCollectionDialog] = createSignal(false);
@@ -76,6 +82,8 @@ export function LibraryPage(): JSX.Element {
 	const [showNotebookDialog, setShowNotebookDialog] = createSignal(false);
 	const [noteTitle, setNoteTitle] = createSignal("");
 	const [noteBody, setNoteBody] = createSignal("");
+	const [editingNoteId, setEditingNoteId] = createSignal<string | null>(null);
+	const [questionNote, setQuestionNote] = createSignal("");
 	const [profileName, setProfileName] = createSignal("");
 	const [newProfileName, setNewProfileName] = createSignal("");
 	const [showProfileDialog, setShowProfileDialog] = createSignal(false);
@@ -101,6 +109,7 @@ export function LibraryPage(): JSX.Element {
 	const load = async (profileId: string) => {
 		setLoading(true);
 		setError("");
+		setIntegrity(null);
 		const [attemptsResult, savedResult, collectionsResult, notebookResult, experimentsResult, examsResult, profilesResult, reviewResult] = await Promise.all([
 			listAttempts(profileId, { limit: 500 }),
 			listSavedQuestions(profileId),
@@ -203,6 +212,27 @@ export function LibraryPage(): JSX.Element {
 		setNotice("Backup exported.");
 	};
 
+	const exportAllBackup = async () => {
+		const result = await createBackup();
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		downloadJson(`randphyqugea-all-profiles-${new Date().toISOString().slice(0, 10)}.json`, result.value);
+		setNotice("Backup exported with every local profile.");
+	};
+
+	const runIntegrityCheck = async () => {
+		setError("");
+		const result = await checkIntegrity(activeProfile()?.id);
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		setIntegrity(result.value);
+		setNotice(result.value.ok ? "Storage integrity check passed." : `Storage integrity check found ${result.value.issues.length} issues.`);
+	};
+
 	const importBackup = async (file: File) => {
 		setError("");
 		try {
@@ -278,19 +308,73 @@ export function LibraryPage(): JSX.Element {
 		await refresh();
 	};
 
-	const createNewNote = async () => {
+	const openNewNote = () => {
+		setEditingNoteId(null);
+		setNoteTitle("");
+		setNoteBody("");
+		setShowNotebookDialog(true);
+	};
+
+	const openNoteEditor = (entry: NotebookEntry) => {
+		setEditingNoteId(entry.id);
+		setNoteTitle(entry.title);
+		setNoteBody(entry.body);
+		setShowNotebookDialog(true);
+	};
+
+	const saveNote = async () => {
 		const profile = activeProfile();
 		if (!profile || !noteTitle().trim()) return;
-		const result = await saveNotebookEntry({ profileId: profile.id, title: noteTitle(), body: noteBody() });
+		const editing = editingNoteId();
+		const result = editing
+			? await updateNotebookEntry(editing, { title: noteTitle(), body: noteBody() })
+			: await saveNotebookEntry({ profileId: profile.id, title: noteTitle(), body: noteBody() });
 		if (!result.ok) {
 			setError(result.error.message);
 			return;
 		}
 		setShowNotebookDialog(false);
+		setEditingNoteId(null);
 		setNoteTitle("");
 		setNoteBody("");
-		setNotice("Notebook entry saved.");
+		setNotice(editing ? "Notebook entry updated." : "Notebook entry saved.");
 		await refresh();
+	};
+
+	const saveQuestionAnnotation = async () => {
+		const record = selectedQuestion();
+		if (!record) return;
+		const result = await updateSavedQuestion(record.id, { note: questionNote().trim() });
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		setSelectedQuestion(result.value);
+		setNotice("Question annotation saved.");
+		await refresh();
+	};
+
+	const printCollection = (collection: Collection, includeAnswerKey: boolean) => {
+		const questions = collection.questionIds.flatMap((id) => {
+			const record = saved().find((entry) => entry.question.id === id);
+			return record ? [record.question] : [];
+		});
+		if (questions.length === 0) {
+			setError("This collection has no saved questions to print.");
+			return;
+		}
+		try {
+			openPrintableHtml(
+				renderWorksheetHtml(questions, {
+					title: collection.name,
+					subtitle: `${questions.length} questions${includeAnswerKey ? ", answer key" : ""}`,
+					includeAnswerKey,
+					showRubric: includeAnswerKey
+				})
+			);
+		} catch (error) {
+			setError(error instanceof Error ? error.message : "The printable worksheet could not be opened.");
+		}
 	};
 
 	return (
@@ -541,9 +625,19 @@ export function LibraryPage(): JSX.Element {
 						<For each={saved()}>
 							{(record) => (
 								<div class="list-link">
-									<button type="button" style={{ background: "transparent", border: 0, padding: 0, "text-align": "left", color: "inherit" }} onClick={() => setSelectedQuestion(record)}>
+									<button
+										type="button"
+										style={{ background: "transparent", border: 0, padding: 0, "text-align": "left", color: "inherit" }}
+										onClick={() => {
+											setSelectedQuestion(record);
+											setQuestionNote(record.note ?? "");
+										}}
+									>
 										<div class="list-link-title"><RichText text={record.question.title} /></div>
 										<div class="list-link-meta">{record.question.familyId}, saved {formatDate(record.savedAt)}</div>
+										<Show when={record.note}>
+											<div class="list-link-meta">{record.note}</div>
+										</Show>
 									</button>
 									<Button
 										onClick={async () => {
@@ -585,18 +679,26 @@ export function LibraryPage(): JSX.Element {
 												</details>
 											</Show>
 										</div>
-										<Button
-											onClick={async () => {
-												if (!confirm(`Delete collection "${collection.name}"?`)) return;
-												const result = await deleteCollection(collection.id);
-												if (!result.ok) setError(result.error.message);
-												else await refresh();
-											}}
-											variant="ghost"
-											size="sm"
-										>
-											Delete
-										</Button>
+										<div class="control-row">
+											<Button onClick={() => printCollection(collection, false)} variant="secondary" size="sm">
+												Print worksheet
+											</Button>
+											<Button onClick={() => printCollection(collection, true)} variant="ghost" size="sm">
+												Answer key
+											</Button>
+											<Button
+												onClick={async () => {
+													if (!confirm(`Delete collection "${collection.name}"?`)) return;
+													const result = await deleteCollection(collection.id);
+													if (!result.ok) setError(result.error.message);
+													else await refresh();
+												}}
+												variant="ghost"
+												size="sm"
+											>
+												Delete
+											</Button>
+										</div>
 									</div>
 								)}
 							</For>
@@ -607,7 +709,7 @@ export function LibraryPage(): JSX.Element {
 
 			<Show when={tab() === "notebook"}>
 				<div class="control-row">
-					<Button onClick={() => setShowNotebookDialog(true)} variant="secondary" size="sm">
+					<Button onClick={openNewNote} variant="secondary" size="sm">
 						New entry
 					</Button>
 					<span class="section-note">{notebook().length} entries</span>
@@ -622,18 +724,23 @@ export function LibraryPage(): JSX.Element {
 										<span class="list-link-meta" style={{ "margin-left": "8px" }}>{formatDate(entry.updatedAt)}</span>
 									</summary>
 									<p style={{ "white-space": "pre-wrap", "margin-top": "8px", "font-size": "var(--text-sm)" }}>{entry.body}</p>
-									<Button
-										onClick={async () => {
-											if (!confirm("Delete this notebook entry?")) return;
-											const result = await deleteNotebookEntry(entry.id);
-											if (!result.ok) setError(result.error.message);
-											else await refresh();
-										}}
-										variant="ghost"
-										size="sm"
-									>
-										Delete
-									</Button>
+									<div class="control-row">
+										<Button onClick={() => openNoteEditor(entry)} variant="secondary" size="sm">
+											Edit
+										</Button>
+										<Button
+											onClick={async () => {
+												if (!confirm("Delete this notebook entry?")) return;
+												const result = await deleteNotebookEntry(entry.id);
+												if (!result.ok) setError(result.error.message);
+												else await refresh();
+											}}
+											variant="ghost"
+											size="sm"
+										>
+											Delete
+										</Button>
+									</div>
 								</details>
 							)}
 						</For>
@@ -738,8 +845,10 @@ export function LibraryPage(): JSX.Element {
 								Export the active profile or every profile as a versioned JSON envelope. Import accepts only the documented backup format and does not execute code.
 							</p>
 							<div class="control-row">
-								<Button onClick={exportBackup} variant="primary" size="sm">Export backup</Button>
+								<Button onClick={exportBackup} variant="primary" size="sm">Export active profile</Button>
+								<Button onClick={exportAllBackup} variant="secondary" size="sm">Export all profiles</Button>
 								<Button onClick={() => importInput?.click()} variant="secondary" size="sm">Import backup</Button>
+								<Button onClick={runIntegrityCheck} variant="ghost" size="sm">Check integrity</Button>
 								<input
 									ref={importInput}
 									type="file"
@@ -752,6 +861,34 @@ export function LibraryPage(): JSX.Element {
 									}}
 								/>
 							</div>
+							<Show when={integrity()}>
+								{(report) => (
+									<div class="workspace-panel" role="status">
+										<h3 class="card-title">{report().ok ? "Integrity check passed" : "Integrity issues found"}</h3>
+										<dl class="definition-list">
+											<For each={Object.entries(report().counts)}>
+												{([table, count]) => (
+													<>
+														<dt>{table}</dt>
+														<dd>{count}</dd>
+													</>
+												)}
+											</For>
+										</dl>
+										<ul style={{ "font-size": "var(--text-sm)", color: "var(--warning)", "padding-left": "18px" }}>
+											<For each={report().issues}>
+												{(issue) => (
+													<li>
+														{issue.severity}: {issue.message} ({issue.table}
+														{issue.recordId ? `, ${issue.recordId}` : ""})
+													</li>
+												)}
+											</For>
+										</ul>
+										<span class="section-note">Checked {formatDateTime(report().checkedAt)}</span>
+									</div>
+								)}
+							</Show>
 						</section>
 					</div>
 
@@ -803,12 +940,12 @@ export function LibraryPage(): JSX.Element {
 
 			<Dialog
 				open={showNotebookDialog()}
-				title="New notebook entry"
+				title={editingNoteId() ? "Edit notebook entry" : "New notebook entry"}
 				onClose={() => setShowNotebookDialog(false)}
 				actions={
 					<>
 						<Button onClick={() => setShowNotebookDialog(false)} variant="secondary">Cancel</Button>
-						<Button onClick={createNewNote} variant="primary" disabled={!noteTitle().trim()}>Save entry</Button>
+						<Button onClick={saveNote} variant="primary" disabled={!noteTitle().trim()}>{editingNoteId() ? "Save changes" : "Save entry"}</Button>
 					</>
 				}
 			>
@@ -835,6 +972,12 @@ export function LibraryPage(): JSX.Element {
 								<span>Seed {record().question.provenance.seed}</span>
 								<span>{pluralize(record().question.hints.length, "hint")}</span>
 							</div>
+							<Field label="Annotation" hint="Stored with this saved question and included in search.">
+								<textarea class="textarea" value={questionNote()} onInput={(event) => setQuestionNote(event.currentTarget.value)} />
+							</Field>
+							<Button onClick={saveQuestionAnnotation} variant="secondary" size="sm">
+								Save annotation
+							</Button>
 							<div>
 								<div class="field-label">Worked solution</div>
 								<For each={record().question.solution.steps}>

@@ -6,6 +6,7 @@ import { Badge } from "../../ui/Feedback";
 import { TimeSeriesPlot } from "../../ui/TimeSeriesPlot";
 import { drawSimulation } from "../../ui/sim-canvas";
 import { PauseIcon, PlayIcon, ResetIcon } from "../../ui/icons";
+import { downloadText, toCsv } from "../download";
 import {
 	createSimulationModel,
 	listSimulationModels,
@@ -141,6 +142,16 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 		setSnapshot(current);
 		record(current);
 	};
+	const exportRecorded = () => {
+		if (times().length === 0) return;
+		const labels = series().map((entry) => entry.label);
+		const rows: (string | number)[][] = [
+			["time (s)", ...labels],
+			...times().map((time, index) => [time, ...series().map((entry) => entry.values[index] ?? "")])
+		];
+		downloadText(`randphyqugea-${props.simulationId}-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows), "text/csv;charset=utf-8");
+	};
+
 	const updateParameter = (id: string, value: number) => {
 		setParameterStore((previous) => ({
 			...previous,
@@ -188,6 +199,9 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 									</Button>
 									<Button onClick={reset} variant="ghost" size="sm">
 										<ResetIcon size={14} /> Reset
+									</Button>
+									<Button onClick={exportRecorded} variant="secondary" size="sm" disabled={times().length < 2}>
+										Export recorded data
 									</Button>
 									<label class="slider-row" style={{ flex: "1 1 220px", "min-width": "200px" }}>
 										<span>Speed</span>
