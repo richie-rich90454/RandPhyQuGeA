@@ -78,8 +78,8 @@ export function formatDimension(dim: Dimension): string {
 		const magnitude = Math.abs(exponent);
 		target.push(magnitude === 1 ? symbol : `${symbol}^${magnitude}`);
 	}
-	const top = numerator.length > 0 ? numerator.join("·") : "1";
-	return denominator.length === 0 ? top : `${top}/${denominator.join("·")}`;
+	const top = numerator.length > 0 ? numerator.join(" ") : "1";
+	return denominator.length === 0 ? top : `${top}/${denominator.join(" ")}`;
 }
 
 export function describeDimension(dim: Dimension): string {
@@ -98,5 +98,5 @@ export function describeDimension(dim: Dimension): string {
 		if (exponent === 0) continue;
 		parts.push(exponent === 1 ? label : `${label}^${exponent}`);
 	}
-	return parts.length === 0 ? "dimensionless" : parts.join(" · ");
+	return parts.length === 0 ? "dimensionless" : parts.join(", ");
 }

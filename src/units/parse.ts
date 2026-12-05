@@ -18,7 +18,7 @@ const PREFIXES: ReadonlyArray<readonly [string, number]> = [
 
 function normalizeUnitText(text: string): string {
 	return text
-		.replace(/·|⋅|×/g, "*")
+		.replace(/\u00b7|\u22c5|\u00d7/g, "*")
 		.replace(/−/g, "-")
 		.replace(/²/g, "^2")
 		.replace(/³/g, "^3")

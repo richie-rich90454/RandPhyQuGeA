@@ -85,7 +85,7 @@ export const AP_PHYSICS_1_REFERENCE_SHEET: ReferenceSheet = {
 	],
 	constants: [
 		{ symbol: "g", value: "9.8", unit: "m/s²" },
-		{ symbol: "G", value: "6.67 × 10⁻¹¹", unit: "N·m²/kg²" },
+		{ symbol: "G", value: "6.67 × 10⁻¹¹", unit: "N m²/kg²" },
 		{ symbol: "ρ_water", value: "1.0 × 10³", unit: "kg/m³" },
 		{ symbol: "P_atm", value: "1.0 × 10⁵", unit: "Pa" }
 	]

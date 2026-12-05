@@ -148,7 +148,7 @@ export function multiplyUnits(a: Unit, b: Unit): Unit {
 	if (Math.abs(preferred.factor - factor) < 1e-12 * Math.max(1, Math.abs(factor))) return preferred;
 	return {
 		id: `compound:${dimensionKey(dim)}:${factor}`,
-		symbol: `${a.symbol}·${b.symbol}`,
+		symbol: `${a.symbol} ${b.symbol}`,
 		dimension: dim,
 		factor,
 		offset: 0,
