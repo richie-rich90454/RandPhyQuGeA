@@ -117,6 +117,7 @@ export function toggleExamFlag(questionId: string): void {
 export function remainingExamSeconds(now = Date.now()): number {
 	const session = examSession();
 	if (!session) return 0;
+	if (session.instance.untimed) return -1;
 	const started = Date.parse(session.attempt.startedAt);
 	if (!Number.isFinite(started)) return session.attempt.remainingSeconds;
 	const endsAt = started + session.instance.totalMinutes * 60_000;
@@ -126,6 +127,7 @@ export function remainingExamSeconds(now = Date.now()): number {
 export function syncExamClock(now = Date.now()): number {
 	const session = examSession();
 	if (!session) return 0;
+	if (session.instance.untimed) return -1;
 	if (session.attempt.status !== "in-progress") return session.attempt.remainingSeconds;
 	const seconds = remainingExamSeconds(now);
 	if (seconds !== session.attempt.remainingSeconds) {

@@ -108,7 +108,8 @@ export function createExam(blueprint: ExamBlueprint, seed: string, options: Crea
 		totalPoints,
 		totalMinutes,
 		calculatorAllowed: blueprint.calculatorAllowed,
-		referenceSheetIds: blueprint.referenceSheetIds
+		referenceSheetIds: blueprint.referenceSheetIds,
+		untimed: blueprint.untimed === true
 	});
 }
 
@@ -121,7 +122,7 @@ export function createExamAttempt(instance: ExamInstance, profileId: string, now
 		submissions: {},
 		flaggedQuestionIds: [],
 		currentIndex: 0,
-		remainingSeconds: instance.totalMinutes * 60,
+		remainingSeconds: instance.untimed ? -1 : instance.totalMinutes * 60,
 		status: "in-progress"
 	};
 }

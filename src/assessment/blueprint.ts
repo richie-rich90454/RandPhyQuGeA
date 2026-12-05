@@ -168,6 +168,7 @@ export interface CustomBlueprintInput {
 	readonly calculatorAllowed?: boolean;
 	readonly referenceSheetIds?: readonly string[];
 	readonly scoringNote?: string;
+	readonly untimed?: boolean;
 }
 
 export function createCustomBlueprint(input: CustomBlueprintInput): ExamBlueprint {
@@ -180,7 +181,8 @@ export function createCustomBlueprint(input: CustomBlueprintInput): ExamBlueprin
 		sections: input.sections,
 		calculatorAllowed: input.calculatorAllowed ?? true,
 		referenceSheetIds: input.referenceSheetIds ?? [AP_PHYSICS_1_REFERENCE_ID],
-		scoringNote: input.scoringNote ?? "Custom scoring: each section contributes its configured points. Free-response responses use the question rubric."
+		scoringNote: input.scoringNote ?? "Custom scoring: each section contributes its configured points. Free-response responses use the question rubric.",
+		untimed: input.untimed
 	});
 }
 
@@ -194,6 +196,7 @@ interface BlueprintFields {
 	readonly calculatorAllowed: boolean;
 	readonly referenceSheetIds: readonly string[];
 	readonly scoringNote: string;
+	readonly untimed?: boolean;
 }
 
 function finalize(fields: BlueprintFields): ExamBlueprint {

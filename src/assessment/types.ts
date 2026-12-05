@@ -26,6 +26,7 @@ export interface ExamBlueprint {
 	readonly calculatorAllowed: boolean;
 	readonly referenceSheetIds: readonly string[];
 	readonly scoringNote: string;
+	readonly untimed?: boolean;
 }
 
 export interface ExamQuestion {
@@ -46,6 +47,7 @@ export interface ExamInstance {
 	readonly totalMinutes: number;
 	readonly calculatorAllowed: boolean;
 	readonly referenceSheetIds: readonly string[];
+	readonly untimed?: boolean;
 }
 
 export type Submission =

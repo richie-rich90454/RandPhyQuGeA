@@ -194,6 +194,18 @@ describe("AP Physics 1 blueprints", () => {
 		const exam = createExam(custom, "custom-seed", { now: NOW });
 		expect(exam.ok).toBe(true);
 		if (exam.ok) expect(exam.value.questions).toHaveLength(4);
+		const untimed = createCustomBlueprint({
+			id: "ap-physics-1.custom.untimed",
+			title: "Untimed test",
+			untimed: true,
+			sections: [{ id: "mcq", title: "Custom Multiple Choice", kind: "multiple-choice", questionCount: 2, durationMinutes: 4, pointsPerQuestion: 1, unitIds: ["ap1.u1"] }]
+		});
+		const untimedExam = createExam(untimed, "untimed-seed", { now: NOW });
+		expect(untimedExam.ok).toBe(true);
+		if (untimedExam.ok) {
+			expect(untimedExam.value.untimed).toBe(true);
+			expect(createExamAttempt(untimedExam.value, "profile").remainingSeconds).toBe(-1);
+		}
 	});
 
 	it("builds a usable topic examination for every installed unit", () => {
