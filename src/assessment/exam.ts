@@ -3,7 +3,7 @@ import { fail, ok, type Result } from "../core/result";
 import type { GeneratedQuestion, GenerationRequest } from "../generation/types";
 import type { GradeQuestion, GradingOptions } from "../grading/types";
 import type { AttemptRecord } from "../storage/types";
-import { generateQuestions } from "../generation/api";
+import { contentVersion, generateQuestions } from "../generation/api";
 import { gradeQuestion } from "../grading/grade";
 import type { ExamAttempt, ExamBlueprint, ExamInstance, ExamQuestion, Submission } from "./types";
 import { scoreExam } from "./scoring";
@@ -21,7 +21,9 @@ const defaultGenerator = generateQuestions as unknown as QuestionGenerator;
 const defaultGrade = gradeQuestion as unknown as GradeQuestion;
 
 function formatsFor(kind: ExamBlueprint["sections"][number]["kind"]): GenerationRequest["formats"] {
-	return kind === "multiple-choice" ? ["multiple-choice", "multi-select"] : ["free-response"];
+	if (kind === "multiple-choice") return ["multiple-choice", "multi-select"];
+	if (kind === "calculation") return ["numeric", "symbolic"];
+	return ["free-response"];
 }
 
 function unwrapGenerated(value: readonly GeneratedQuestion[] | Result<readonly GeneratedQuestion[]>): Result<readonly GeneratedQuestion[]> {
@@ -47,6 +49,9 @@ export function createExam(blueprint: ExamBlueprint, seed: string, options: Crea
 	for (const section of blueprint.sections) {
 		if (section.questionCount <= 0 || section.pointsPerQuestion <= 0) {
 			return fail("EXAM_BLUEPRINT_SECTION_INVALID", "validation", `Section "${section.title}" must have a positive question count and point value.`);
+		}
+		if (!Number.isFinite(section.durationMinutes) || section.durationMinutes <= 0) {
+			return fail("EXAM_BLUEPRINT_DURATION_INVALID", "validation", `Section "${section.title}" must have a positive duration.`);
 		}
 		const request: GenerationRequest = {
 			seed: `${seed}/${section.id}`,
@@ -94,7 +99,7 @@ export function createExam(blueprint: ExamBlueprint, seed: string, options: Crea
 	const totalPoints = questions.reduce((total, entry) => total + entry.points, 0);
 	const totalMinutes = blueprint.sections.reduce((total, section) => total + section.durationMinutes, 0);
 	return ok({
-		id: options.id ?? stableId("exam", blueprint.id, seed),
+		id: options.id ?? stableId("exam", blueprint.id, seed, contentVersion),
 		blueprintId: blueprint.id,
 		title: blueprint.title,
 		seed,
@@ -191,6 +196,7 @@ export function submitExam(attempt: ExamAttempt, instance: ExamInstance, options
 	for (const examQuestion of instance.questions) {
 		const score = result.questionScores.find((entry) => entry.questionId === examQuestion.question.id);
 		if (!score) continue;
+		if (score.status === "needs-rubric" || score.status === "undetermined" || score.status === "grading-error") continue;
 		records.push({
 			id: localId("attempt"),
 			profileId: attempt.profileId,

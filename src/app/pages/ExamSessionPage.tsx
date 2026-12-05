@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge, Callout, EmptyState, ProgressBar } from "../../ui/Feedback";
@@ -8,7 +8,6 @@ import { QuestionView } from "../../ui/QuestionView";
 import { RichText, TeX } from "../../ui/TeX";
 import { formatDuration, formatPercent } from "../format";
 import {
-	advanceExamTimer,
 	answerExamQuestion,
 	clearExam,
 	examError,
@@ -17,6 +16,7 @@ import {
 	finishExam,
 	jumpToQuestion,
 	moveExam,
+	syncExamClock,
 	toggleExamFlag
 } from "../exam-session";
 import { buildReviewData } from "../../assessment";
@@ -46,20 +46,15 @@ export function ExamSessionPage(): JSX.Element {
 		return buildReviewData(active.instance, active.attempt, active.attempt.result);
 	});
 
-	createEffect(
-		() => attempt()?.status,
-		(status) => {
-			if (status !== "in-progress") return;
-			const interval = setInterval(() => {
-				advanceExamTimer(1);
-				const active = examSession();
-				if (active && active.attempt.remainingSeconds <= 0 && active.attempt.status === "in-progress") {
-					void finishExam();
-				}
-			}, 1000);
-			onCleanup(() => clearInterval(interval));
-		}
-	);
+	onSettled(() => {
+		syncExamClock();
+		const interval = setInterval(() => {
+			const seconds = syncExamClock();
+			const active = examSession();
+			if (seconds <= 0 && active?.attempt.status === "in-progress") void finishExam();
+		}, 1000);
+		return () => clearInterval(interval);
+	});
 
 	createEffect(
 		() => current()?.question.id,
@@ -111,7 +106,15 @@ export function ExamSessionPage(): JSX.Element {
 										>
 											New examination
 										</Button>
-										<Button onClick={() => window.print()} variant="secondary">
+										<Button
+											onClick={() => {
+												document.querySelectorAll("details").forEach((element) => {
+													element.open = true;
+												});
+												window.print();
+											}}
+											variant="secondary"
+										>
 											Print report
 										</Button>
 										<Button
@@ -284,9 +287,9 @@ export function ExamSessionPage(): JSX.Element {
 											<QuestionView
 												question={examQuestion().question}
 												submission={active().attempt.submissions[examQuestion().question.id]}
-												onSubmit={(submission) => {
-													answerExamQuestion(examQuestion().question.id, submission);
-													setSavedNotice("Answer saved locally for this examination.");
+												onSubmit={async (submission) => {
+													const saved = await answerExamQuestion(examQuestion().question.id, submission);
+													setSavedNotice(saved ? "Answer saved locally for this examination." : "");
 												}}
 												submitLabel="Save answer"
 											/>
@@ -312,9 +315,9 @@ export function ExamSessionPage(): JSX.Element {
 									<div style={{ display: "flex", "flex-wrap": "wrap", gap: "5px" }}>
 										<For each={active().instance.questions}>
 											{(examQuestion, index) => {
-												const answered = Boolean(active().attempt.submissions[examQuestion.question.id]);
-												const flagged = active().attempt.flaggedQuestionIds.includes(examQuestion.question.id);
-												const isCurrent = index() === active().attempt.currentIndex;
+												const answered = createMemo(() => Boolean(active().attempt.submissions[examQuestion.question.id]));
+												const flagged = createMemo(() => active().attempt.flaggedQuestionIds.includes(examQuestion.question.id));
+												const isCurrent = createMemo(() => index() === active().attempt.currentIndex);
 												return (
 													<button
 														type="button"
@@ -322,11 +325,11 @@ export function ExamSessionPage(): JSX.Element {
 														style={{
 															"min-width": "32px",
 															padding: "4px 6px",
-															background: isCurrent ? "var(--accent)" : answered ? "var(--accent-soft)" : "var(--surface)",
-															color: isCurrent ? "var(--accent-contrast)" : "var(--text)",
-															border: flagged ? "1px solid var(--warning)" : undefined
+															background: isCurrent() ? "var(--accent)" : answered() ? "var(--accent-soft)" : "var(--surface)",
+															color: isCurrent() ? "var(--accent-contrast)" : "var(--text)",
+															border: flagged() ? "1px solid var(--warning)" : undefined
 														}}
-														aria-label={`Question ${index() + 1}${answered ? ", answered" : ""}${flagged ? ", flagged" : ""}`}
+														aria-label={`Question ${index() + 1}${answered() ? ", answered" : ""}${flagged() ? ", flagged" : ""}`}
 														onClick={() => jumpToQuestion(examQuestion.question.id)}
 													>
 														{index() + 1}
@@ -345,7 +348,7 @@ export function ExamSessionPage(): JSX.Element {
 								<div class="workspace-panel">
 									<h2 class="card-title">Examination conditions</h2>
 									<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
-										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The timer continues while you move between questions.
+										Calculator: {active().instance.calculatorAllowed ? "permitted" : "not permitted"}. Answers are saved locally. The clock runs continuously until you submit.
 									</p>
 								</div>
 							</aside>

@@ -10,7 +10,6 @@ import {
 	recordSubmission,
 	setQuestionFlag,
 	submitExam,
-	tickTimer,
 	updateTimer
 } from "../assessment";
 import type { GradeOutcome } from "../grading/types";
@@ -36,7 +35,7 @@ export interface StartExamResult {
 	readonly error?: string;
 }
 
-export function startExam(blueprint: ExamBlueprint, seed: string, difficulty = 2.5): StartExamResult {
+export async function startExam(blueprint: ExamBlueprint, seed: string, difficulty = 2.5): Promise<StartExamResult> {
 	const profileId = profileIdOrNull();
 	if (!profileId) {
 		return { ok: false, error: "A local profile must be ready before an examination can begin." };
@@ -51,22 +50,35 @@ export function startExam(blueprint: ExamBlueprint, seed: string, difficulty = 2
 	const referenceSheets = instance.referenceSheetIds
 		.map((id) => getReferenceSheet(id))
 		.filter((sheet): sheet is ReferenceSheet => Boolean(sheet));
+	const instanceSaved = await saveExamInstance({ id: instance.id, profileId, instance, createdAt: new Date().toISOString() });
+	if (!instanceSaved.ok) {
+		setExamError(`The examination could not be stored: ${instanceSaved.error.message}`);
+		return { ok: false, error: instanceSaved.error.message };
+	}
+	const attemptSaved = await saveExamAttempt(attempt);
+	if (!attemptSaved.ok) {
+		setExamError(`The examination attempt could not be stored: ${attemptSaved.error.message}`);
+		return { ok: false, error: attemptSaved.error.message };
+	}
 	setExamSession({ instance, attempt, referenceSheets, grades: {} });
-	void saveExamInstance({ id: instance.id, profileId, instance, createdAt: new Date().toISOString() });
-	void saveExamAttempt(attempt);
 	return { ok: true };
 }
 
-export function answerExamQuestion(questionId: string, submission: Submission): void {
+export async function answerExamQuestion(questionId: string, submission: Submission): Promise<boolean> {
 	const session = examSession();
-	if (!session || session.attempt.status !== "in-progress") return;
+	if (!session || session.attempt.status !== "in-progress") return false;
 	const result = recordSubmission(session.attempt, session.instance, questionId, submission);
 	if (!result.ok) {
 		setExamError(result.error.message);
-		return;
+		return false;
 	}
 	setExamSession({ ...session, attempt: result.value });
-	void saveExamAttempt(result.value);
+	const saved = await saveExamAttempt(result.value);
+	if (!saved.ok) {
+		setExamError(`The answer was recorded in this session but could not be stored: ${saved.error.message}`);
+		return false;
+	}
+	return true;
 }
 
 export function gradeExamQuestion(questionId: string, submission: Submission): GradeOutcome | null {
@@ -102,18 +114,24 @@ export function toggleExamFlag(questionId: string): void {
 	if (result.ok) setExamSession({ ...session, attempt: result.value });
 }
 
-export function advanceExamTimer(elapsedSeconds: number): void {
+export function remainingExamSeconds(now = Date.now()): number {
 	const session = examSession();
-	if (!session || session.attempt.status !== "in-progress") return;
-	if (elapsedSeconds <= 0) return;
-	const updated = tickTimer(session.attempt, elapsedSeconds);
-	setExamSession({ ...session, attempt: updated });
+	if (!session) return 0;
+	const started = Date.parse(session.attempt.startedAt);
+	if (!Number.isFinite(started)) return session.attempt.remainingSeconds;
+	const endsAt = started + session.instance.totalMinutes * 60_000;
+	return Math.max(0, Math.ceil((endsAt - now) / 1000));
 }
 
-export function setExamRemaining(seconds: number): void {
+export function syncExamClock(now = Date.now()): number {
 	const session = examSession();
-	if (!session) return;
-	setExamSession({ ...session, attempt: updateTimer(session.attempt, seconds) });
+	if (!session) return 0;
+	if (session.attempt.status !== "in-progress") return session.attempt.remainingSeconds;
+	const seconds = remainingExamSeconds(now);
+	if (seconds !== session.attempt.remainingSeconds) {
+		setExamSession({ ...session, attempt: updateTimer(session.attempt, seconds) });
+	}
+	return seconds;
 }
 
 export async function finishExam(): Promise<void> {
@@ -125,7 +143,11 @@ export async function finishExam(): Promise<void> {
 		return;
 	}
 	setExamSession({ ...session, attempt: result.value.attempt });
-	void saveExamAttempt(result.value.attempt);
+	const attemptSaved = await saveExamAttempt(result.value.attempt);
+	if (!attemptSaved.ok) {
+		setExamError(`The examination was scored, but the submitted attempt could not be stored: ${attemptSaved.error.message}`);
+		return;
+	}
 	setExamSaving(true);
 	const saved = await saveAttempts(result.value.records);
 	setExamSaving(false);

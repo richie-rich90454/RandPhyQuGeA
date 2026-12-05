@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, Match, Show, Switch } from "solid-js";
+import { createEffect, createMemo, Match, onSettled, Show, Switch } from "solid-js";
 import { AppShell } from "./AppShell";
 import { currentRoute } from "./router";
 import type { Command } from "./CommandPalette";
@@ -22,7 +22,7 @@ import { LegalPage } from "./pages/LegalPage";
 import { applyAppearance, highContrast, reducedMotion, themePreference } from "./theme";
 import { initializeProfile, profileDisplayName, activeProfile } from "./profile";
 import { restorePracticeSession } from "./practice";
-import { resumeExam } from "./exam-session";
+import { examSession, finishExam, remainingExamSeconds, resumeExam } from "./exam-session";
 import { installImportedLessons } from "../content";
 import { listExamAttempts, listImportedLessons } from "../storage";
 
@@ -49,24 +49,29 @@ export function App(): JSX.Element {
 		() => applyAppearance()
 	);
 
-	createEffect(
-		() => true,
-		() => {
-			void initializeProfile().then(async () => {
-				await restorePracticeSession();
-				const installed = await listImportedLessons();
-				if (installed.ok) installImportedLessons(installed.value.map((record) => record.lesson));
-				const profile = activeProfile();
-				if (profile) {
-					const exams = await listExamAttempts(profile.id);
-					if (exams.ok) {
-						const unfinished = exams.value.find((attempt) => attempt.status === "in-progress");
-						if (unfinished) await resumeExam(unfinished.id);
-					}
+	onSettled(() => {
+		const interval = setInterval(() => {
+			const active = examSession();
+			if (active?.attempt.status === "in-progress" && remainingExamSeconds() <= 0) void finishExam();
+		}, 5000);
+		return () => clearInterval(interval);
+	});
+
+	onSettled(() => {
+		void initializeProfile().then(async () => {
+			await restorePracticeSession();
+			const installed = await listImportedLessons();
+			if (installed.ok) installImportedLessons(installed.value.map((record) => record.lesson));
+			const profile = activeProfile();
+			if (profile) {
+				const exams = await listExamAttempts(profile.id);
+				if (exams.ok) {
+					const unfinished = exams.value.find((attempt) => attempt.status === "in-progress");
+					if (unfinished) await resumeExam(unfinished.id);
 				}
-			});
-		}
-	);
+			}
+		});
+	});
 
 	return (
 		<AppShell profileName={profileDisplayName()} commands={navigationCommands}>

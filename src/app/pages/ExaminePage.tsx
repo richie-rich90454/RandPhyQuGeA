@@ -36,11 +36,11 @@ export function ExaminePage(): JSX.Element {
 	const structure = createMemo(() =>
 		blueprint().sections.map((section) => ({
 			...section,
-			label: section.kind === "multiple-choice" ? "Multiple choice" : "Free response"
+			label: section.kind === "multiple-choice" ? "Multiple choice" : section.kind === "calculation" ? "Calculation" : "Free response"
 		}))
 	);
 
-	const begin = () => {
+	const begin = async () => {
 		setError("");
 		if (profileStatus() === "error") {
 			setError("Local storage is unavailable, so an examination cannot be saved. Enable browser storage and reload.");
@@ -51,7 +51,7 @@ export function ExaminePage(): JSX.Element {
 			setError("The seed must be 4 to 64 letters, digits, or hyphens.");
 			return;
 		}
-		const result = startExam(blueprint(), requested || examSeed(), 2.5);
+		const result = await startExam(blueprint(), requested || examSeed(), 2.5);
 		if (!result.ok) {
 			setError(result.error ?? "The examination could not be generated.");
 			return;
@@ -173,7 +173,7 @@ export function ExaminePage(): JSX.Element {
 							</p>
 						</Show>
 						<p style={{ "font-size": "var(--text-xs)", color: "var(--text-secondary)", "line-height": "1.5" }}>
-							Timing starts immediately. Answers are stored locally as you work. Closing or reloading pauses the attempt; resume it from the Library without resetting the timer.
+							Timing starts immediately. Answers are stored locally as you work. The clock keeps running if you leave or reload; resume the attempt from the Library.
 						</p>
 					</div>
 					<div class="workspace-panel">
