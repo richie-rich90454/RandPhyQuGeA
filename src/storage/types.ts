@@ -1,6 +1,7 @@
 import type { DiagramSpec } from "../content/types";
 import type { GeneratedQuestion } from "../generation/types";
 import type { Lesson } from "../content/types";
+import type { ExamAttempt, ExamInstance } from "../assessment/types";
 
 export interface Profile {
 	readonly id: string;
@@ -133,7 +134,16 @@ export interface BackupEnvelope {
 	readonly notebook: readonly NotebookEntry[];
 	readonly experiments: readonly ExperimentRecord[];
 	readonly drafts: readonly AuthoringDraft[];
-	readonly reviewItems: readonly { readonly profileId: string; readonly objectiveId: string; readonly dueAt: string; readonly intervalDays: number }[];
+	readonly reviewItems: readonly {
+		readonly profileId: string;
+		readonly objectiveId: string;
+		readonly dueAt: string;
+		readonly intervalDays: number;
+		readonly stability?: number;
+		readonly lastReviewedAt?: string;
+	}[];
+	readonly examInstances: readonly { readonly id: string; readonly profileId: string; readonly instance: ExamInstance; readonly createdAt: string }[];
+	readonly examAttempts: readonly ExamAttempt[];
 	readonly importedLessons: readonly ImportedLessonRecord[];
 }
 

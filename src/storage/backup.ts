@@ -9,6 +9,8 @@ import {
 	listAttempts,
 	listCollections,
 	listDrafts,
+	listExamAttempts,
+	listExamInstances,
 	listExperiments,
 	listImportedLessons,
 	listNotebookEntries,
@@ -120,6 +122,8 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 	const experiments = recordArray(input.experiments, "experiments", issues);
 	const drafts = recordArray(input.drafts, "drafts", issues);
 	const reviewItems = recordArray(input.reviewItems, "reviewItems", issues);
+	const examInstances = input.examInstances === undefined ? [] : recordArray(input.examInstances, "examInstances", issues);
+	const examAttempts = input.examAttempts === undefined ? [] : recordArray(input.examAttempts, "examAttempts", issues);
 	const importedLessons = input.importedLessons === undefined ? [] : recordArray(input.importedLessons, "importedLessons", issues);
 	duplicateIds(profiles, "profiles", issues);
 	duplicateIds(attempts, "attempts", issues);
@@ -128,6 +132,8 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 	duplicateIds(notebook, "notebook", issues);
 	duplicateIds(experiments, "experiments", issues);
 	duplicateIds(drafts, "drafts", issues);
+	duplicateIds(examInstances, "examInstances", issues);
+	duplicateIds(examAttempts, "examAttempts", issues);
 	duplicateIds(importedLessons, "importedLessons", issues);
 	const profileIds = new Set<string>();
 	for (const [index, profile] of profiles.entries()) {
@@ -237,6 +243,28 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 		}
 		if (!validIso(record.dueAt)) issues.push(`${path}.dueAt must be a valid timestamp.`);
 		if (typeof record.intervalDays !== "number" || !Number.isFinite(record.intervalDays) || record.intervalDays < 0) issues.push(`${path}.intervalDays must be a non-negative number.`);
+		if (record.stability !== undefined && (typeof record.stability !== "number" || !Number.isFinite(record.stability) || record.stability <= 0)) issues.push(`${path}.stability must be a positive number.`);
+		if (record.lastReviewedAt !== undefined && !validIso(record.lastReviewedAt)) issues.push(`${path}.lastReviewedAt must be a valid timestamp.`);
+	}
+	for (const [index, record] of examInstances.entries()) {
+		const path = `examInstances[${index}]`;
+		checkOwner(record, path);
+		if (!isText(record.id)) issues.push(`${path}.id must be a non-empty string.`);
+		if (!validIso(record.createdAt)) issues.push(`${path}.createdAt must be a valid timestamp.`);
+		if (!isRecord(record.instance)) issues.push(`${path}.instance must be an object.`);
+		else {
+			if (!isText(record.instance.id)) issues.push(`${path}.instance.id must be a non-empty string.`);
+			if (!Array.isArray(record.instance.questions)) issues.push(`${path}.instance.questions must be an array.`);
+		}
+	}
+	for (const [index, record] of examAttempts.entries()) {
+		const path = `examAttempts[${index}]`;
+		checkOwner(record, path);
+		if (!isText(record.id)) issues.push(`${path}.id must be a non-empty string.`);
+		if (!isText(record.instanceId)) issues.push(`${path}.instanceId must be a non-empty string.`);
+		if (!validIso(record.startedAt)) issues.push(`${path}.startedAt must be a valid timestamp.`);
+		if (record.status !== "in-progress" && record.status !== "submitted" && record.status !== "reviewed") issues.push(`${path}.status is invalid.`);
+		if (typeof record.remainingSeconds !== "number" || !Number.isFinite(record.remainingSeconds) || record.remainingSeconds < 0) issues.push(`${path}.remainingSeconds must be a non-negative number.`);
 	}
 	for (const [index, record] of importedLessons.entries()) {
 		const path = `importedLessons[${index}]`;
@@ -256,8 +284,8 @@ export function validateBackupEnvelope(input: unknown): Result<BackupEnvelope> {
 	}
 	const migrated = (
 		input.schemaVersion < CURRENT_SCHEMA_VERSION
-			? { ...input, schemaVersion: CURRENT_SCHEMA_VERSION, importedLessons }
-			: { ...input, importedLessons }
+			? { ...input, schemaVersion: CURRENT_SCHEMA_VERSION, examInstances, examAttempts, importedLessons }
+			: { ...input, examInstances, examAttempts, importedLessons }
 	) as unknown as BackupEnvelope;
 	return ok(migrated);
 }
@@ -276,16 +304,20 @@ export async function createBackup(profileId?: string, now = new Date().toISOStr
 	const notebook: NotebookEntry[] = [];
 	const experiments: ExperimentRecord[] = [];
 	const drafts: AuthoringDraft[] = [];
+	const examInstances: BackupEnvelope["examInstances"][number][] = [];
+	const examAttempts: BackupEnvelope["examAttempts"][number][] = [];
 	const reviewItems: BackupEnvelope["reviewItems"][number][] = [];
 	for (const id of ids) {
-		const [attemptRows, savedRows, collectionRows, noteRows, experimentRows, draftRows, reviewRows] = await Promise.all([
+		const [attemptRows, savedRows, collectionRows, noteRows, experimentRows, draftRows, reviewRows, instanceRows, examAttemptRows] = await Promise.all([
 			listAttempts(id),
 			listSavedQuestions(id),
 			listCollections(id),
 			listNotebookEntries(id),
 			listExperiments(id),
 			listDrafts(id),
-			listReviewItems(id)
+			listReviewItems(id),
+			listExamInstances(id),
+			listExamAttempts(id)
 		]);
 		if (!attemptRows.ok) return attemptRows;
 		if (!savedRows.ok) return savedRows;
@@ -294,13 +326,26 @@ export async function createBackup(profileId?: string, now = new Date().toISOStr
 		if (!experimentRows.ok) return experimentRows;
 		if (!draftRows.ok) return draftRows;
 		if (!reviewRows.ok) return reviewRows;
+		if (!instanceRows.ok) return instanceRows;
+		if (!examAttemptRows.ok) return examAttemptRows;
 		attempts.push(...attemptRows.value);
 		savedQuestions.push(...savedRows.value);
 		collections.push(...collectionRows.value);
 		notebook.push(...noteRows.value);
 		experiments.push(...experimentRows.value);
 		drafts.push(...draftRows.value);
-		reviewItems.push(...reviewRows.value.map((item) => ({ profileId: item.profileId, objectiveId: item.objectiveId, dueAt: item.dueAt, intervalDays: item.intervalDays })));
+		examInstances.push(...instanceRows.value);
+		examAttempts.push(...examAttemptRows.value);
+		reviewItems.push(
+			...reviewRows.value.map((item) => ({
+				profileId: item.profileId,
+				objectiveId: item.objectiveId,
+				dueAt: item.dueAt,
+				intervalDays: item.intervalDays,
+				stability: item.stability,
+				lastReviewedAt: item.lastReviewedAt
+			}))
+		);
 	}
 	const sortById = <T extends { readonly id: string }>(records: readonly T[]): T[] => records.slice().sort((left, right) => left.id.localeCompare(right.id));
 	const importedLessonsResult = await listImportedLessons();
@@ -318,6 +363,8 @@ export async function createBackup(profileId?: string, now = new Date().toISOStr
 		experiments: sortById(experiments),
 		drafts: sortById(drafts),
 		reviewItems: reviewItems.slice().sort((left, right) => `${left.profileId}::${left.objectiveId}`.localeCompare(`${right.profileId}::${right.objectiveId}`)),
+		examInstances: sortById(examInstances),
+		examAttempts: sortById(examAttempts),
 		importedLessons: sortById(importedLessonsResult.value)
 	};
 	return ok(envelope);
@@ -340,6 +387,8 @@ export async function restoreBackup(envelope: unknown): Promise<Result<RestoreRe
 				database.experiments,
 				database.drafts,
 				database.reviewItems,
+				database.examInstances,
+				database.examAttempts,
 				database.importedLessons
 			],
 			async () => {
@@ -357,11 +406,13 @@ export async function restoreBackup(envelope: unknown): Promise<Result<RestoreRe
 					restoredReviews.push({
 						...item,
 						id,
-						stability: existing?.stability ?? 2.5,
-						lastReviewedAt: existing?.lastReviewedAt
+						stability: item.stability ?? existing?.stability ?? 2.5,
+						lastReviewedAt: item.lastReviewedAt ?? existing?.lastReviewedAt
 					});
 				}
 				await database.reviewItems.bulkPut(restoredReviews);
+				await database.examInstances.bulkPut([...backup.examInstances]);
+				await database.examAttempts.bulkPut([...backup.examAttempts]);
 				await database.importedLessons.bulkPut([...backup.importedLessons]);
 				return {
 					restoredAt: new Date().toISOString(),

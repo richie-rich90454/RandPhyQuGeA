@@ -285,22 +285,26 @@ export interface SaveQuestionInput {
 export async function saveSavedQuestion(input: SaveQuestionInput): Promise<Result<SavedQuestion>> {
 	const database = getDatabase();
 	const timestamp = nowIso(input.now);
-	return storageResult(async () => {
-		const existing = await database.savedQuestions
-			.where("[profileId+questionId]")
-			.equals([input.profileId, input.question.id])
-			.first();
-		const record: SavedQuestion = {
-			id: existing?.id ?? input.id ?? localId("saved"),
-			profileId: input.profileId,
-			question: input.question,
-			savedAt: timestamp,
-			note: input.note ?? existing?.note,
-			tags: input.tags ?? existing?.tags ?? []
-		};
-		await database.savedQuestions.put(record);
-		return record;
-	}, "STORAGE_WRITE_FAILED");
+	return storageResult(
+		() =>
+			database.transaction("rw", database.savedQuestions, async () => {
+				const existing = await database.savedQuestions
+					.where("[profileId+questionId]")
+					.equals([input.profileId, input.question.id])
+					.first();
+				const record: SavedQuestion = {
+					id: existing?.id ?? input.id ?? localId("saved"),
+					profileId: input.profileId,
+					question: input.question,
+					savedAt: timestamp,
+					note: input.note ?? existing?.note,
+					tags: input.tags ?? existing?.tags ?? []
+				};
+				await database.savedQuestions.put(record);
+				return record;
+			}),
+		"STORAGE_WRITE_FAILED"
+	);
 }
 
 export async function listSavedQuestions(profileId: string): Promise<Result<SavedQuestion[]>> {
@@ -697,6 +701,14 @@ export async function saveExamAttempt(attempt: ExamAttempt): Promise<Result<Exam
 export async function getExamAttempt(id: string): Promise<Result<ExamAttempt | null>> {
 	const database = getDatabase();
 	return storageResult(async () => (await database.examAttempts.get(id)) ?? null, "STORAGE_READ_FAILED");
+}
+
+export async function listExamInstances(profileId: string): Promise<Result<StoredExamInstance[]>> {
+	const database = getDatabase();
+	return storageResult(async () => {
+		const records = await database.examInstances.where("profileId").equals(profileId).toArray();
+		return records.sort((left, right) => compareDescending(left.createdAt, right.createdAt));
+	}, "STORAGE_LIST_FAILED");
 }
 
 export async function listExamAttempts(profileId: string): Promise<Result<ExamAttempt[]>> {

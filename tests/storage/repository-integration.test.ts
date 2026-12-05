@@ -7,15 +7,20 @@ import {
 	deleteImportedLesson,
 	deleteProfile,
 	getActiveProfile,
+	getExamAttempt,
 	listAttempts,
+	listExamInstances,
 	listImportedLessons,
 	listSavedQuestions,
 	restoreBackup,
 	saveAttempt,
+	saveExamAttempt,
+	saveExamInstance,
 	saveImportedLesson,
 	saveSavedQuestion,
 	setActiveProfile
 } from "../../src/storage";
+import type { ExamAttempt, ExamInstance } from "../../src/assessment/types";
 import type { AttemptRecord, SavedQuestion } from "../../src/storage/types";
 import type { Lesson } from "../../src/content/types";
 import type { GeneratedQuestion } from "../../src/generation/types";
@@ -147,6 +152,49 @@ describe("IndexedDB repository integration", () => {
 			const afterRestore = await listImportedLessons();
 			expect(afterRestore.ok && afterRestore.value[0]?.lesson.id).toBe(lesson.id);
 		}
+	});
+
+	it("backs up and restores an in-progress examination", async () => {
+		const profile = await createProfile({ name: "Exam backup learner" });
+		expect(profile.ok).toBe(true);
+		if (!profile.ok) return;
+		const instance: ExamInstance = {
+			id: "exam.backup.fixture",
+			blueprintId: "blueprint.fixture",
+			title: "Backup exam",
+			seed: "backup-seed",
+			createdAt: "2026-12-04T00:00:00.000Z",
+			questions: [],
+			totalPoints: 1,
+			totalMinutes: 10,
+			calculatorAllowed: false,
+			referenceSheetIds: []
+		};
+		const attempt: ExamAttempt = {
+			id: "exam.attempt.fixture",
+			instanceId: instance.id,
+			profileId: profile.value.id,
+			startedAt: "2026-12-04T00:00:00.000Z",
+			submissions: {},
+			flaggedQuestionIds: [],
+			currentIndex: 0,
+			remainingSeconds: 600,
+			status: "in-progress"
+		};
+		expect((await saveExamInstance({ id: instance.id, profileId: profile.value.id, instance, createdAt: instance.createdAt })).ok).toBe(true);
+		expect((await saveExamAttempt(attempt)).ok).toBe(true);
+		const backup = await createBackup(profile.value.id);
+		expect(backup.ok).toBe(true);
+		if (!backup.ok) return;
+		expect(backup.value.examInstances.some((entry) => entry.id === instance.id)).toBe(true);
+		expect(backup.value.examAttempts.some((entry) => entry.id === attempt.id)).toBe(true);
+		await database.examAttempts.clear();
+		await database.examInstances.clear();
+		expect((await restoreBackup(backup.value)).ok).toBe(true);
+		const restoredAttempt = await getExamAttempt(attempt.id);
+		expect(restoredAttempt.ok && restoredAttempt.value?.remainingSeconds).toBe(600);
+		const restoredInstances = await listExamInstances(profile.value.id);
+		expect(restoredInstances.ok && restoredInstances.value.some((entry) => entry.id === instance.id)).toBe(true);
 	});
 
 	it("cascades profile deletion across records", async () => {
