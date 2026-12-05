@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { Button } from "../../ui/Button";
 import { TeX } from "../../ui/TeX";
 import { ArrowRightIcon } from "../../ui/icons";
@@ -11,6 +11,17 @@ import { allLessonsIncludingImported } from "../../content";
 import { listFamilies } from "../../generation/api";
 import { listSimulationModels } from "../../simulation";
 import { EXPERIMENTS } from "../../experiments";
+import { activeProfile } from "../profile";
+import { listAttempts, listCollections, listReviewItems, listSavedQuestions } from "../../storage";
+import { buildRecommendations, computeMasterySummary, type Recommendation } from "../../learning";
+
+interface HomeRecord {
+	readonly attempts: number;
+	readonly due: number;
+	readonly saved: number;
+	readonly collections: number;
+	readonly recommendations: readonly Recommendation[];
+}
 
 function TrajectoryDiagram(): JSX.Element {
 	return (
@@ -52,6 +63,43 @@ export function HomePage(): JSX.Element {
 		simulations: listSimulationModels().length,
 		experiments: EXPERIMENTS.length
 	}));
+	const [record, setRecord] = createSignal<HomeRecord | null>(null);
+
+	createEffect(
+		() => activeProfile()?.id,
+		(profileId) => {
+			if (!profileId) return;
+			void Promise.all([listAttempts(profileId, { limit: 500 }), listReviewItems(profileId), listSavedQuestions(profileId), listCollections(profileId)]).then(
+				([attempts, reviewItems, saved, collections]) => {
+					if (!attempts.ok) return;
+					const mastery = computeMasterySummary(attempts.value, {
+						profileId,
+						objectiveIds: curriculum.objectives.map((objective) => objective.id)
+					});
+					const due = reviewItems.ok ? reviewItems.value.filter((item) => item.dueAt <= new Date().toISOString()).length : 0;
+					setRecord({
+						attempts: attempts.value.length,
+						due,
+						saved: saved.ok ? saved.value.length : 0,
+						collections: collections.ok ? collections.value.length : 0,
+						recommendations: buildRecommendations(mastery, {
+							objectives: curriculum.objectives,
+							topics: curriculum.units.flatMap((unit) => unit.topics),
+							limit: 2
+						})
+					});
+				}
+			);
+		}
+	);
+
+	const recommendationHref = (recommendation: Recommendation): string => {
+		if (recommendation.kind === "lesson") return linkTo(`/learn/${recommendation.targetId.split(".").slice(0, 2).join(".")}`);
+		if (recommendation.kind === "simulation") return linkTo(`/explore/sim/${recommendation.targetId}`);
+		if (recommendation.kind === "experiment") return linkTo(`/explore/lab/${recommendation.targetId}`);
+		if (recommendation.kind === "exam") return linkTo("/examine");
+		return linkTo("/practice");
+	};
 
 	return (
 		<div class="page wide home">
@@ -206,8 +254,42 @@ export function HomePage(): JSX.Element {
 							<li>
 								<a href={linkTo("/create")}>Create</a>: lesson and question authoring, validation, and package export
 							</li>
+							<li>
+								<a href={linkTo("/search")}>Search</a>: concepts, equations, misconceptions, and saved work
+							</li>
 						</ul>
 					</section>
+					<Show when={record()}>
+						{(data) => (
+							<section class="side-block" aria-labelledby="record-heading">
+								<h2 id="record-heading">Study record</h2>
+								<dl class="side-facts">
+									<dt>Attempts</dt>
+									<dd>{data().attempts}</dd>
+									<dt>Due for review</dt>
+									<dd>{data().due}</dd>
+									<dt>Saved questions</dt>
+									<dd>{data().saved}</dd>
+									<dt>Collections</dt>
+									<dd>{data().collections}</dd>
+								</dl>
+								<Show when={data().recommendations.length > 0}>
+									<p class="section-note" style={{ "margin-bottom": "6px" }}>Recommended next</p>
+									<ul class="side-list">
+										<For each={data().recommendations}>
+											{(recommendation) => (
+												<li>
+													<a href={recommendationHref(recommendation)}>{recommendation.title}</a>
+													<div class="section-note">{recommendation.reason}</div>
+												</li>
+											)}
+										</For>
+									</ul>
+								</Show>
+								<a href={linkTo("/library")}>Open the library</a>
+							</section>
+						)}
+					</Show>
 				</aside>
 			</div>
 		</div>
