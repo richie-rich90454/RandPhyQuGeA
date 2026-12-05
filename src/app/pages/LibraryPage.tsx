@@ -27,6 +27,7 @@ import {
 	restoreBackup,
 	saveCollection,
 	saveNotebookEntry,
+	updateCollection,
 	updateProfile
 } from "../../storage";
 import type {
@@ -39,8 +40,9 @@ import type {
 } from "../../storage/types";
 import { buildRecommendations, computeMasterySummary } from "../../learning";
 import { curriculum } from "../../curriculum";
-import { resumeExam } from "../exam-session";
-import { navigate } from "../router";
+import { clearExam, resumeExam } from "../exam-session";
+import { clearPractice } from "../practice";
+import { currentRoute, linkTo, navigate } from "../router";
 
 type Tab = "overview" | "history" | "saved" | "notebook" | "experiments" | "data";
 
@@ -67,6 +69,7 @@ export function LibraryPage(): JSX.Element {
 	const [notice, setNotice] = createSignal("");
 	const [loading, setLoading] = createSignal(true);
 	const [selectedQuestion, setSelectedQuestion] = createSignal<SavedQuestion | null>(null);
+	const [targetCollectionId, setTargetCollectionId] = createSignal("");
 	const [showCollectionDialog, setShowCollectionDialog] = createSignal(false);
 	const [collectionName, setCollectionName] = createSignal("");
 	const [collectionDescription, setCollectionDescription] = createSignal("");
@@ -79,6 +82,21 @@ export function LibraryPage(): JSX.Element {
 	let importInput: HTMLInputElement | undefined;
 
 	void initializeProfile();
+
+	createEffect(
+		() => currentRoute().query.tab,
+		(value) => {
+			const next = tabs.find((entry) => entry.id === value);
+			if (next) setTab(next.id);
+		}
+	);
+
+	const recommendationHref = (kind: string, targetId: string): string => {
+		if (kind === "lesson") return linkTo(`/learn/${targetId.split(".").slice(0, 2).join(".")}`);
+		if (kind === "simulation") return linkTo(`/explore/sim/${targetId}`);
+		if (kind === "exam") return linkTo("/examine");
+		return linkTo("/practice");
+	};
 
 	const load = async (profileId: string) => {
 		setLoading(true);
@@ -153,6 +171,7 @@ export function LibraryPage(): JSX.Element {
 			setError(result.error.message);
 			return;
 		}
+		await switchProfile(profile.id);
 		setNotice("Profile name updated.");
 		await refresh();
 	};
@@ -165,6 +184,8 @@ export function LibraryPage(): JSX.Element {
 			setError(result.error.message);
 			return;
 		}
+		clearPractice();
+		clearExam();
 		await switchProfile(result.value.id);
 		setShowProfileDialog(false);
 		setNewProfileName("");
@@ -235,6 +256,25 @@ export function LibraryPage(): JSX.Element {
 		setCollectionName("");
 		setCollectionDescription("");
 		setNotice("Collection created.");
+		await refresh();
+	};
+
+	const savedQuestionTitle = (id: string) => saved().find((record) => record.question.id === id)?.question.title ?? "Question no longer saved";
+
+	const addSelectedToCollection = async () => {
+		const record = selectedQuestion();
+		const collection = collections().find((entry) => entry.id === targetCollectionId());
+		if (!record || !collection) return;
+		if (collection.questionIds.includes(record.question.id)) {
+			setNotice("This question is already in that collection.");
+			return;
+		}
+		const result = await updateCollection(collection.id, { questionIds: [...collection.questionIds, record.question.id] });
+		if (!result.ok) {
+			setError(result.error.message);
+			return;
+		}
+		setNotice(`Added to ${collection.name}.`);
 		await refresh();
 	};
 
@@ -343,9 +383,7 @@ export function LibraryPage(): JSX.Element {
 										{(recommendation) => (
 											<a
 												class="list-link"
-												href={
-													recommendation.kind === "lesson" ? `/learn/${recommendation.targetId.split(".").slice(0, 2).join(".")}` : recommendation.kind === "simulation" ? `/explore/sim/${recommendation.targetId}` : "/practice"
-												}
+												href={recommendationHref(recommendation.kind, recommendation.targetId)}
 											>
 												<div>
 													<div class="list-link-title">{recommendation.title}</div>
@@ -532,10 +570,20 @@ export function LibraryPage(): JSX.Element {
 						<div class="flat-list">
 							<For each={collections()}>
 								{(collection) => (
-									<div class="list-link">
+									<div class="list-link" style={{ "align-items": "flex-start" }}>
 										<div>
 											<div class="list-link-title">{collection.name}</div>
-											<div class="list-link-meta">{collection.description || "No description"} · {collection.questionIds.length} questions</div>
+											<div class="list-link-meta">{collection.description || "No description"} · {pluralize(collection.questionIds.length, "question")}</div>
+											<Show when={collection.questionIds.length > 0}>
+												<details style={{ "margin-top": "6px" }}>
+													<summary class="section-note" style={{ cursor: "pointer" }}>
+														View questions
+													</summary>
+													<ul style={{ "margin-top": "6px", "padding-left": "18px", "font-size": "var(--text-sm)" }}>
+														<For each={collection.questionIds}>{(id) => <li><RichText text={savedQuestionTitle(id)} /></li>}</For>
+													</ul>
+												</details>
+											</Show>
 										</div>
 										<Button
 											onClick={async () => {
@@ -648,6 +696,8 @@ export function LibraryPage(): JSX.Element {
 												<div class="control-row">
 													<Button
 														onClick={async () => {
+															clearPractice();
+															clearExam();
 															const switched = await switchProfile(profile.id);
 															if (!switched) setError("The profile could not be activated.");
 															else await refresh();
@@ -796,6 +846,20 @@ export function LibraryPage(): JSX.Element {
 									)}
 								</For>
 							</div>
+							<Show
+								when={collections().length > 0}
+								fallback={<p class="section-note">Create a collection in Saved work to group this question.</p>}
+							>
+								<Field label="Add to collection">
+									<select class="select" value={targetCollectionId()} onChange={(event) => setTargetCollectionId(event.currentTarget.value)}>
+										<option value="">Choose a collection</option>
+										<For each={collections()}>{(collection) => <option value={collection.id}>{collection.name}</option>}</For>
+									</select>
+								</Field>
+								<Button onClick={addSelectedToCollection} variant="secondary" size="sm" disabled={!targetCollectionId()}>
+									Add to collection
+								</Button>
+							</Show>
 						</div>
 					)}
 				</Show>

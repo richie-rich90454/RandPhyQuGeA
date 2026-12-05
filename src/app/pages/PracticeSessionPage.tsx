@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge, EmptyState, ProgressBar } from "../../ui/Feedback";
@@ -17,6 +17,7 @@ import {
 } from "../practice";
 import { navigate } from "../router";
 import { activeProfile } from "../profile";
+import { feedbackMode } from "../preferences";
 import { saveSavedQuestion } from "../../storage";
 import { openPrintableHtml } from "../download";
 import { renderWorksheetHtml } from "../../export";
@@ -32,10 +33,10 @@ export function PracticeSessionPage(): JSX.Element {
 		() => practiceSession()?.startedAt,
 		(startedAt) => {
 			if (!startedAt) return;
-			const update = () => setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+			const update = () => setElapsed(Math.floor(((practiceSession()?.finishedAt ?? Date.now()) - startedAt) / 1000));
 			update();
 			const interval = setInterval(update, 1000);
-			onCleanup(() => clearInterval(interval));
+			return () => clearInterval(interval);
 		}
 	);
 
@@ -129,6 +130,9 @@ export function PracticeSessionPage(): JSX.Element {
 									</>
 								}
 							/>
+							<Show when={saveMessage()}>
+								<p role="status" class="section-note">{saveMessage()}</p>
+							</Show>
 							<div class="stat-row">
 								<div class="stat">
 									<div class="stat-value">{score().answered}/{active().entries.length}</div>
@@ -218,9 +222,9 @@ export function PracticeSessionPage(): JSX.Element {
 										<QuestionView
 											question={current().question}
 											submission={current().submission}
-											grade={current().grade}
+											grade={feedbackMode() === "deferred" && !finished() ? undefined : current().grade}
 											onSubmit={(submission) => submitPracticeAnswer(index(), submission)}
-											disabled={Boolean(current().grade)}
+											disabled={finished() || Boolean(current().grade)}
 										/>
 										<SolutionPanel
 											question={current().question}

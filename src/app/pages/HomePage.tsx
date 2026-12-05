@@ -98,13 +98,13 @@ export function HomePage(): JSX.Element {
 							{(session) => (
 								<div class="list-link">
 									<div>
-										<div class="list-link-title">Practice session in progress</div>
+										<div class="list-link-title">{session().finishedAt ? "Practice set complete" : "Practice session in progress"}</div>
 										<div class="list-link-meta">
 											{session().entries.length} questions · {session().config.unitId ? "unit practice" : "mixed practice"}
 										</div>
 									</div>
 									<Button href="/practice/session" variant="secondary" size="sm">
-										Resume
+										{session().finishedAt ? "Review" : "Resume"}
 									</Button>
 								</div>
 							)}
