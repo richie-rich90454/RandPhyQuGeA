@@ -12,7 +12,9 @@ import {
 	practiceScore,
 	practiceSession,
 	revealPracticeHint,
+	startPractice,
 	submitPracticeAnswer,
+	togglePracticeFlag,
 	togglePracticeSolution
 } from "../practice";
 import { navigate } from "../router";
@@ -109,7 +111,23 @@ export function PracticeSessionPage(): JSX.Element {
 								lede={`${pluralize(score().answered, "question")} answered with ${score().score} of ${score().maximum} available points.`}
 								actions={
 									<>
-										<Button href="/practice" variant="primary">
+										<Button
+											onClick={() => {
+												const result = startPractice({ ...active().config, seed: undefined });
+												if (!result.ok) {
+													setSaveMessage(result.message ?? "A new set could not be generated.");
+													return;
+												}
+												setIndex(0);
+												setReviewIndex(null);
+												setSaveMessage("New set generated from the same configuration.");
+												window.scrollTo({ top: 0, behavior: "smooth" });
+											}}
+											variant="primary"
+										>
+											Practice again
+										</Button>
+										<Button href="/practice" variant="secondary">
 											New practice set
 										</Button>
 										<Button onClick={() => printWorksheet(false)} variant="secondary">
@@ -165,6 +183,7 @@ export function PracticeSessionPage(): JSX.Element {
 												</div>
 												<div class="list-link-meta">
 													{item.grade ? `${item.grade.status.replace("-", " ")}, ${item.grade.score}/${item.grade.maxScore}` : "Not answered"}
+													{item.flagged ? " (flagged for review)" : ""}
 												</div>
 											</div>
 											<Badge tone={item.grade?.status === "correct" ? "success" : item.grade ? "warning" : "neutral"}>
@@ -197,6 +216,11 @@ export function PracticeSessionPage(): JSX.Element {
 								<Button onClick={() => go(1)} variant="secondary" size="sm" ariaLabel="Next question" disabled={finished()}>
 									Next
 								</Button>
+								<Show when={!finished() && entry()}>
+									<Button onClick={() => togglePracticeFlag(index())} variant="ghost" size="sm">
+										{entry()!.flagged ? "Unflag" : "Flag for review"}
+									</Button>
+								</Show>
 								<Show when={!finished()}>
 									<Button
 										onClick={() => {
@@ -279,9 +303,10 @@ export function PracticeSessionPage(): JSX.Element {
 															style={{
 																"min-width": "34px",
 																background: itemIndex() === index() ? "var(--accent)" : item.grade ? "var(--accent-soft)" : "var(--surface)",
-																color: itemIndex() === index() ? "var(--accent-contrast)" : "var(--text)"
+																color: itemIndex() === index() ? "var(--accent-contrast)" : "var(--text)",
+																border: item.flagged ? "1px solid var(--warning)" : undefined
 															}}
-															aria-label={`Question ${itemIndex() + 1}`}
+															aria-label={`Question ${itemIndex() + 1}${item.flagged ? ", flagged" : ""}`}
 															onClick={() => setIndex(itemIndex())}
 														>
 															{itemIndex() + 1}

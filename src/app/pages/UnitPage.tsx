@@ -3,7 +3,7 @@ import { createMemo, For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Feedback";
-import { curriculum } from "../../curriculum";
+import { curriculum, misconceptionsForTopic } from "../../curriculum";
 import { lessonsForUnit, installedLessonIds } from "../../content";
 import { linkTo } from "../router";
 import { NotFoundPage } from "./NotFoundPage";
@@ -76,6 +76,7 @@ export function UnitPage(props: { unitId: string }): JSX.Element {
 								<For each={resolved().topics}>
 									{(topic) => {
 										const objectives = createMemo(() => curriculum.objectives.filter((objective) => objective.topicId === topic.id));
+										const topicMisconceptions = createMemo(() => misconceptionsForTopic(topic.id));
 										return (
 											<div style={{ "border-top": "1px solid var(--border)", padding: "16px 0", display: "flex", "flex-direction": "column", gap: "8px" }}>
 												<div style={{ display: "flex", "align-items": "baseline", gap: "10px", "flex-wrap": "wrap" }}>
@@ -108,6 +109,24 @@ export function UnitPage(props: { unitId: string }): JSX.Element {
 															);
 														})}
 													</div>
+												</Show>
+												<Show when={topicMisconceptions().length > 0}>
+													<details>
+														<summary class="section-note" style={{ cursor: "pointer" }}>
+															{topicMisconceptions().length} common misconceptions
+														</summary>
+														<ul style={{ "font-size": "var(--text-sm)", "padding-left": "18px", "margin-top": "6px", display: "flex", "flex-direction": "column", gap: "6px" }}>
+															<For each={topicMisconceptions()}>
+																{(misconception) => (
+																	<li>
+																		<div>{misconception.statement}</div>
+																		<div class="section-note">{misconception.correction}</div>
+																	</li>
+																)}
+															</For>
+														</ul>
+														<a href={linkTo(`/practice?topic=${topic.id}`)}>Practice this topic</a>
+													</details>
 												</Show>
 											</div>
 										);

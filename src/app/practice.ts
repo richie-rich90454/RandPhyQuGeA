@@ -29,6 +29,7 @@ export interface PracticeEntry {
 	grade?: GradeOutcome;
 	hintsRevealed: number;
 	showSolution: boolean;
+	flagged?: boolean;
 }
 
 export interface PracticeSession {
@@ -171,6 +172,17 @@ export function revealPracticeHint(index: number): void {
 	if (!entry) return;
 	if (entry.hintsRevealed >= entry.question.hints.length) return;
 	const updated = { ...entry, hintsRevealed: entry.hintsRevealed + 1 };
+	const next = { ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) };
+	setPracticeSession(next);
+	persistSession(next);
+}
+
+export function togglePracticeFlag(index: number): void {
+	const session = practiceSession();
+	if (!session || session.finishedAt) return;
+	const entry = session.entries[index];
+	if (!entry) return;
+	const updated = { ...entry, flagged: !entry.flagged };
 	const next = { ...session, entries: session.entries.map((item, itemIndex) => (itemIndex === index ? updated : item)) };
 	setPracticeSession(next);
 	persistSession(next);

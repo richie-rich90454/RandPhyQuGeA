@@ -328,6 +328,19 @@ export function SolutionPanel(props: { question: GeneratedQuestion; hintsReveale
 							<div class="callout-body">{props.question.solution.verification}</div>
 						</div>
 					</Show>
+					<Show when={props.question.solution.misconceptions.length > 0}>
+						<div>
+							<h4 style={{ "font-size": "var(--text-sm)", "font-weight": "600", "margin-bottom": "8px" }}>Common misconceptions</h4>
+							<For each={props.question.solution.misconceptions}>
+								{(misconception) => (
+									<div style={{ "margin-bottom": "10px", "font-size": "var(--text-sm)" }}>
+										<div style={{ color: "var(--danger)" }}>{misconception.statement}</div>
+										<div style={{ color: "var(--text-secondary)" }}>{misconception.correction}</div>
+									</div>
+								)}
+							</For>
+						</div>
+					</Show>
 					<Show when={props.question.solution.alternatives.length > 0}>
 						<div>
 							<h4 style={{ "font-size": "var(--text-sm)", "font-weight": "600", "margin-bottom": "8px" }}>Alternative approach</h4>
