@@ -194,14 +194,25 @@ function simplifyMul(rawFactors: readonly Expr[]): Expr {
 
 	let coefficient = Rational.ONE;
 	const powers = new Map<string, { base: Expr; exponent: Rational }>();
+	const symbolicPowers: Expr[] = [];
 	for (const factor of factors) {
 		if (factor.kind === "num") {
 			coefficient = coefficient.mul(factor.value);
 			continue;
 		}
-		const base = factor.kind === "pow" ? factor.base : factor;
-		const exponent =
-			factor.kind === "pow" && factor.exp.kind === "num" ? factor.exp.value : Rational.ONE;
+		if (factor.kind === "pow") {
+			if (factor.exp.kind !== "num") {
+				symbolicPowers.push(factor);
+				continue;
+			}
+			const key = exprKey(factor.base);
+			const existingPower = powers.get(key);
+			if (existingPower) existingPower.exponent = existingPower.exponent.add(factor.exp.value);
+			else powers.set(key, { base: factor.base, exponent: factor.exp.value });
+			continue;
+		}
+		const base = factor;
+		const exponent = Rational.ONE;
 		const key = exprKey(base);
 		const existing = powers.get(key);
 		if (existing) existing.exponent = existing.exponent.add(exponent);
@@ -211,6 +222,7 @@ function simplifyMul(rawFactors: readonly Expr[]): Expr {
 
 	const output: Expr[] = [];
 	if (!coefficient.eq(Rational.ONE)) output.push(num(coefficient));
+	output.push(...symbolicPowers);
 	for (const entry of [...powers.values()].filter((entry) => !entry.exponent.isZero())) {
 		const rebuilt = simplifyPow(entry.base, num(entry.exponent));
 		if (rebuilt.kind === "num") {
@@ -242,6 +254,7 @@ export function simplifyPow(base: Expr, exponent: Expr): Expr {
 		const value = base.value;
 		const power = exponent.value;
 		if (value.isZero() && power.isZero()) return { kind: "pow", base, exp: exponent };
+		if (value.isZero() && power.n < 0n) return { kind: "pow", base, exp: exponent };
 		if (power.isInteger() && power.n >= -64n && power.n <= 64n) {
 			return num(value.pow(Number(power.n)));
 		}

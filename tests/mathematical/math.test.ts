@@ -39,6 +39,10 @@ describe("exact rational arithmetic", () => {
 		expect(Rational.parse("1.5e3")!.toString()).toBe("1500");
 	});
 
+	it("rejects exponents that would exhaust the exact representation", () => {
+		expect(Rational.parse("1e999999999")).toBeNull();
+		expect(Rational.parse("1e400")?.isInteger()).toBe(true);
+	});
 	it("rejects malformed values", () => {
 		expect(Rational.parse("abc")).toBeNull();
 		expect(Rational.parse("1/0")).toBeNull();
@@ -118,6 +122,10 @@ describe("symbolic expression engine", () => {
 		expect(checkEquivalence(parse("(x + 1)^2"), parse("x^2 + 2x + 1")).status).toBe("equivalent");
 	});
 
+	it("does not collapse powers with symbolic exponents", () => {
+		const result = checkEquivalence(parse("x^2"), parse("x^y*x^y"));
+		expect(result.status).not.toBe("equivalent");
+	});
 	it("detects inequivalence", () => {
 		expect(checkEquivalence(parse("x"), parse("x + 1")).status).toBe("not-equivalent");
 	});
@@ -178,6 +186,14 @@ describe("units and dimensions", () => {	it("parses compound units", () => {
 		}
 	});
 
+	it("accepts the degree symbol without confusing it with Celsius", () => {
+		const degree = parseUnit("°");
+		expect(degree.ok).toBe(true);
+		const celsius = parseUnit("°C");
+		expect(celsius.ok).toBe(true);
+		expect(celsius.ok && celsius.value.offset).not.toBe(0);
+		expect(parseUnit("°C/s").ok).toBe(false);
+	});
 	it("rejects unknown units explicitly", () => {
 		const unit = parseUnit("furlong/s");
 		expect(unit.ok).toBe(false);

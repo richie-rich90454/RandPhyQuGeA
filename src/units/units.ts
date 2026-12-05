@@ -87,6 +87,8 @@ const BY_SYMBOL = new Map<string, Unit>();
 for (const entry of ALL_UNITS) {
 	if (!BY_SYMBOL.has(entry.symbol)) BY_SYMBOL.set(entry.symbol, entry);
 }
+const degreeAlias = BY_ID.get("degree");
+if (degreeAlias) BY_SYMBOL.set("°", degreeAlias);
 
 export function unitById(id: string): Unit | undefined {
 	return BY_ID.get(id);
@@ -156,7 +158,7 @@ export function multiplyUnits(a: Unit, b: Unit): Unit {
 }
 
 export function divideUnits(a: Unit, b: Unit): Unit {
-	if (b.offset !== 0) throw new Error("Affine units cannot be divided.");
+	if (a.offset !== 0 || b.offset !== 0) throw new Error("Affine units cannot be divided.");
 	const dim = {
 		L: a.dimension.L - b.dimension.L,
 		M: a.dimension.M - b.dimension.M,

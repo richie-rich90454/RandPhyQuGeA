@@ -39,6 +39,7 @@ export class Rational {
 		const whole = decimal[2] || "0";
 		const frac = decimal[3] || "";
 		const exponent = Number(decimal[4] || "0");
+		if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 400) return null;
 		let num = sign * BigInt(whole + frac);
 		let den = 10n ** BigInt(frac.length);
 		if (exponent > 0) num *= 10n ** BigInt(exponent);
