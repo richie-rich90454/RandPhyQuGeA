@@ -100,8 +100,9 @@ export function SettingsPage(): JSX.Element {
 						class="select"
 						value={String(sigFigs())}
 						onChange={(event) => {
-							setSigFigs(Number(event.currentTarget.value));
-							saveLearningPreferences();
+							const value = Number(event.currentTarget.value);
+							setSigFigs(value);
+							saveLearningPreferences({ sigFigs: value });
 						}}
 					>
 						<option value="2">2 significant figures</option>
@@ -114,8 +115,9 @@ export function SettingsPage(): JSX.Element {
 						class="select"
 						value={feedbackMode()}
 						onChange={(event) => {
-							setFeedbackMode(event.currentTarget.value as FeedbackMode);
-							saveLearningPreferences();
+							const value = event.currentTarget.value as FeedbackMode;
+							setFeedbackMode(value);
+							saveLearningPreferences({ feedbackMode: value });
 						}}
 					>
 						<option value="immediate">Immediate after each answer</option>
@@ -127,8 +129,9 @@ export function SettingsPage(): JSX.Element {
 						class="select"
 						value={mathInput()}
 						onChange={(event) => {
-							setMathInput(event.currentTarget.value as MathInputMode);
-							saveLearningPreferences();
+							const value = event.currentTarget.value as MathInputMode;
+							setMathInput(value);
+							saveLearningPreferences({ mathInput: value });
 						}}
 					>
 						<option value="text">Text syntax (m*v^2/2)</option>
@@ -140,8 +143,9 @@ export function SettingsPage(): JSX.Element {
 						class="select"
 						value={String(defaultDifficulty())}
 						onChange={(event) => {
-							setDefaultDifficulty(Number(event.currentTarget.value));
-							saveLearningPreferences();
+							const value = Number(event.currentTarget.value);
+							setDefaultDifficulty(value);
+							saveLearningPreferences({ defaultDifficulty: value });
 						}}
 					>
 						<option value="1">Foundational</option>

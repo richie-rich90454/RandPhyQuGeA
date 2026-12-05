@@ -28,7 +28,7 @@ export const [feedbackMode, setFeedbackMode] = createSignal<FeedbackMode>(stored
 export const [mathInput, setMathInput] = createSignal<MathInputMode>(stored.mathInput ?? "text");
 export const [defaultDifficulty, setDefaultDifficulty] = createSignal<number>(stored.defaultDifficulty ?? 2);
 
-export function saveLearningPreferences(): void {
+export function saveLearningPreferences(patch: StoredLearningPreferences = {}): void {
 	try {
 		localStorage.setItem(
 			KEY,
@@ -36,7 +36,8 @@ export function saveLearningPreferences(): void {
 				sigFigs: sigFigs(),
 				feedbackMode: feedbackMode(),
 				mathInput: mathInput(),
-				defaultDifficulty: defaultDifficulty()
+				defaultDifficulty: defaultDifficulty(),
+				...patch
 			})
 		);
 	} catch {

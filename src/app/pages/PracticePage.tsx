@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Dialog";
@@ -29,6 +29,15 @@ export function PracticePage(): JSX.Element {
 	const [formats, setFormats] = createSignal<readonly QuestionFormat[]>([]);
 	const [seed, setSeed] = createSignal(currentRoute().query.seed ?? "");
 	const [error, setError] = createSignal("");
+
+	createEffect(
+		() => currentRoute().query,
+		(query) => {
+			setUnitId(query.unit ?? "");
+			setTopicId(query.topic ?? "");
+			setSeed(query.seed ?? "");
+		}
+	);
 
 	const selectedUnit = createMemo(() => curriculum.units.find((unit) => unit.id === unitId()));
 	const availableFamilies = createMemo(() =>
@@ -62,7 +71,7 @@ export function PracticePage(): JSX.Element {
 			return;
 		}
 		setDefaultDifficulty(difficulty());
-		saveLearningPreferences();
+		saveLearningPreferences({ defaultDifficulty: difficulty() });
 		navigate("/practice/session");
 	};
 

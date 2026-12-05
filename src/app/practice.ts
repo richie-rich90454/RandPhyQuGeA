@@ -114,7 +114,7 @@ export function startPractice(config: PracticeConfig): StartPracticeResult {
 
 export function submitPracticeAnswer(index: number, submission: Submission): void {
 	const session = practiceSession();
-	if (!session) return;
+	if (!session || session.finishedAt) return;
 	const entry = session.entries[index];
 	if (!entry) return;
 	const grade = gradeQuestion(entry.question, submission, { sigFigs: sigFigs() });
@@ -206,10 +206,10 @@ export function practiceScore(session: PracticeSession): { score: number; maximu
 	let maximum = 0;
 	let answered = 0;
 	for (const entry of session.entries) {
-		maximum += entry.grade?.maxScore ?? 1;
 		if (entry.grade) {
 			answered += 1;
 			score += entry.grade.score;
+			maximum += entry.grade.maxScore;
 		}
 	}
 	return { score, maximum, answered };
