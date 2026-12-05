@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, onCleanup } from "solid-js";
+import { createEffect, createMemo, onSettled } from "solid-js";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { themePreference } from "../app/theme";
@@ -91,8 +91,10 @@ export function TimeSeriesPlot(props: TimeSeriesPlotProps): JSX.Element {
 		};
 	};
 
+	const seriesKey = createMemo(() => props.series.map((series) => `${series.label}|${series.color ?? ""}`).join("\n"));
+
 	createEffect(
-		() => [props.series.map((series) => series.label).join("|"), themePreference()] as const,
+		() => [seriesKey(), themePreference()] as const,
 		() => {
 			if (!container) return;
 			chart?.destroy();
@@ -112,19 +114,22 @@ export function TimeSeriesPlot(props: TimeSeriesPlotProps): JSX.Element {
 		}
 	);
 
-	createEffect(
-		() => true,
-		() => {
-			if (!container || typeof ResizeObserver === "undefined") return;
-			const observer = new ResizeObserver(() => {
-				if (!container || !chart) return;
-				const width = container.clientWidth;
-				if (width > 0 && Math.abs(width - chart.width) > 2) chart.setSize({ width, height: props.height ?? 220 });
-			});
-			observer.observe(container);
-			onCleanup(() => observer.disconnect());
-		}
-	);
+	onSettled(() => {
+		const observer =
+			container && typeof ResizeObserver !== "undefined"
+				? new ResizeObserver(() => {
+						if (!container || !chart) return;
+						const width = container.clientWidth;
+						if (width > 0 && Math.abs(width - chart.width) > 2) chart.setSize({ width, height: props.height ?? 220 });
+					})
+				: null;
+		if (observer && container) observer.observe(container);
+		return () => {
+			observer?.disconnect();
+			chart?.destroy();
+			chart = undefined;
+		};
+	});
 
 	return (
 		<figure style={{ margin: "0", display: "flex", "flex-direction": "column", gap: "6px" }}>

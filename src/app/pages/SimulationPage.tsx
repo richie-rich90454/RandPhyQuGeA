@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Feedback";
@@ -13,9 +13,11 @@ import {
 	type SimulationParameterValues,
 	type SimulationSnapshot
 } from "../../simulation";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function SimulationPage(props: { simulationId: string }): JSX.Element {
-	const [parameters, setParameters] = createSignal<SimulationParameterValues>({});
+	const [parameterStore, setParameterStore] = createSignal<Readonly<Record<string, SimulationParameterValues>>>({});
+	const parameters = () => parameterStore()[props.simulationId] ?? {};
 	const [snapshot, setSnapshot] = createSignal<SimulationSnapshot | null>(null);
 	const [running, setRunning] = createSignal(false);
 	const [speed, setSpeed] = createSignal(1);
@@ -73,21 +75,17 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 		}
 	);
 
-	createEffect(
-		() => true,
-		() => {
-			if (!canvas || typeof ResizeObserver === "undefined") return;
-			const observer = new ResizeObserver(() => {
-				if (canvas && model() && snapshot()) drawSimulation(canvas, model()!, snapshot()!, trail());
-			});
-			observer.observe(canvas);
-			onCleanup(() => observer.disconnect());
-		}
-	);
+	onSettled(() => {
+		if (!canvas || typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(() => {
+			if (canvas && model() && snapshot()) drawSimulation(canvas, model()!, snapshot()!, trail());
+		});
+		observer.observe(canvas);
+		return () => observer.disconnect();
+	});
 
-	createEffect(
-		() => true,
-		() => {
+	onSettled(() => {
+		{
 			let frame = 0;
 			let last = performance.now();
 			const loop = (now: number) => {
@@ -109,9 +107,9 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 				}
 			};
 			frame = requestAnimationFrame(loop);
-			onCleanup(() => cancelAnimationFrame(frame));
+			return () => cancelAnimationFrame(frame);
 		}
-	);
+	});
 
 	const toggleRun = () => {
 		if (!controller) return;
@@ -128,6 +126,8 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 		if (!controller) return;
 		controller.reset();
 		controller.pause();
+		lastSampleTime = 0;
+		frameCount = 0;
 		setRunning(false);
 		setTimes([]);
 		setSeries([]);
@@ -142,11 +142,14 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 		record(current);
 	};
 	const updateParameter = (id: string, value: number) => {
-		setParameters({ ...parameters(), [id]: value });
+		setParameterStore((previous) => ({
+			...previous,
+			[props.simulationId]: { ...(previous[props.simulationId] ?? {}), [id]: value }
+		}));
 	};
 
 	return (
-		<Show when={model()} fallback={<div class="page narrow"><p>Simulation not found.</p></div>}>
+		<Show when={model()} fallback={<NotFoundPage />}>
 			{(currentModel) => (
 				<div class="page wide">
 					<PageHeader
@@ -256,22 +259,22 @@ export function SimulationPage(props: { simulationId: string }): JSX.Element {
 							<div class="workspace-panel">
 								<h2 class="card-title">Parameters</h2>
 								<div style={{ display: "flex", "flex-direction": "column", gap: "12px" }}>
-									<For each={currentModel().parameters}>
+									<For each={currentModel().parameters} keyed={false}>
 										{(parameter) => (
 											<label class="slider-row" style={{ "grid-template-columns": "1fr", gap: "4px" }}>
 												<span style={{ display: "flex", "justify-content": "space-between", gap: "8px" }}>
-													<span>{parameter.label}</span>
+													<span>{parameter().label}</span>
 													<span class="slider-value">
-														{(parameters()[parameter.id] ?? parameter.value).toFixed(parameter.step < 0.1 ? 2 : 1)} {parameter.unit}
+														{(parameters()[parameter().id] ?? parameter().value).toFixed(parameter().step < 0.1 ? 2 : 1)} {parameter().unit}
 													</span>
 												</span>
 												<input
 													type="range"
-													min={parameter.min}
-													max={parameter.max}
-													step={parameter.step}
-													value={parameters()[parameter.id] ?? parameter.value}
-													onInput={(event) => updateParameter(parameter.id, Number(event.currentTarget.value))}
+													min={parameter().min}
+													max={parameter().max}
+													step={parameter().step}
+													value={parameters()[parameter().id] ?? parameter().value}
+													onInput={(event) => updateParameter(parameter().id, Number(event.currentTarget.value))}
 												/>
 											</label>
 										)}
