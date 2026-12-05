@@ -85,9 +85,10 @@ function evalNumeric(answer: NumericAnswer, submission: NumericSubmission, optio
 	const submissionUnit = quantity.unit;
 	const hasUnit = submissionUnit.symbol.trim().length > 0;
 	const expectedDimension = expectedUnit.value.dimension;
+	const requireUnits = options.requireUnits ?? true;
 	let comparableValue: number;
 	if (!hasUnit) {
-		if (options.requireUnits && !sameDimension(expectedDimension, DIMENSIONLESS)) {
+		if (requireUnits && !sameDimension(expectedDimension, DIMENSIONLESS)) {
 			return {
 				status: "incorrect",
 				score: 0,
@@ -195,17 +196,12 @@ function evalSymbolic(answer: SymbolicAnswer, submission: SymbolicSubmission): E
 function choiceStatus(selected: readonly string[], correct: readonly string[], multiSelect: boolean): { status: GradingStatus; score: number } {
 	const selectedSet = new Set(selected);
 	const correctSet = new Set(correct);
-	const trueSelected = correct.filter((id) => selectedSet.has(id)).length;
-	const falseSelected = selected.filter((id) => !correctSet.has(id)).length;
 	if (!multiSelect) {
-		const exact = selected.length === 1 && trueSelected === 1;
+		const exact = selected.length === 1 && correctSet.has(selected[0]!);
 		return exact ? { status: "correct", score: 1 } : { status: "incorrect", score: 0 };
 	}
-	const raw = (trueSelected - falseSelected) / Math.max(1, correct.length);
-	const score = Math.max(0, Math.min(1, raw));
-	if (trueSelected === correct.length && falseSelected === 0) return { status: "correct", score: 1 };
-	if (score > 0) return { status: "partially-correct", score };
-	return { status: "incorrect", score: 0 };
+	const exact = selectedSet.size === correctSet.size && [...correctSet].every((id) => selectedSet.has(id));
+	return exact ? { status: "correct", score: 1 } : { status: "incorrect", score: 0 };
 }
 function evalChoice(answer: ChoiceAnswer, submission: ChoiceSubmission, choices: readonly { id: string; content: string; rationale?: string }[], format: string): Evaluation {
 	const known = new Set(choices.map((entry) => entry.id));
@@ -255,14 +251,15 @@ function answerSummary(answer: AnswerSpec): string {
 			return answer.exemplar;
 	}
 }
-function evaluatePart(part: FreeResponsePart, submission: FreeResponseSubmission, options: GradingOptions): { evaluation: Evaluation; score: number; status: GradingStatus; parts: PartGrade[] } {
+function evaluatePart(part: FreeResponsePart, submission: FreeResponseSubmission, options: GradingOptions, choices: readonly { id: string; content: string; rationale?: string }[]): { evaluation: Evaluation; score: number; status: GradingStatus; parts: PartGrade[] } {
 	const text = submission.parts[part.id];
 	const rubricFeedback = part.rubric.map((entry) => `${entry.description} (${entry.points} point${entry.points === 1 ? "" : "s"})`);
 	if (text === undefined || text.trim().length === 0) {
+		const status: GradingStatus = part.answer.type === "qualitative" ? "undetermined" : "incorrect";
 		const feedback = ["No response was submitted for this part.", ...rubricFeedback.map((entry) => `Rubric: ${entry}`)];
 		return {
 			evaluation: {
-				status: "incorrect",
+				status,
 				score: 0,
 				maxScore: 1,
 				feedback,
@@ -270,8 +267,8 @@ function evaluatePart(part: FreeResponsePart, submission: FreeResponseSubmission
 				correctAnswer: answerSummary(part.answer)
 			},
 			score: 0,
-			status: "incorrect",
-			parts: []
+			status,
+			parts: [{ partId: part.id, status, score: 0, maxScore: part.points, feedback, issues: [issue("FR_PART_MISSING", "incomplete", `Part "${part.id}" was not answered.`)] }]
 		};
 	}
 	let evaluation: Evaluation;
@@ -289,7 +286,7 @@ function evaluatePart(part: FreeResponsePart, submission: FreeResponseSubmission
 	} else if (part.answer.type === "symbolic") {
 		evaluation = evalSymbolic(part.answer, { kind: "symbolic", text });
 	} else if (part.answer.type === "choice") {
-		evaluation = evalChoice(part.answer, { kind: "choice", selectedIds: text.split(/[\s,]+/).filter((entry) => entry.length > 0) }, [], "multi-select");
+		evaluation = evalChoice(part.answer, { kind: "choice", selectedIds: text.split(/[\s,]+/).filter((entry) => entry.length > 0) }, choices, "multi-select");
 	} else {
 		evaluation = {
 			status: "undetermined",
@@ -320,7 +317,7 @@ function evalFreeResponse(question: GeneratedQuestion, answer: FreeResponseAnswe
 	let score = 0;
 	let maxScore = 0;
 	for (const part of answer.parts) {
-		const graded = evaluatePart(part, submission, options);
+		const graded = evaluatePart(part, submission, options, question.choices ?? []);
 		parts.push(...graded.parts);
 		score += graded.score;
 		maxScore += part.points;
@@ -378,6 +375,19 @@ export function gradeQuestion(question: GeneratedQuestion, submission: Submissio
 	const evaluation = evalFreeResponse(question, answer, submission, options);
 	return { status: evaluation.status, score: evaluation.score, maxScore: evaluation.maxScore, feedback: evaluation.feedback, issues: evaluation.issues, correctAnswer: evaluation.correctAnswer, parts: evaluation.parts };
 }
+function emptySubmission(question: GeneratedQuestion): Submission {
+	switch (question.answer.type) {
+		case "numeric":
+			return { kind: "numeric", text: "" };
+		case "symbolic":
+			return { kind: "symbolic", text: "" };
+		case "choice":
+			return { kind: "choice", selectedIds: [] };
+		default:
+			return { kind: "free-response", parts: {} };
+	}
+}
+
 export function gradeAll(questions: readonly GeneratedQuestion[], submissions: readonly Submission[], options: GradingOptions = {}): GradeOutcome[] {
-	return questions.map((question, index) => gradeQuestion(question, submissions[index] ?? { kind: "numeric", text: "" }, options));
+	return questions.map((question, index) => gradeQuestion(question, submissions[index] ?? emptySubmission(question), options));
 }

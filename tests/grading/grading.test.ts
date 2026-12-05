@@ -62,13 +62,13 @@ describe("grading", () => {
 	});
 	it("gives significant-figure feedback without failing a correct value", () => {
 		const question = makeQuestion({ type: "numeric", value: 9.8, unit: "m/s^2", toleranceRelative: 0.02, sigFigs: 3 }, "numeric");
-		const outcome = gradeQuestion(question, { kind: "numeric", text: "9.8" });
+		const outcome = gradeQuestion(question, { kind: "numeric", text: "9.8 m/s^2" });
 		expect(outcome.status).toBe("correct");
 		expect(outcome.issues.some((entry) => entry.category === "significant-figures")).toBe(true);
 	});
-	it("requires a unit when the grading options require it", () => {
+	it("requires a unit by default", () => {
 		const question = makeQuestion(numericAnswer, "numeric");
-		const outcome = gradeQuestion(question, { kind: "numeric", text: "18" }, { requireUnits: true });
+		const outcome = gradeQuestion(question, { kind: "numeric", text: "18" });
 		expect(outcome.status).toBe("incorrect");
 		expect(outcome.issues.some((entry) => entry.code === "UNIT_MISSING")).toBe(true);
 	});
@@ -105,7 +105,7 @@ describe("grading", () => {
 		const wrong = gradeQuestion(question, { kind: "choice", selectedIds: ["c"] });
 		expect(wrong.status).toBe("incorrect");
 	});
-	it("gives partial credit on multi-select questions", () => {
+	it("requires the exact set on multi-select questions", () => {
 		const choices: QuestionChoice[] = [
 			{ id: "a", content: "Option A", rationale: "A is correct." },
 			{ id: "b", content: "Option B", rationale: "B is wrong." },
@@ -113,9 +113,14 @@ describe("grading", () => {
 			{ id: "d", content: "Option D", rationale: "D is wrong." }
 		];
 		const question = makeQuestion({ type: "choice", correctIds: ["a", "c"] }, "multi-select", choices);
-		const outcome = gradeQuestion(question, { kind: "choice", selectedIds: ["a"] });
-		expect(outcome.status).toBe("partially-correct");
-		expect(outcome.score).toBeCloseTo(0.5, 9);
+		const partial = gradeQuestion(question, { kind: "choice", selectedIds: ["a"] });
+		expect(partial.status).toBe("incorrect");
+		expect(partial.score).toBe(0);
+		const extra = gradeQuestion(question, { kind: "choice", selectedIds: ["a", "b", "c"] });
+		expect(extra.status).toBe("incorrect");
+		const exact = gradeQuestion(question, { kind: "choice", selectedIds: ["c", "a"] });
+		expect(exact.status).toBe("correct");
+		expect(exact.score).toBe(1);
 	});
 	it("grades free-response parts with partial credit and rubric feedback", () => {
 		const answer: AnswerSpec = {
@@ -144,5 +149,23 @@ describe("grading", () => {
 		const outcome = gradeQuestion(question, { kind: "free-response", parts: {} });
 		expect(outcome.status).toBe("incorrect");
 		expect(outcome.issues.some((entry) => entry.category === "incomplete")).toBe(true);
+		expect(outcome.parts).toHaveLength(1);
+		expect(outcome.score).toBe(0);
+		expect(outcome.maxScore).toBe(1);
+	});
+	it("does not award full credit when one free-response part is omitted", () => {
+		const answer: AnswerSpec = {
+			type: "free-response",
+			parts: [
+				{ id: "a", prompt: "Find the speed.", points: 3, answer: { type: "numeric", value: 5, unit: "m/s", toleranceRelative: 0.02, sigFigs: 3 }, rubric: [] },
+				{ id: "b", prompt: "Find the height.", points: 7, answer: { type: "numeric", value: 10, unit: "m", toleranceRelative: 0.02, sigFigs: 3 }, rubric: [] }
+			]
+		};
+		const question = makeQuestion(answer, "free-response");
+		const outcome = gradeQuestion(question, { kind: "free-response", parts: { a: "5 m/s" } });
+		expect(outcome.parts).toHaveLength(2);
+		expect(outcome.status).toBe("partially-correct");
+		expect(outcome.score).toBeCloseTo(3, 9);
+		expect(outcome.maxScore).toBe(10);
 	});
 });

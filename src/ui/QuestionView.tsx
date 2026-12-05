@@ -43,7 +43,7 @@ export function QuestionView(props: QuestionViewProps): JSX.Element {
 	);
 
 	const submit = () => {
-		if (props.disabled) return;
+		if (props.disabled || !hasAnswer()) return;
 		const answer = props.question.answer;
 		if (answer.type === "choice") {
 			props.onSubmit({ kind: "choice", selectedIds: selected() });
