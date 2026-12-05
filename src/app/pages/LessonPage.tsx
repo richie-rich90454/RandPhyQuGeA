@@ -6,6 +6,7 @@ import { LessonView } from "../../ui/LessonView";
 import { curriculum } from "../../curriculum";
 import { lessonById, lessonsForUnit } from "../../content";
 import { linkTo } from "../router";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function LessonPage(props: { unitId: string; lessonId: string }): JSX.Element {
 	const lesson = createMemo(() => lessonById(props.lessonId));
@@ -16,7 +17,7 @@ export function LessonPage(props: { unitId: string; lessonId: string }): JSX.Ele
 	const next = createMemo(() => (index() >= 0 && index() < siblings().length - 1 ? siblings()[index() + 1] : undefined));
 
 	return (
-		<Show when={lesson()} fallback={<p>Lesson not found.</p>}>
+		<Show when={lesson()} fallback={<NotFoundPage />}>
 			{(resolved) => (
 				<div class="page wide">
 					<div class="lesson-toolbar no-print">

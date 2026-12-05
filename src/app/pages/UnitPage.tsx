@@ -6,13 +6,14 @@ import { Badge } from "../../ui/Feedback";
 import { curriculum } from "../../curriculum";
 import { lessonsForUnit, installedLessonIds } from "../../content";
 import { linkTo } from "../router";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function UnitPage(props: { unitId: string }): JSX.Element {
 	const unit = createMemo(() => curriculum.units.find((entry) => entry.id === props.unitId));
 	const lessons = createMemo(() => lessonsForUnit(props.unitId));
 
 	return (
-		<Show when={unit()} fallback={<p>Unit not found.</p>}>
+		<Show when={unit()} fallback={<NotFoundPage />}>
 			{(resolved) => (
 				<div class="page wide">
 					<PageHeader

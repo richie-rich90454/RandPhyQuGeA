@@ -17,6 +17,7 @@ import { newSeed } from "../../core/rng";
 import { downloadText, toCsv } from "../download";
 import { activeProfile } from "../profile";
 import { saveExperimentRecord } from "../../storage";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function ExperimentPage(props: { experimentId: string }): JSX.Element {
 	const definition = createMemo(() => EXPERIMENTS.find((experiment) => experiment.id === props.experimentId));
@@ -102,7 +103,7 @@ export function ExperimentPage(props: { experimentId: string }): JSX.Element {
 	};
 
 	return (
-		<Show when={definition()} fallback={<div class="page narrow"><p>Experiment not found.</p></div>}>
+		<Show when={definition()} fallback={<NotFoundPage />}>
 			{(experiment) => (
 				<div class="page wide">
 					<PageHeader

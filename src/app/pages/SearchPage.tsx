@@ -43,7 +43,7 @@ export function SearchPage(): JSX.Element {
 							kind: "saved-question",
 							title: record.question.title,
 							snippet: record.question.prompt.replace(/\$[^$]*\$/g, "equation"),
-							href: "/library",
+							href: "/library?tab=saved",
 							keywords: `${record.question.familyId} ${record.tags.join(" ")} ${record.note ?? ""}`
 						});
 					}
@@ -55,7 +55,7 @@ export function SearchPage(): JSX.Element {
 							kind: "collection",
 							title: collection.name,
 							snippet: collection.description,
-							href: "/library",
+							href: "/library?tab=saved",
 							keywords: `${collection.name} ${collection.description}`
 						});
 					}
@@ -67,7 +67,7 @@ export function SearchPage(): JSX.Element {
 							kind: "notebook",
 							title: entry.title,
 							snippet: entry.body.slice(0, 240),
-							href: "/library",
+							href: "/library?tab=notebook",
 							keywords: `${entry.title} ${entry.body} ${entry.tags.join(" ")}`
 						});
 					}
@@ -79,7 +79,7 @@ export function SearchPage(): JSX.Element {
 							kind: "experiment",
 							title: record.title,
 							snippet: record.researchQuestion,
-							href: "/library",
+							href: "/library?tab=experiments",
 							keywords: `${record.title} ${record.researchQuestion} ${record.seed}`
 						});
 					}
