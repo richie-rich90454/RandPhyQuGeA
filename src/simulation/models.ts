@@ -483,9 +483,9 @@ function createCircularMotion(overrides: SimulationParameterValues): Result<Simu
 function createSpin(overrides: SimulationParameterValues): Result<SimulationModel> {
 	const resolved = resolveParameters(
 		[
-			{ id: "momentOfInertia", label: "Moment of inertia", value: 0.5, min: 0.001, max: 100, step: 0.001, unit: "kg·m²" },
-			{ id: "torque", label: "Applied torque", value: 0.5, min: -50, max: 50, step: 0.05, unit: "N·m" },
-			{ id: "damping", label: "Angular damping", value: 0, min: 0, max: 20, step: 0.01, unit: "N·m·s" },
+			{ id: "momentOfInertia", label: "Moment of inertia", value: 0.5, min: 0.001, max: 100, step: 0.001, unit: "kg m²" },
+			{ id: "torque", label: "Applied torque", value: 0.5, min: -50, max: 50, step: 0.05, unit: "N m" },
+			{ id: "damping", label: "Angular damping", value: 0, min: 0, max: 20, step: 0.01, unit: "N m s" },
 			{ id: "initialAngularVelocity", label: "Initial angular velocity", value: 0, min: -50, max: 50, step: 0.01, unit: "rad/s" }
 		],
 		overrides
@@ -515,7 +515,7 @@ function createSpin(overrides: SimulationParameterValues): Result<SimulationMode
 				observable("theta", "Angle", state[0]! / DEG, "°"),
 				observable("omega", "Angular velocity", state[1]!, "rad/s"),
 				observable("alpha", "Angular acceleration", angularAcceleration(state), "rad/s²"),
-				observable("momentum", "Angular momentum", inertia * state[1]!, "kg·m²/s"),
+				observable("momentum", "Angular momentum", inertia * state[1]!, "kg m²/s"),
 				observable("energy", "Rotational kinetic energy", 0.5 * inertia * state[1]! ** 2, "J")
 			];
 		},

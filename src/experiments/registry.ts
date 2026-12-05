@@ -213,8 +213,8 @@ export const EXPERIMENTS: readonly ExperimentDefinition[] = [
 		researchQuestion: "Is total momentum conserved when two carts stick together?",
 		hypothesis: "If horizontal external forces are negligible, the total momentum after a perfectly inelastic collision equals the total momentum before it, so a graph of final momentum against initial momentum has slope one.",
 		variables: [
-			variable("initialMomentum", "Initial total momentum", "pᵢ", "independent", "kg·m/s", "Momentum of the moving cart before collision."),
-			variable("finalMomentum", "Final total momentum", "p_f", "dependent", "kg·m/s", "Momentum of the joined carts after collision."),
+			variable("initialMomentum", "Initial total momentum", "pᵢ", "independent", "kg m/s", "Momentum of the moving cart before collision."),
+			variable("finalMomentum", "Final total momentum", "p_f", "dependent", "kg m/s", "Momentum of the joined carts after collision."),
 			variable("trackLevel", "Track level", "—", "controlled", "", "The track is level so external horizontal forces are negligible."),
 			variable("masses", "Cart masses", "m₁, m₂", "controlled", "kg", "Cart masses are measured and held fixed across trials.")
 		],
@@ -235,14 +235,14 @@ export const EXPERIMENTS: readonly ExperimentDefinition[] = [
 		design: {
 			settings: [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1],
 			settingLabel: "Initial momentum",
-			settingUnit: "kg·m/s",
+			settingUnit: "kg m/s",
 			trialsPerSetting: 3,
 			resolution: { independent: 0.01, dependent: 0.01 },
 			noise: {
 				distribution: "gaussian",
 				independentSigma: 0,
 				dependentSigma: 0.02,
-				note: "Final momentum carries Gaussian noise with σ = 0.02 kg·m/s. Initial momentum is set by the cart speed and recorded at 0.01 kg·m/s resolution."
+				note: "Final momentum carries Gaussian noise with σ = 0.02 kg m/s. Initial momentum is set by the cart speed and recorded at 0.01 kg m/s resolution."
 			},
 			trueValues: { slope: 1, movingCartMass: 0.5, targetCartMass: 0.5 },
 			theorySlope: 1,
