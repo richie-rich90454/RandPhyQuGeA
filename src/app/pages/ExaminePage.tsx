@@ -5,7 +5,7 @@ import { Button } from "../../ui/Button";
 import { Badge, Callout, EmptyState } from "../../ui/Feedback";
 import { Field } from "../../ui/Dialog";
 import { curriculum } from "../../curriculum";
-import { createFullExamBlueprint, createMixedBlueprint, createTopicBlueprint, type ExamBlueprint } from "../../assessment";
+import { createCustomBlueprint, createFullExamBlueprint, createMixedBlueprint, createTopicBlueprint, type ExamBlueprint, type ExamSectionBlueprint } from "../../assessment";
 import { examError, examSeed, startExam } from "../exam-session";
 import { initializeProfile, profileStatus } from "../profile";
 import { navigate } from "../router";
@@ -23,11 +23,64 @@ export function ExaminePage(): JSX.Element {
 	void initializeProfile();
 	const units = curriculum.units;
 	const [topicUnit, setTopicUnit] = createSignal(units[0]?.id ?? "");
-	const [mode, setMode] = createSignal<"full" | "mixed" | "topic">("full");
+	const [mode, setMode] = createSignal<"full" | "mixed" | "topic" | "custom">("full");
 	const [seed, setSeed] = createSignal("");
 	const [error, setError] = createSignal("");
+	const [customUnit, setCustomUnit] = createSignal("");
+	const [customMcqCount, setCustomMcqCount] = createSignal(10);
+	const [customMcqMinutes, setCustomMcqMinutes] = createSignal(20);
+	const [customFrqCount, setCustomFrqCount] = createSignal(1);
+	const [customFrqMinutes, setCustomFrqMinutes] = createSignal(25);
+
+	const customSections = createMemo<readonly ExamSectionBlueprint[]>(() => {
+		const sections: ExamSectionBlueprint[] = [];
+		const unitIds = customUnit() ? [customUnit()] : undefined;
+		if (customMcqCount() > 0) {
+			sections.push({
+				id: "mcq",
+				title: "Custom Multiple Choice",
+				kind: "multiple-choice",
+				questionCount: customMcqCount(),
+				durationMinutes: customMcqMinutes(),
+				pointsPerQuestion: 1,
+				unitIds
+			});
+		}
+		if (customFrqCount() > 0) {
+			sections.push({
+				id: "frq",
+				title: "Custom Free Response",
+				kind: "free-response",
+				questionCount: customFrqCount(),
+				durationMinutes: customFrqMinutes(),
+				pointsPerQuestion: 10.5,
+				unitIds
+			});
+		}
+		return sections;
+	});
+
+	const customInvalid = createMemo(
+		() =>
+			customSections().length === 0 ||
+			!Number.isInteger(customMcqCount()) ||
+			!Number.isInteger(customFrqCount()) ||
+			customMcqCount() < 0 ||
+			customFrqCount() < 0 ||
+			customMcqCount() > 42 ||
+			customFrqCount() > 4 ||
+			customSections().some((section) => !Number.isFinite(section.durationMinutes) || section.durationMinutes < 1)
+	);
 
 	const blueprint = createMemo<ExamBlueprint>(() => {
+		if (mode() === "custom") {
+			return createCustomBlueprint({
+				id: "ap-physics-1.custom",
+				title: "Custom AP Physics 1 Examination",
+				description: "A locally configured practice examination. Question counts, durations, and scope are chosen here and are not official AP timings.",
+				sections: customSections()
+			});
+		}
 		if (mode() === "full") return createFullExamBlueprint();
 		if (mode() === "mixed") return createMixedBlueprint({ unitIds: units.map((unit) => unit.id) });
 		return createTopicBlueprint({ unitId: topicUnit() });
@@ -42,6 +95,10 @@ export function ExaminePage(): JSX.Element {
 
 	const begin = async () => {
 		setError("");
+		if (mode() === "custom" && customInvalid()) {
+			setError("A custom examination needs at least one section, 1 to 42 multiple-choice questions, 1 to 4 free-response questions, and a positive duration for every included section.");
+			return;
+		}
 		if (profileStatus() === "error") {
 			setError("Local storage is unavailable, so an examination cannot be saved. Enable browser storage and reload.");
 			return;
@@ -101,6 +158,15 @@ export function ExaminePage(): JSX.Element {
 									</span>
 								</span>
 							</label>
+							<label class="checkbox-row" style={{ "align-items": "flex-start" }}>
+								<input type="radio" name="exam-mode" checked={mode() === "custom"} onChange={() => setMode("custom")} />
+								<span>
+									<strong style={{ display: "block" }}>Custom examination</strong>
+									<span style={{ color: "var(--text-secondary)", "font-size": "var(--text-sm)" }}>
+										Choose the scope, question counts, and section durations.
+									</span>
+								</span>
+							</label>
 						</div>
 						<Show when={mode() === "topic"}>
 							<Field label="Unit">
@@ -110,6 +176,60 @@ export function ExaminePage(): JSX.Element {
 									</For>
 								</select>
 							</Field>
+						</Show>
+						<Show when={mode() === "custom"}>
+							<div style={{ display: "grid", gap: "12px", "grid-template-columns": "repeat(auto-fit, minmax(180px, 1fr))" }}>
+								<Field label="Scope">
+									<select class="select" value={customUnit()} onChange={(event) => setCustomUnit(event.currentTarget.value)}>
+										<option value="">All AP Physics 1 units</option>
+										<For each={units}>{(unit) => <option value={unit.id}>Unit {unit.number} — {unit.title}</option>}</For>
+									</select>
+								</Field>
+								<Field label="Multiple-choice questions" hint="0 to 42">
+									<input
+										class="input"
+										type="number"
+										min="0"
+										max="42"
+										step="1"
+										value={customMcqCount()}
+										onInput={(event) => setCustomMcqCount(Number(event.currentTarget.value))}
+									/>
+								</Field>
+								<Field label="Multiple-choice minutes">
+									<input
+										class="input"
+										type="number"
+										min="1"
+										max="180"
+										step="1"
+										value={customMcqMinutes()}
+										onInput={(event) => setCustomMcqMinutes(Number(event.currentTarget.value))}
+									/>
+								</Field>
+								<Field label="Free-response questions" hint="0 to 4">
+									<input
+										class="input"
+										type="number"
+										min="0"
+										max="4"
+										step="1"
+										value={customFrqCount()}
+										onInput={(event) => setCustomFrqCount(Number(event.currentTarget.value))}
+									/>
+								</Field>
+								<Field label="Free-response minutes">
+									<input
+										class="input"
+										type="number"
+										min="1"
+										max="180"
+										step="1"
+										value={customFrqMinutes()}
+										onInput={(event) => setCustomFrqMinutes(Number(event.currentTarget.value))}
+									/>
+								</Field>
+							</div>
 						</Show>
 					</section>
 

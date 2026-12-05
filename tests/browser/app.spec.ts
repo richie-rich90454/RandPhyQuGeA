@@ -112,6 +112,9 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByText("Examination report")).toBeVisible({ timeout: 30000 });
 		await expect(page.getByText("Question review")).toBeVisible();
 		await expect(page.getByText(/Total points/)).toBeVisible();
+		await page.locator("section[aria-labelledby='review-heading'] details").first().locator("summary").click();
+		await page.getByRole("button", { name: "Save to library" }).first().click();
+		await expect(page.getByText("Question saved to the library.")).toBeVisible();
 	});
 
 	test("grades a practice response and records it in the library", async ({ page }) => {

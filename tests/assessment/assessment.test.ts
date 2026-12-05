@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GeneratedQuestion } from "../../src/generation/types";
 import type { GradeQuestion } from "../../src/grading/types";
 import type { ExamAttempt, ExamInstance } from "../../src/assessment/types";
-import { createFullExamBlueprint, createMixedBlueprint, createTopicBlueprint } from "../../src/assessment/blueprint";
+import { createCustomBlueprint, createFullExamBlueprint, createMixedBlueprint, createTopicBlueprint } from "../../src/assessment/blueprint";
 import { createExam, createExamAttempt, navigateTo, recordSubmission, resumeAttempt, setQuestionFlag, submitExam, tickTimer, type QuestionGenerator } from "../../src/assessment/exam";
 import { buildReviewData, scoreExam } from "../../src/assessment/scoring";
 import { renderWorksheetHtml } from "../../src/export/worksheet";
@@ -176,6 +176,24 @@ describe("AP Physics 1 blueprints", () => {
 		const mixed = createMixedBlueprint({ unitIds: ["unit.1", "unit.3"] });
 		expect(mixed.kind).toBe("mixed");
 		expect(mixed.sections.every((section) => section.unitIds?.includes("unit.1") && section.unitIds?.includes("unit.3"))).toBe(true);
+	});
+
+	it("builds a custom examination with selected counts, durations, and scope", () => {
+		const custom = createCustomBlueprint({
+			id: "ap-physics-1.custom.test",
+			title: "Custom test",
+			sections: [
+				{ id: "mcq", title: "Custom Multiple Choice", kind: "multiple-choice", questionCount: 3, durationMinutes: 6, pointsPerQuestion: 1, unitIds: ["ap1.u1"] },
+				{ id: "frq", title: "Custom Free Response", kind: "free-response", questionCount: 1, durationMinutes: 12, pointsPerQuestion: 10.5, unitIds: ["ap1.u1"] }
+			]
+		});
+		expect(custom.kind).toBe("custom");
+		expect(custom.totalMinutes).toBe(18);
+		expect(custom.totalPoints).toBe(13.5);
+		expect(custom.sections.every((section) => section.unitIds?.includes("ap1.u1"))).toBe(true);
+		const exam = createExam(custom, "custom-seed", { now: NOW });
+		expect(exam.ok).toBe(true);
+		if (exam.ok) expect(exam.value.questions).toHaveLength(4);
 	});
 
 	it("builds a usable topic examination for every installed unit", () => {

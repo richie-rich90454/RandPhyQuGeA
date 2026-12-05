@@ -19,17 +19,21 @@ import {
 	syncExamClock,
 	toggleExamFlag
 } from "../exam-session";
-import { buildReviewData } from "../../assessment";
+import { buildReviewData, type Submission } from "../../assessment";
 import { navigate } from "../router";
 import { openPrintableHtml } from "../download";
 import { renderExamWorksheetHtml } from "../../export";
 import { CalculatorDialog } from "../../ui/CalculatorDialog";
+import { activeProfile } from "../profile";
+import { saveSavedQuestion } from "../../storage";
 
 export function ExamSessionPage(): JSX.Element {
 	const [showReference, setShowReference] = createSignal(false);
 	const [showCalculator, setShowCalculator] = createSignal(false);
 	const [confirmSubmit, setConfirmSubmit] = createSignal(false);
 	const [savedNotice, setSavedNotice] = createSignal("");
+	const [savedReviewIds, setSavedReviewIds] = createSignal<ReadonlySet<string>>(new Set());
+	const [reviewSaveMessage, setReviewSaveMessage] = createSignal("");
 
 	const session = examSession;
 	const attempt = createMemo(() => session()?.attempt);
@@ -69,9 +73,36 @@ export function ExamSessionPage(): JSX.Element {
 	});
 
 	const sectionLabel = (sectionId: string) => {
-		if (sectionId === "mcq") return "Section I: Multiple Choice";
-		if (sectionId === "frq") return "Section II: Free Response";
-		return sectionId;
+		if (sectionId === "mcq") return "Multiple choice";
+		if (sectionId === "frq") return "Free response";
+		if (sectionId === "calc") return "Calculations";
+		return sectionId.replace(/-/g, " ");
+	};
+
+	const saveReviewQuestion = async (questionId: string) => {
+		const profile = activeProfile();
+		const active = session();
+		const question = active?.instance.questions.find((entry) => entry.question.id === questionId)?.question;
+		if (!profile || !question) {
+			setReviewSaveMessage("A local profile and an examination question are required.");
+			return;
+		}
+		const result = await saveSavedQuestion({ profileId: profile.id, question, tags: ["exam", question.familyId] });
+		if (!result.ok) {
+			setReviewSaveMessage(result.error.message);
+			return;
+		}
+		setSavedReviewIds((previous) => new Set(previous).add(questionId));
+		setReviewSaveMessage("Question saved to the library.");
+	};
+
+	const submissionSummary = (submission: Submission | undefined): string => {
+		if (!submission) return "No answer was saved.";
+		if (submission.kind === "numeric" || submission.kind === "symbolic") return submission.text;
+		if (submission.kind === "choice") return submission.selectedIds.join(", ");
+		return Object.entries(submission.parts)
+			.map(([id, text]) => `${id}: ${text.trim() || "(blank)"}`)
+			.join("\n");
 	};
 
 	return (
@@ -175,6 +206,9 @@ export function ExamSessionPage(): JSX.Element {
 									</h2>
 									<span class="section-note">{active().instance.questions.length} questions</span>
 								</div>
+								<Show when={reviewSaveMessage()}>
+									<p class="section-note" role="status">{reviewSaveMessage()}</p>
+								</Show>
 								<div style={{ display: "flex", "flex-direction": "column", gap: "10px" }}>
 									<For each={review()}>
 										{(entry) => (
@@ -197,10 +231,20 @@ export function ExamSessionPage(): JSX.Element {
 														<div>
 															<div class="field-label">Your answer</div>
 															<pre style={{ "white-space": "pre-wrap", "font-family": "var(--font-sans)", margin: "4px 0", "font-size": "var(--text-sm)" }}>
-																{JSON.stringify(entry.submission, null, 2)}
+																{submissionSummary(entry.submission)}
 															</pre>
 														</div>
 													</Show>
+													<div class="control-row">
+														<Button
+															onClick={() => void saveReviewQuestion(entry.questionId)}
+															variant="secondary"
+															size="sm"
+															disabled={savedReviewIds().has(entry.questionId)}
+														>
+															{savedReviewIds().has(entry.questionId) ? "Saved" : "Save to library"}
+														</Button>
+													</div>
 													<div>
 														<div class="field-label">Correct answer</div>
 														<RichText text={entry.correctAnswer} />
