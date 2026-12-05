@@ -2,7 +2,7 @@
 
 ## State
 
-The repository typechecks, passes 217 Vitest tests, and runs 148 Playwright project entries: 130 pass across Chromium, Firefox, WebKit, emulated mobile Chrome, and emulated mobile Safari, while the 18 non-Chromium comprehensive accessibility entries skip by design. The static build, offline acceptance workflow, SBOM, license inventory, audit, checksums, Windows release binary, Windows NSIS and MSI installers, and a Linux `.deb` built under WSL exist. Linux AppImage and macOS packages are not produced.
+The repository typechecks, passes 217 Vitest tests, and runs 151 Playwright project entries: 133 pass across Chromium, Firefox, WebKit, emulated mobile Chrome, and emulated mobile Safari, while the 18 non-Chromium comprehensive accessibility entries skip by design. The static build, offline acceptance workflow, SBOM, license inventory, audit, checksums, Windows release binary, Windows NSIS and MSI installers, and a Linux `.deb` built under WSL exist. Linux AppImage and macOS packages are not produced.
 
 The interface now uses the scientific editorial system: a pure-white light surface, an independent graphite dark mode, Noto Sans, a restrained vermilion accent, theme-aware plots, and a course-index home page. RandPhyQuGeA is presented as a physics learning and exploration platform; AP Physics 1 is the first complete curriculum, not the product boundary. The curriculum sequence and engineering phases are recorded in `docs/ROADMAP.md`.
 
@@ -10,7 +10,9 @@ The interface now uses the scientific editorial system: a pure-white light surfa
 
 All project documentation now lives under `docs/`. Root documentation is limited to `README.md`, `CONTINUE_HERE.md`, `AGENTS.md`, and the local untracked master specification; `NOTICE` and `LICENSE` are legal files.
 
-## Exact next tasks
+## External release gates
+
+All software-verifiable implementation work in this repository is complete. The gates below require people, credentials, accounts, physical hardware, or qualified counsel; they cannot be completed by the coding agent without fabricating evidence. No subsystem is release-ready until they are satisfied.
 
 1. Conduct independent human scientific and educational review of the 38 question families, solvers, lessons, rubrics, and curriculum mappings. Record evidence under `docs/review/`.
 2. Prepare the next curriculum package, AP Physics 2, only after the AP Physics 1 review record exists. It must reuse the scientific core, declare its objectives and boundaries, provide complete coverage evidence, and pass the same tests and review gates described in `docs/ROADMAP.md`.

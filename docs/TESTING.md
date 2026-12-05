@@ -15,8 +15,8 @@ pnpm test:e2e
 
 - TypeScript 6.0.3 strict typecheck: pass.
 - Vitest: 27 files, 217 tests passing.
-- Playwright: 130 project runs passing across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari, including custom examinations, annotated saved questions, editable notebooks, collection worksheets, authoring publication, package import, storage integrity, practice flags, and all seven simulation models; 18 comprehensive accessibility entries skip on non-Chromium browsers by design across 148 scheduled entries.
-- Coverage: 74.77% statements, 63.69% branches, 77.69% functions, and 80.87% lines across the modules imported by Vitest; Playwright verifies the browser actions separately.
+- Playwright: 133 project runs passing across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari, including timed and untimed custom examinations, backup restore, package collection round trips, annotated saved questions, editable notebooks, collection worksheets, authoring publication, storage integrity, practice flags, and all seven simulation models; 18 comprehensive accessibility entries skip on non-Chromium browsers by design across 151 scheduled entries.
+- Coverage: 74.77% statements, 63.75% branches, 77.69% functions, and 80.87% lines across the modules imported by Vitest; Playwright verifies the browser actions separately.
 - Production build: pass, with a generated Workbox service worker.
 - Tauri 2 Rust shell: `cargo check` pass, Windows release binary and NSIS/MSI installers built, Linux `.deb` built under WSL; see `docs/packaging-report.md`.
 

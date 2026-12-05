@@ -21,7 +21,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 | Solutions and hints | Implemented, integrated, automated tests passing | Every family supplies steps, hints, verification |
 | Grading | Implemented, integrated, automated tests passing | Numeric, units, symbolic equivalence, choices, FRQ parts, rubric-only qualitative parts left undetermined |
 | Practice | Implemented, integrated, automated tests passing | Session creation, grading, hints, flags, repeat configuration, persistence, review, misconception-linked topic practice |
-| Examinations | Implemented, integrated, automated tests passing | 42 MCQ / 85 min + 4 FRQ / 95 min full paper; mixed, unit, and custom scope/count/duration papers; resume, flags, reference sheet, calculator, scoring, review, and save-to-library |
+| Examinations | Implemented, integrated, automated tests passing | 42 MCQ / 85 min + 4 FRQ / 95 min full paper; mixed, unit, and custom scope/count/duration papers with timed or untimed modes; resume, flags, reference sheet, calculator, scoring, review, and save-to-library |
 | Simulations | Implemented, integrated, automated tests passing | Seven models, RK4, plots, parameter changes, recorded-state CSV export |
 | Experiments | Implemented, integrated, automated tests passing | Six investigations, regression, uncertainty, CSV export |
 | Learning analytics | Implemented, integrated, automated tests passing | Mastery, recommendations, spaced review |
@@ -40,7 +40,7 @@ No subsystem is marked Independently reviewed or Release-ready. That judgment re
 - 24 lessons.
 - 38 question families.
 - 7 simulations, 6 experiments.
-- 217 Vitest tests; 130 Playwright project runs passing plus 18 chromium-only accessibility skips (148 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
+- 217 Vitest tests; 133 Playwright project runs passing plus 18 chromium-only accessibility skips (151 scheduled entries across Chromium, Firefox, WebKit, mobile Chrome, and mobile Safari).
 - AP Physics 1 exam blueprint: 42 multiple-choice (85 minutes) and 4 free-response (95 minutes), 50% each.
 
 ## Release blockers
