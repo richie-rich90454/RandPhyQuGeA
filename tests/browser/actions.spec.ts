@@ -73,6 +73,16 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await expect(page.getByRole("button", { name: "Submit examination" })).toBeVisible();
 	});
 
+	test("saves an examination answer and marks the navigator", async ({ page }) => {
+		await page.goto("/#/examine");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
+		await page.locator("button.choice").first().click();
+		await page.getByRole("button", { name: "Save answer" }).click();
+		await expect(page.getByText("Answer saved locally for this examination.")).toBeVisible();
+		await expect(page.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
+	});
+
 	test("saves a practice question, a collection, and a notebook entry", async ({ page }) => {
 		await page.goto("/#/practice");
 		await page.getByRole("button", { name: "Start practice" }).click();
@@ -103,6 +113,14 @@ test.describe("RandPhyQuGeA action audit", () => {
 		await noteDialog.getByRole("button", { name: "Save entry" }).click();
 		await page.getByRole("tab", { name: "Notebook" }).click();
 		await expect(page.getByText("Momentum check")).toBeVisible();
+		await page.getByText("Momentum check").click();
+		page.once("dialog", (dialog) => dialog.accept());
+		await page.locator("details").filter({ hasText: "Momentum check" }).getByRole("button", { name: "Delete" }).click();
+		await expect(page.getByText("Momentum check")).toHaveCount(0);
+		await page.getByRole("tab", { name: "Saved work" }).click();
+		page.once("dialog", (dialog) => dialog.accept());
+		await page.locator(".list-link").filter({ hasText: "Mechanics review" }).getByRole("button", { name: "Delete" }).click();
+		await expect(page.getByText("Mechanics review")).toHaveCount(0);
 	});
 
 	test("validates drafts and authoring expressions", async ({ page }) => {
@@ -162,6 +180,25 @@ test.describe("RandPhyQuGeA action audit", () => {
 			location.hash = "#/explore/sim/projectile";
 		});
 		await expect(page.locator("label.slider-row").filter({ hasText: "Launch speed" })).toContainText("55.0 m/s");
+	});
+
+	test("clears the previous practice session when switching profiles", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page).toHaveURL(/practice\/session/);
+		await page.goto("/#/library");
+		await page.getByRole("tab", { name: "Profiles and data" }).click();
+		await page.getByRole("button", { name: "Create profile" }).click();
+		const dialog = page.getByRole("dialog", { name: "Create local profile" });
+		await dialog.getByLabel("Profile name").fill("Second learner");
+		await dialog.getByRole("button", { name: "Create" }).click();
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Second learner");
+		await page.goto("/#/");
+		await expect(page.getByText("Practice session in progress")).toHaveCount(0);
+		await page.goto("/#/library");
+		await page.getByRole("tab", { name: "Profiles and data" }).click();
+		await page.locator(".list-link").filter({ hasText: "Learner" }).getByRole("button", { name: "Switch" }).click();
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learner");
 	});
 
 	test("starts a calculation-only unit examination", async ({ page }) => {
