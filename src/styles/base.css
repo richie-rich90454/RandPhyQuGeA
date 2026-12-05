@@ -174,7 +174,24 @@ hr {
 	body {
 		background: #ffffff;
 	}
-	.no-print {
+	.no-print,
+	.rail,
+	.topbar,
+	.mobile-nav,
+	.site-footer,
+	.skip-link,
+	.command-backdrop {
 		display: none !important;
+	}
+	.app-shell {
+		display: block;
+		min-height: 0;
+	}
+	.main-column {
+		display: block;
+		min-height: 0;
+	}
+	.main-content {
+		padding: 0;
 	}
 }

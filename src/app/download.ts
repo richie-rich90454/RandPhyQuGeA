@@ -17,7 +17,7 @@ export function downloadJson(filename: string, value: unknown): void {
 
 export function openPrintableHtml(html: string): void {
 	const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-	const opened = window.open(url, "_blank", "noopener,noreferrer");
+	const opened = window.open(url, "_blank");
 	if (!opened) {
 		URL.revokeObjectURL(url);
 		throw new Error("The browser blocked the printable document. Allow pop-ups for this site and try again.");

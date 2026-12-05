@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { isActive, linkTo, navigate } from "./router";
 import {
 	BookIcon,
@@ -42,19 +42,17 @@ export interface AppShellProps {
 export function AppShell(props: AppShellProps): JSX.Element {
 	const [paletteOpen, setPaletteOpen] = createSignal(false);
 
-	createEffect(
-		() => true,
-		() => {
-			const handler = (event: KeyboardEvent) => {
-				if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-					event.preventDefault();
-					setPaletteOpen((open) => !open);
-				}
-			};
-			window.addEventListener("keydown", handler);
-			onCleanup(() => window.removeEventListener("keydown", handler));
-		}
-	);
+	onSettled(() => {
+		const handler = (event: KeyboardEvent) => {
+			if (document.querySelector("dialog[open]")) return;
+			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+				event.preventDefault();
+				setPaletteOpen((open) => !open);
+			}
+		};
+		window.addEventListener("keydown", handler);
+		return () => window.removeEventListener("keydown", handler);
+	});
 
 	const resolvedDark = () => {
 		const preference = themePreference();

@@ -67,7 +67,7 @@ export function CalculatorDialog(props: { open: boolean; onClose: () => void }):
 					<For each={["+", "-", "*", "/", "^", "(", ")", "sqrt(", "sin(", "cos(", "tan(", "pi", "ans"]}>
 						{(key) => (
 							<button type="button" class="btn btn-secondary btn-sm" onClick={() => append(key)}>
-								{key.replace("(", "")}
+								{key === "(" ? "(" : key.replace("(", "")}
 							</button>
 						)}
 					</For>

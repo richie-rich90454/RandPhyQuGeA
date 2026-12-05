@@ -30,7 +30,10 @@ export function Dialog(props: DialogProps): JSX.Element {
 			aria-labelledby={titleId}
 			onClose={() => props.onClose()}
 			onClick={(event) => {
-				if (event.target === dialog) props.onClose();
+				if (event.target !== dialog || !dialog) return;
+				const rect = dialog.getBoundingClientRect();
+				const { clientX, clientY } = event;
+				if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) props.onClose();
 			}}
 		>
 			<div class="dialog-header">
