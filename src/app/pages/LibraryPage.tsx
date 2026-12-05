@@ -324,7 +324,11 @@ export function LibraryPage(): JSX.Element {
 
 	const saveNote = async () => {
 		const profile = activeProfile();
-		if (!profile || !noteTitle().trim()) return;
+		if (!profile) {
+			setError("A local profile is still loading. Try again in a moment.");
+			return;
+		}
+		if (!noteTitle().trim()) return;
 		const editing = editingNoteId();
 		const result = editing
 			? await updateNotebookEntry(editing, { title: noteTitle(), body: noteBody() })
@@ -709,7 +713,7 @@ export function LibraryPage(): JSX.Element {
 
 			<Show when={tab() === "notebook"}>
 				<div class="control-row">
-					<Button onClick={openNewNote} variant="secondary" size="sm">
+					<Button onClick={openNewNote} variant="secondary" size="sm" disabled={!activeProfile()}>
 						New entry
 					</Button>
 					<span class="section-note">{notebook().length} entries</span>
@@ -945,7 +949,7 @@ export function LibraryPage(): JSX.Element {
 				actions={
 					<>
 						<Button onClick={() => setShowNotebookDialog(false)} variant="secondary">Cancel</Button>
-						<Button onClick={saveNote} variant="primary" disabled={!noteTitle().trim()}>{editingNoteId() ? "Save changes" : "Save entry"}</Button>
+						<Button onClick={saveNote} variant="primary" disabled={!noteTitle().trim() || !activeProfile()}>{editingNoteId() ? "Save changes" : "Save entry"}</Button>
 					</>
 				}
 			>
