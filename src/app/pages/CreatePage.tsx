@@ -315,7 +315,7 @@ export function CreatePage(): JSX.Element {
 										{(draft) => (
 											<div style={{ "border-bottom": "1px solid var(--border)", "padding-bottom": "8px" }}>
 												<div style={{ "font-size": "var(--text-sm)", "font-weight": "600" }}>{draft.title}</div>
-												<div class="section-note">{draft.kind} · {new Date(draft.updatedAt).toLocaleDateString()}</div>
+												<div class="section-note">{draft.kind}, {new Date(draft.updatedAt).toLocaleDateString()}</div>
 												<div class="control-row" style={{ "margin-top": "4px" }}>
 													<Button
 														onClick={() => {

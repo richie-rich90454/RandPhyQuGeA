@@ -141,7 +141,7 @@ export function renderExamWorksheetHtml(instance: ExamInstance, options: Workshe
 		instance.questions.map((entry) => entry.question),
 		{
 			title: options.title ?? instance.title,
-			subtitle: options.subtitle ?? `Practice exam • ${instance.totalMinutes} minutes${instance.calculatorAllowed ? " • calculator allowed" : ""}`,
+			subtitle: options.subtitle ?? `Practice exam, ${instance.totalMinutes} minutes${instance.calculatorAllowed ? ", calculator allowed" : ""}`,
 			includeAnswerKey: options.includeAnswerKey,
 			showPoints: options.showPoints,
 			showRubric: options.showRubric

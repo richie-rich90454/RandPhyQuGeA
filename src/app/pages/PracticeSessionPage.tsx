@@ -164,7 +164,7 @@ export function PracticeSessionPage(): JSX.Element {
 													{itemIndex() + 1}. {item.question.title}
 												</div>
 												<div class="list-link-meta">
-													{item.grade ? `${item.grade.status.replace("-", " ")} · ${item.grade.score}/${item.grade.maxScore}` : "Not answered"}
+													{item.grade ? `${item.grade.status.replace("-", " ")}, ${item.grade.score}/${item.grade.maxScore}` : "Not answered"}
 												</div>
 											</div>
 											<Badge tone={item.grade?.status === "correct" ? "success" : item.grade ? "warning" : "neutral"}>
@@ -182,7 +182,7 @@ export function PracticeSessionPage(): JSX.Element {
 							<div>
 								<div class="eyebrow">Practice</div>
 								<div class="section-note">
-									Question {index() + 1} of {active().entries.length} · {formatDuration(elapsed())}
+									Question {index() + 1} of {active().entries.length}, {formatDuration(elapsed())}
 								</div>
 							</div>
 							<div class="control-row">

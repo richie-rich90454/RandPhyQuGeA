@@ -100,7 +100,7 @@ export function HomePage(): JSX.Element {
 									<div>
 										<div class="list-link-title">{session().finishedAt ? "Practice set complete" : "Practice session in progress"}</div>
 										<div class="list-link-meta">
-											{session().entries.length} questions · {session().config.unitId ? "unit practice" : "mixed practice"}
+											{session().entries.length} questions, {session().config.unitId ? "unit practice" : "mixed practice"}
 										</div>
 									</div>
 									<Button href="/practice/session" variant="secondary" size="sm">
@@ -134,7 +134,7 @@ export function HomePage(): JSX.Element {
 						<h2 class="home-section-title" id="contents-heading">
 							Course contents
 						</h2>
-						<span class="section-note">AP Physics 1 · {units().length} units · {lessonTotal()} lessons</span>
+						<span class="section-note">AP Physics 1, {units().length} units, {lessonTotal()} lessons</span>
 					</div>
 					<ol class="course-list">
 						<For each={units()}>
@@ -157,7 +157,7 @@ export function HomePage(): JSX.Element {
 						</For>
 					</ol>
 					<p class="course-scope">
-						{scope().topics} topics · {scope().objectives} learning objectives · {scope().families} question families · {scope().equations} equations · {scope().misconceptions} misconceptions · {scope().simulations} simulations · {scope().experiments} experiments
+						{scope().topics} topics. {scope().objectives} learning objectives. {scope().families} question families. {scope().equations} equations. {scope().misconceptions} misconceptions. {scope().simulations} simulations. {scope().experiments} experiments.
 					</p>
 				</section>
 

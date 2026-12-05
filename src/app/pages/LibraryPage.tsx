@@ -350,7 +350,7 @@ export function LibraryPage(): JSX.Element {
 									<div class="list-link">
 										<div>
 											<div class="list-link-title">{item.objective?.statement ?? item.objectiveId}</div>
-											<div class="list-link-meta">Due {formatDate(item.dueAt)} · interval {item.intervalDays} days</div>
+											<div class="list-link-meta">Due {formatDate(item.dueAt)}, interval {item.intervalDays} days</div>
 										</div>
 										<Button
 											href={item.objective ? `/practice?unit=${item.objective.topicId.split(".").slice(0, 2).join(".")}` : "/practice"}
@@ -412,7 +412,7 @@ export function LibraryPage(): JSX.Element {
 											<div class="list-link">
 												<div>
 													<div class="list-link-title">{attempt.familyId}</div>
-													<div class="list-link-meta">{formatDateTime(attempt.submittedAt)} · {attempt.mode}</div>
+													<div class="list-link-meta">{formatDateTime(attempt.submittedAt)}, {attempt.mode}</div>
 												</div>
 												<Badge tone={attempt.correct ? "success" : attempt.score > 0 ? "warning" : "neutral"}>
 													{attempt.score}/{attempt.maxScore}
@@ -505,7 +505,7 @@ export function LibraryPage(): JSX.Element {
 									<div class="list-link">
 										<div>
 											<div class="list-link-title">{attempt.instanceId}</div>
-											<div class="list-link-meta">{formatDateTime(attempt.startedAt)} · {attempt.status}</div>
+											<div class="list-link-meta">{formatDateTime(attempt.startedAt)}, {attempt.status}</div>
 										</div>
 										<Badge>{attempt.result ? formatPercent(attempt.result.percentage, 1) : "Incomplete"}</Badge>
 										<Show when={attempt.status === "in-progress"}>
@@ -534,7 +534,7 @@ export function LibraryPage(): JSX.Element {
 					<Button onClick={() => setShowCollectionDialog(true)} variant="secondary" size="sm">
 						New collection
 					</Button>
-					<span class="section-note">{saved().length} questions · {collections().length} collections</span>
+					<span class="section-note">{saved().length} questions, {collections().length} collections</span>
 				</div>
 				<Show when={saved().length > 0} fallback={<EmptyState>Save a generated question from practice to build a collection.</EmptyState>}>
 					<div class="flat-list">
@@ -543,7 +543,7 @@ export function LibraryPage(): JSX.Element {
 								<div class="list-link">
 									<button type="button" style={{ background: "transparent", border: 0, padding: 0, "text-align": "left", color: "inherit" }} onClick={() => setSelectedQuestion(record)}>
 										<div class="list-link-title"><RichText text={record.question.title} /></div>
-										<div class="list-link-meta">{record.question.familyId} · saved {formatDate(record.savedAt)}</div>
+										<div class="list-link-meta">{record.question.familyId}, saved {formatDate(record.savedAt)}</div>
 									</button>
 									<Button
 										onClick={async () => {
@@ -573,7 +573,7 @@ export function LibraryPage(): JSX.Element {
 									<div class="list-link" style={{ "align-items": "flex-start" }}>
 										<div>
 											<div class="list-link-title">{collection.name}</div>
-											<div class="list-link-meta">{collection.description || "No description"} · {pluralize(collection.questionIds.length, "question")}</div>
+											<div class="list-link-meta">{collection.description || "No description"}, {pluralize(collection.questionIds.length, "question")}</div>
 											<Show when={collection.questionIds.length > 0}>
 												<details style={{ "margin-top": "6px" }}>
 													<summary class="section-note" style={{ cursor: "pointer" }}>
@@ -650,7 +650,7 @@ export function LibraryPage(): JSX.Element {
 									<div>
 										<div class="list-link-title">{record.title}</div>
 										<div class="list-link-meta">
-											{record.experimentId} · {record.measurements.length} measurements · seed {record.seed}
+											{record.experimentId}, {record.measurements.length} measurements, seed {record.seed}
 										</div>
 										<div class="section-note">{record.researchQuestion}</div>
 									</div>
