@@ -62,6 +62,47 @@ test.describe("RandPhyQuGeA static application", () => {
 		await expect(page.getByRole("button", { name: /Submit examination/i })).toBeVisible();
 	});
 
+	test("counts examination time once per second without auto-submitting", async ({ page }) => {
+		await page.goto("/#/examine");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
+		const timer = page.getByText(/^\d+:\d{2}:\d{2} remaining$/);
+		const read = async () => {
+			const [hours, minutes, seconds] = (await timer.innerText()).split(" ")[0]!.split(":").map(Number);
+			return hours! * 3600 + minutes! * 60 + seconds!;
+		};
+		const start = await read();
+		await page.waitForTimeout(3200);
+		const elapsed = start - (await read());
+		expect(elapsed).toBeGreaterThanOrEqual(2);
+		expect(elapsed).toBeLessThanOrEqual(5);
+		await expect(page.getByRole("button", { name: /Submit examination/i })).toBeVisible();
+	});
+
+	test("opens printable practice and examination papers without a popup error", async ({ page }) => {
+		await page.goto("/#/practice");
+		await page.getByRole("button", { name: "Start practice" }).click();
+		await expect(page).toHaveURL(/practice\/session/);
+		await page.getByRole("button", { name: "Finish session" }).click();
+		const practicePopupPromise = page.waitForEvent("popup");
+		await page.getByRole("button", { name: "Print worksheet" }).click();
+		const practicePopup = await practicePopupPromise;
+		await expect(practicePopup.locator("h1")).toContainText("AP Physics 1 Practice");
+		await practicePopup.close();
+
+		await page.goto("/#/examine");
+		await page.getByRole("button", { name: "Begin examination" }).click();
+		await expect(page).toHaveURL(/examine\/session/, { timeout: 30000 });
+		await page.getByRole("button", { name: "Submit examination" }).click();
+		await page.getByRole("button", { name: "Submit and score" }).click();
+		await expect(page.getByText("Examination report")).toBeVisible({ timeout: 30000 });
+		const examPopupPromise = page.waitForEvent("popup");
+		await page.getByRole("button", { name: "Print paper" }).click();
+		const examPopup = await examPopupPromise;
+		await expect(examPopup.locator("h1")).toContainText("AP Physics 1");
+		await examPopup.close();
+	});
+
 	test("submits a full examination and reports a score", async ({ page }) => {
 		await page.goto("/#/examine");
 		await page.getByRole("button", { name: "Begin examination" }).click();
@@ -144,6 +185,10 @@ test.describe("RandPhyQuGeA static application", () => {
 		await page.getByLabel("Expression").fill("2+2");
 		await page.getByRole("button", { name: "=", exact: true }).click();
 		await expect(page.locator(".stat-value")).toContainText("4");
+		await page.getByRole("button", { name: "(", exact: true }).click();
+		await expect(page.getByLabel("Expression")).toHaveValue("2+2(");
+		await page.getByRole("button", { name: "Clear" }).click();
+		await expect(page.getByLabel("Expression")).toHaveValue("");
 	});
 
 	test("exports and re-imports a verified content package", async ({ page }) => {
@@ -263,6 +308,11 @@ test.describe("RandPhyQuGeA static application", () => {
 				return count;
 			});
 			expect(painted).toBeGreaterThan(100);
+			await page.getByRole("button", { name: "Reset" }).click();
+			await expect(page.locator(".sim-time")).toHaveText("0.00 s");
+			await page.getByRole("button", { name: /Run/ }).click();
+			await page.waitForTimeout(400);
+			await expect(page.locator("figcaption").first()).not.toContainText("final value none");
 			await page.getByRole("button", { name: "Reset" }).click();
 		}
 	});
