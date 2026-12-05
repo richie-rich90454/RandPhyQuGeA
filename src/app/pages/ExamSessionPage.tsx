@@ -69,7 +69,8 @@ export function ExamSessionPage(): JSX.Element {
 
 	const remaining = createMemo(() => {
 		const active = session();
-		return active ? active.attempt.remainingSeconds : 0;
+		if (!active) return 0;
+		return active.instance.untimed ? -1 : active.attempt.remainingSeconds;
 	});
 
 	const sectionLabel = (sectionId: string) => {
