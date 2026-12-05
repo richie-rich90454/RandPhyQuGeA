@@ -45,17 +45,17 @@ const torqueEquilibrium: QuestionFamily = {
 				answer: { type: "numeric", value: distance2, unit: "m", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["The plank is in rotational equilibrium, so the net torque is zero.", "Each child's weight produces a torque equal to weight times lever arm.", "The lever arm is the horizontal distance from the pivot."],
 				steps: [
-					{ id: "torques", title: "Write the two torques", explanation: `The left child produces a counterclockwise torque of ${fmt(mass1 * 9.8 * distance1)} N·m; the right child must produce an equal clockwise torque.`, latex: "\\tau=mgd" },
+					{ id: "torques", title: "Write the two torques", explanation: `The left child produces a counterclockwise torque of ${fmt(mass1 * 9.8 * distance1)} N m; the right child must produce an equal clockwise torque.`, latex: "\\tau=mgd" },
 					{ id: "balance", title: "Set the magnitudes equal", explanation: "For balance, the torque magnitudes are equal because the weights act on opposite sides of the pivot.", latex: "m_1gd_1=m_2gd_2" },
 					{ id: "solve", title: "Solve for the distance", explanation: `d2 = m1d1/m2 = ${fmt(distance2)} m.` },
-					{ id: "check", title: "Check the torque balance", explanation: `Both torques are ${fmt(Math.abs(mass1 * 9.8 * distance1))} N·m in magnitude.` }
+					{ id: "check", title: "Check the torque balance", explanation: `Both torques are ${fmt(Math.abs(mass1 * 9.8 * distance1))} N m in magnitude.` }
 				],
 				finalAnswer: `${fmt(distance2)} m`,
 				misconceptions: [
 					{ statement: "Balance depends only on the masses being equal.", correction: "Balance depends on the product of mass and distance; a lighter child farther from the pivot can balance a heavier child closer in." },
 					{ statement: "The normal force from the pivot produces a torque about the pivot.", correction: "A force acting at the pivot has zero lever arm about that pivot, so it produces no torque." }
 				],
-				verification: `The left torque ${fmt(mass1 * 9.8 * distance1)} N·m equals the right torque ${fmt(mass2 * 9.8 * distance2)} N·m.`,
+				verification: `The left torque ${fmt(mass1 * 9.8 * distance1)} N m equals the right torque ${fmt(mass2 * 9.8 * distance2)} N m.`,
 				difficulty: 0.45,
 				parameters: { mass1, distance1, mass2, distance2 },
 				validation: ["torque-balance", "rotational-equilibrium"],
@@ -86,7 +86,7 @@ const torqueEquilibrium: QuestionFamily = {
 					{ statement: "The child farther from the pivot must be heavier.", correction: "A farther child needs less mass to produce the same torque, so the farther child can be lighter." },
 					{ statement: "Angular acceleration must be zero for balance but angular velocity must also be zero.", correction: "Rotational equilibrium requires zero net torque; the plank may rotate at constant angular velocity, though a balanced seesaw is typically at rest." }
 				],
-				verification: `The two torques are both ${fmt(Math.abs(mass1 * 9.8 * distance1))} N·m, so the net torque is zero.`,
+				verification: `The two torques are both ${fmt(Math.abs(mass1 * 9.8 * distance1))} N m, so the net torque is zero.`,
 				difficulty: 0.5,
 				parameters: { mass1, distance1, distance2, mass2 },
 				validation: ["torque-balance", "rotational-equilibrium"],
@@ -107,7 +107,7 @@ const torqueEquilibrium: QuestionFamily = {
 			hints: ["Only the component of force perpendicular to the lever arm produces torque.", "Use τ = rF sin θ.", "At 90° the force is perpendicular and the torque is maximum."],
 			steps: [
 				{ id: "lever", title: "Find the perpendicular force component", explanation: `F_perp = F sin θ = ${fmt(force)} sin ${fmt(angleDeg)}° = ${fmt(force * Math.sin((angleDeg * Math.PI) / 180))} N.`, latex: "F_{\\perp}=F\\sin\\theta" },
-				{ id: "torque", title: "Multiply by the lever arm", explanation: `τ = rF sin θ = ${fmt(radius)} × ${fmt(force)} × sin ${fmt(angleDeg)}° = ${fmt(Math.abs(result.torque))} N·m.`, latex: "\\tau=rF\\sin\\theta" },
+				{ id: "torque", title: "Multiply by the lever arm", explanation: `τ = rF sin θ = ${fmt(radius)} × ${fmt(force)} × sin ${fmt(angleDeg)}° = ${fmt(Math.abs(result.torque))} N m.`, latex: "\\tau=rF\\sin\\theta" },
 				{ id: "check", title: "Check the angle dependence", explanation: "The torque is largest at 90° and zero when the force is parallel to the lever arm." }
 			],
 			finalAnswer: `${fmt(Math.abs(result.torque))} N*m`,
@@ -115,7 +115,7 @@ const torqueEquilibrium: QuestionFamily = {
 				{ statement: "Torque is force times distance regardless of angle.", correction: "Only the perpendicular component contributes; the general expression includes sin θ." },
 				{ statement: "A force directed along the lever arm produces maximum torque.", correction: "A force along the lever arm has zero perpendicular component and produces no torque." }
 			],
-			verification: `The perpendicular force component ${fmt(force * Math.sin((angleDeg * Math.PI) / 180))} N times the lever arm ${fmt(radius)} m gives ${fmt(Math.abs(result.torque))} N·m.`,
+			verification: `The perpendicular force component ${fmt(force * Math.sin((angleDeg * Math.PI) / 180))} N times the lever arm ${fmt(radius)} m gives ${fmt(Math.abs(result.torque))} N m.`,
 			difficulty: 0.35,
 			parameters: { force, radius, angleDeg, torque: Math.abs(result.torque) },
 			validation: ["torque-definition", "lever-arm"],
@@ -153,7 +153,7 @@ const rollingEnergy: QuestionFamily = {
 				answer: { type: "numeric", value: result.totalKineticEnergy, unit: "J", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Rolling without slipping means v = ωr.", "The total kinetic energy is translational plus rotational.", "Use the standard moment of inertia for the given shape."],
 				steps: [
-					{ id: "inertia", title: "Determine the moment of inertia", explanation: `For a ${shapeLabel[shape]}, I = ${fmt(result.momentOfInertia)} kg·m².`, latex: "I_{\\text{shape}}" },
+					{ id: "inertia", title: "Determine the moment of inertia", explanation: `For a ${shapeLabel[shape]}, I = ${fmt(result.momentOfInertia)} kg m².`, latex: "I_{\\text{shape}}" },
 					{ id: "omega", title: "Relate angular and linear speed", explanation: `ω = v/r = ${fmt(result.angularSpeed)} rad/s.`, latex: "\\omega=\\frac{v}{r}" },
 					{ id: "energy", title: "Add translational and rotational energy", explanation: `K = ½mv² + ½Iω² = ${fmt(result.totalKineticEnergy)} J.`, latex: "K=\\tfrac{1}{2}mv^2+\\tfrac{1}{2}I\\omega^2" },
 					{ id: "check", title: "Check the rotational share", explanation: `The rotational part is ${fmt((100 * result.rotationalKineticEnergy) / result.totalKineticEnergy)}% of the total, consistent with the shape factor.` }
@@ -250,7 +250,7 @@ const angularMomentumFamily: QuestionFamily = {
 			return buildQuestion(context, angularMomentumFamily, {
 				suffix: "final-omega",
 				title: "Angular speed after changing the moment of inertia",
-				prompt: `A spinning skater has a moment of inertia of ${fmt(initialInertia)} kg·m² and an angular speed of ${fmt(initialOmega)} rad/s. She pulls her arms in, reducing her moment of inertia to ${fmt(finalInertia)} kg·m². What is her new angular speed?`,
+				prompt: `A spinning skater has a moment of inertia of ${fmt(initialInertia)} kg m² and an angular speed of ${fmt(initialOmega)} rad/s. She pulls her arms in, reducing her moment of inertia to ${fmt(finalInertia)} kg m². What is her new angular speed?`,
 				format: "numeric",
 				answer: { type: "numeric", value: result.finalAngularVelocity, unit: "rad/s", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["No external torque acts about the vertical axis, so angular momentum is conserved.", "Use Iiωi = Ifωf.", "Reducing the moment of inertia increases the angular speed."],
@@ -264,7 +264,7 @@ const angularMomentumFamily: QuestionFamily = {
 					{ statement: "Angular speed is conserved because angular momentum is conserved.", correction: "Angular momentum is conserved, but angular speed changes inversely with the moment of inertia." },
 					{ statement: "Kinetic energy is conserved during the arm pull.", correction: "Internal work changes the rotational kinetic energy even though the external torque is negligible." }
 				],
-				verification: `Iiωi = ${fmt(initialInertia * initialOmega)} kg·m²/s and Ifωf = ${fmt(finalInertia * result.finalAngularVelocity)} kg·m²/s, which agree.`,
+				verification: `Iiωi = ${fmt(initialInertia * initialOmega)} kg m²/s and Ifωf = ${fmt(finalInertia * result.finalAngularVelocity)} kg m²/s, which agree.`,
 				difficulty: 0.5,
 				parameters: { initialInertia, initialOmega, finalInertia, finalOmega: result.finalAngularVelocity },
 				validation: ["angular-momentum-conservation", "positive-omega"],
@@ -276,21 +276,21 @@ const angularMomentumFamily: QuestionFamily = {
 			return buildQuestion(context, angularMomentumFamily, {
 				suffix: "angular-momentum-value",
 				title: "Angular momentum of a spinning body",
-				prompt: `A rigid body with a moment of inertia of ${fmt(initialInertia)} kg·m² rotates at ${fmt(initialOmega)} rad/s about a fixed axis. What is its angular momentum about that axis?`,
+				prompt: `A rigid body with a moment of inertia of ${fmt(initialInertia)} kg m² rotates at ${fmt(initialOmega)} rad/s about a fixed axis. What is its angular momentum about that axis?`,
 				format: "numeric",
 				answer: { type: "numeric", value: momentum, unit: "kg*m^2/s", toleranceRelative: 0.02, sigFigs: 3 },
 				hints: ["Angular momentum for a rigid body about a fixed axis is L = Iω.", "Use the given moment of inertia and angular speed.", "The direction follows the right-hand rule along the axis."],
 				steps: [
 					{ id: "definition", title: "Use the angular-momentum definition", explanation: "For rotation about a fixed axis, angular momentum is the product of moment of inertia and angular speed.", latex: "L=I\\omega" },
-					{ id: "substitute", title: "Substitute the values", explanation: `L = ${fmt(initialInertia)} × ${fmt(initialOmega)} = ${fmt(momentum)} kg·m²/s.` },
-					{ id: "units", title: "Check the units", explanation: "kg·m²/s is equivalent to kg·m²·s⁻¹, the SI unit of angular momentum." }
+					{ id: "substitute", title: "Substitute the values", explanation: `L = ${fmt(initialInertia)} × ${fmt(initialOmega)} = ${fmt(momentum)} kg m²/s.` },
+					{ id: "units", title: "Check the units", explanation: "kg m²/s is equivalent to kg m² s⁻¹, the SI unit of angular momentum." }
 				],
 				finalAnswer: `${fmt(momentum)} kg*m^2/s`,
 				misconceptions: [
 					{ statement: "Angular momentum is the same as linear momentum.", correction: "Linear momentum is mv; angular momentum about an axis is Iω, with different units and rotational dependence." },
 					{ statement: "Angular momentum depends only on angular speed.", correction: "It also depends on the moment of inertia, which encodes the mass distribution about the axis." }
 				],
-				verification: `Dividing ${fmt(momentum)} kg·m²/s by ${fmt(initialInertia)} kg·m² recovers ${fmt(initialOmega)} rad/s.`,
+				verification: `Dividing ${fmt(momentum)} kg m²/s by ${fmt(initialInertia)} kg m² recovers ${fmt(initialOmega)} rad/s.`,
 				difficulty: 0.35,
 				parameters: { initialInertia, initialOmega, angularMomentum: momentum },
 				validation: ["angular-momentum-definition", "unit-consistency"],
@@ -300,7 +300,7 @@ const angularMomentumFamily: QuestionFamily = {
 		return buildQuestion(context, angularMomentumFamily, {
 			suffix: "energy-change",
 			title: "Rotational energy change during a spin-up",
-			prompt: `A rigid body with moment of inertia ${fmt(initialInertia)} kg·m² spins at ${fmt(initialOmega)} rad/s. Internal forces reduce its moment of inertia to ${fmt(finalInertia)} kg·m² with no external torque. What is the change in its rotational kinetic energy?`,
+			prompt: `A rigid body with moment of inertia ${fmt(initialInertia)} kg m² spins at ${fmt(initialOmega)} rad/s. Internal forces reduce its moment of inertia to ${fmt(finalInertia)} kg m² with no external torque. What is the change in its rotational kinetic energy?`,
 			format: "numeric",
 			answer: { type: "numeric", value: result.energyChange, unit: "J", toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["Find the final angular speed from angular momentum conservation.", "Compute ½Iω² before and after.", "The change is final minus initial; it can be positive because internal work is done."],
@@ -314,7 +314,7 @@ const angularMomentumFamily: QuestionFamily = {
 				{ statement: "The kinetic energy must decrease because angular momentum is conserved.", correction: "With reduced inertia, the angular speed rises enough that the rotational kinetic energy can increase; internal work supplies the difference." },
 				{ statement: "The final angular speed is the same because no external torque acts.", correction: "No external torque means L is constant, not ω; the changing moment of inertia changes the angular speed." }
 			],
-			verification: `The angular momentum is ${fmt(result.angularMomentum)} kg·m²/s before and after, while the kinetic energy changes by ${fmt(result.energyChange)} J.`,
+			verification: `The angular momentum is ${fmt(result.angularMomentum)} kg m²/s before and after, while the kinetic energy changes by ${fmt(result.energyChange)} J.`,
 			difficulty: 0.75,
 			parameters: { initialInertia, initialOmega, finalInertia, finalOmega: result.finalAngularVelocity, energyChange: result.energyChange },
 			validation: ["angular-momentum-conservation", "energy-accounting"],

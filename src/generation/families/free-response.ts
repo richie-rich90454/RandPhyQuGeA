@@ -500,7 +500,7 @@ const collisionFreeResponse: QuestionFamily = {
 				{
 					id: "check",
 					title: "Check both trials",
-					explanation: `Trial 1: p_i = ${fmt(massA * initialSpeed)} kg·m/s and p_f = (${fmt(massA + massB)})(${fmt(finalSpeed)}) = ${fmt((massA + massB) * finalSpeed)} kg·m/s. Trial 2: the relative speed of approach ${fmt(initialSpeed)} m/s equals the relative speed of separation.`,
+					explanation: `Trial 1: p_i = ${fmt(massA * initialSpeed)} kg m/s and p_f = (${fmt(massA + massB)})(${fmt(finalSpeed)}) = ${fmt((massA + massB) * finalSpeed)} kg m/s. Trial 2: the relative speed of approach ${fmt(initialSpeed)} m/s equals the relative speed of separation.`,
 				},
 			],
 			finalAnswer: `vf = m1v1/(m1 + m2) = ${fmt(finalSpeed)} m/s; energy lost = ${fmt(energyLost)} J; elastic v2f = ${fmt(elasticSpeedB)} m/s.`,
@@ -515,7 +515,7 @@ const collisionFreeResponse: QuestionFamily = {
 					correction: "The final speed is the mass-weighted momentum divided by the total mass.",
 				},
 			],
-			verification: `Momentum after sticking is (${fmt(massA + massB)})(${fmt(finalSpeed)}) = ${fmt((massA + massB) * finalSpeed)} kg·m/s, equal to the initial momentum ${fmt(massA * initialSpeed)} kg·m/s. The energy loss ${fmt(energyLost)} J is positive.`,
+			verification: `Momentum after sticking is (${fmt(massA + massB)})(${fmt(finalSpeed)}) = ${fmt((massA + massB) * finalSpeed)} kg m/s, equal to the initial momentum ${fmt(massA * initialSpeed)} kg m/s. The energy loss ${fmt(energyLost)} J is positive.`,
 			difficulty,
 			parameters: { massA, massB, initialSpeed, finalSpeed, initialEnergy, finalEnergy, energyLost, elasticSpeedB },
 			validation: ["momentum-conservation", "elastic-kinetic-energy", "positive-energy-loss"],

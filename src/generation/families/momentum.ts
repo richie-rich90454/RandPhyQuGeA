@@ -43,7 +43,7 @@ const elasticCollision: QuestionFamily = {
 					{ statement: "Both balls move forward after the collision.", correction: "For equal masses in a head-on elastic collision with a stationary target, the first ball stops and the second takes its velocity." },
 					{ statement: "Kinetic energy is lost in an elastic collision.", correction: "Elastic means kinetic energy is conserved; only inelastic collisions lose kinetic energy." }
 				],
-				verification: `Momentum after the collision is ${fmt(result.momentumAfter)} kg·m/s, equal to the initial ${fmt(result.momentumBefore)} kg·m/s, and the kinetic energies agree at ${fmt(result.kineticEnergyBefore)} J.`,
+				verification: `Momentum after the collision is ${fmt(result.momentumAfter)} kg m/s, equal to the initial ${fmt(result.momentumBefore)} kg m/s, and the kinetic energies agree at ${fmt(result.kineticEnergyBefore)} J.`,
 				difficulty: 0.45,
 				parameters: { mass, speed, finalVelocity2: result.finalVelocity2 },
 				validation: ["momentum-conservation", "energy-conservation"],
@@ -68,14 +68,14 @@ const elasticCollision: QuestionFamily = {
 					{ id: "momentum", title: "Write momentum conservation", explanation: "The total momentum before the collision is m1v1.", latex: "m_1v_1=m_1v_1'+m_2v_2'" },
 					{ id: "elastic", title: "Use the elastic condition", explanation: "In a one-dimensional elastic collision, the relative speed of approach equals the relative speed of separation.", latex: "v_1-v_2=-(v_1'-v_2')" },
 					{ id: "solve", title: "Solve for the target velocity", explanation: `With v2 = 0, v2' = 2m1v1/(m1 + m2) = ${fmt(result.finalVelocity2)} m/s.`, latex: "v_2'=\\frac{2m_1v_1}{m_1+m_2}" },
-					{ id: "check", title: "Check momentum and energy", explanation: `The final momentum ${fmt(result.momentumAfter)} kg·m/s matches the initial value, and the kinetic energy is unchanged at ${fmt(result.kineticEnergyBefore)} J.` }
+					{ id: "check", title: "Check momentum and energy", explanation: `The final momentum ${fmt(result.momentumAfter)} kg m/s matches the initial value, and the kinetic energy is unchanged at ${fmt(result.kineticEnergyBefore)} J.` }
 				],
 				finalAnswer: `${fmt(result.finalVelocity2)} m/s`,
 				misconceptions: [
 					{ statement: "The heavier target remains at rest because it is heavier.", correction: "It moves forward with a smaller velocity; only an infinitely massive target would remain effectively at rest." },
 					{ statement: "The incoming cart continues forward after hitting a heavier target.", correction: "The incoming cart is lighter than the target, so it rebounds; an incoming cart heavier than the target would continue forward, and an equal-mass incoming cart would stop." }
 				],
-				verification: `Substituting into momentum conservation gives ${fmt(mass1 * speed)} = ${fmt(mass1 * result.finalVelocity1)} + ${fmt(mass2 * result.finalVelocity2)} kg·m/s, and the kinetic energies are equal.`,
+				verification: `Substituting into momentum conservation gives ${fmt(mass1 * speed)} = ${fmt(mass1 * result.finalVelocity1)} + ${fmt(mass2 * result.finalVelocity2)} kg m/s, and the kinetic energies are equal.`,
 				difficulty: 0.65,
 				parameters: { mass1, mass2, speed, finalVelocity1: result.finalVelocity1, finalVelocity2: result.finalVelocity2 },
 				validation: ["momentum-conservation", "energy-conservation"],
@@ -99,14 +99,14 @@ const elasticCollision: QuestionFamily = {
 				{ id: "signs", title: "Assign signs", explanation: `v1 = +${fmt(velocity1)} m/s and v2 = -${fmt(Math.abs(velocity2))} m/s.`, principle: "Sign convention" },
 				{ id: "equations", title: "Write the two conservation equations", explanation: "Momentum conservation is linear; the elastic condition relates the relative velocities.", latex: "m_1v_1+m_2v_2=m_1v_1'+m_2v_2',\\quad v_1-v_2=-(v_1'-v_2')" },
 				{ id: "solve", title: "Solve for the final velocity", explanation: `The final velocity of the first cart is ${fmt(result.finalVelocity1)} m/s, with the sign indicating its direction.`, latex: "v_1'=\\frac{(m_1-m_2)v_1+2m_2v_2}{m_1+m_2}" },
-				{ id: "check", title: "Check the invariants", explanation: `The final momentum ${fmt(result.momentumAfter)} kg·m/s equals the initial momentum, and the kinetic energy is conserved.` }
+				{ id: "check", title: "Check the invariants", explanation: `The final momentum ${fmt(result.momentumAfter)} kg m/s equals the initial momentum, and the kinetic energy is conserved.` }
 			],
 			finalAnswer: `${fmt(result.finalVelocity1)} m/s`,
 			misconceptions: [
 				{ statement: "The final velocities are always positive after a collision.", correction: "A cart can rebound, giving a negative final velocity in the chosen frame." },
 				{ statement: "Use kinetic energy conservation alone to find both final velocities.", correction: "One energy equation plus one momentum equation determine two unknowns; energy alone is not enough." }
 			],
-			verification: `The final velocities satisfy momentum conservation (${fmt(result.momentumBefore)} kg·m/s) and kinetic-energy conservation (${fmt(result.kineticEnergyBefore)} J).`,
+			verification: `The final velocities satisfy momentum conservation (${fmt(result.momentumBefore)} kg m/s) and kinetic-energy conservation (${fmt(result.kineticEnergyBefore)} J).`,
 			difficulty: 0.8,
 			parameters: { mass1, mass2, velocity1, velocity2, finalVelocity1: result.finalVelocity1, finalVelocity2: result.finalVelocity2 },
 			validation: ["momentum-conservation", "energy-conservation", "signed-velocities"],
@@ -147,10 +147,10 @@ const inelastic2D: QuestionFamily = {
 			answer: { type: "numeric", value: answerValue, unit, toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["Momentum is conserved independently in the east and north directions.", "The final momentum components are the sums of the initial components.", "The combined mass is the sum of the two masses."],
 			steps: [
-				{ id: "components", title: "Write the initial momentum components", explanation: `p_east = ${fmt(mass1 * speed1)} kg·m/s and p_north = ${fmt(mass2 * speed2)} kg·m/s.`, principle: "Component conservation" },
-				{ id: "final", title: "Divide by the combined mass", explanation: `The combined momentum has components (${fmt(result.momentumAfter.x)}, ${fmt(result.momentumAfter.y)}) kg·m/s and the combined mass is ${fmt(mass1 + mass2)} kg.` },
+				{ id: "components", title: "Write the initial momentum components", explanation: `p_east = ${fmt(mass1 * speed1)} kg m/s and p_north = ${fmt(mass2 * speed2)} kg m/s.`, principle: "Component conservation" },
+				{ id: "final", title: "Divide by the combined mass", explanation: `The combined momentum has components (${fmt(result.momentumAfter.x)}, ${fmt(result.momentumAfter.y)}) kg m/s and the combined mass is ${fmt(mass1 + mass2)} kg.` },
 				{ id: "target", title: `Compute the ${ask}`, explanation: variant === 0 ? `The final speed is √(v_east² + v_north²) = ${fmt(result.speed1)} m/s.` : variant === 1 ? `The direction is arctan(p_north/p_east) = ${fmt(result.direction1Deg)}° from east.` : `The kinetic energy lost is K_i - K_f = ${fmt(result.energyLost)} J.` },
-				{ id: "check", title: "Check momentum and energy", explanation: `The final momentum ${fmt(result.momentumAfter.x)} kg·m/s east and ${fmt(result.momentumAfter.y)} kg·m/s north equals the initial momentum, and the kinetic energy after is less than before.` }
+				{ id: "check", title: "Check momentum and energy", explanation: `The final momentum ${fmt(result.momentumAfter.x)} kg m/s east and ${fmt(result.momentumAfter.y)} kg m/s north equals the initial momentum, and the kinetic energy after is less than before.` }
 			],
 			finalAnswer: `${fmt(answerValue)} ${unit}`,
 			misconceptions: [
@@ -195,15 +195,15 @@ const impulseCase: QuestionFamily = {
 				hints: ["Impulse is force multiplied by the time interval for a constant force.", "Use J = FΔt.", "The impulse has the same direction as the force."],
 				steps: [
 					{ id: "definition", title: "Use the impulse definition", explanation: "For a constant force, impulse is the force times the contact time.", latex: "J=F\\Delta t" },
-					{ id: "substitute", title: "Substitute the values", explanation: `J = ${fmt(force)} N × ${fmt(time)} s = ${fmt(result.impulse)} N·s.` },
-					{ id: "units", title: "Check the units", explanation: "N·s is equivalent to kg·m/s, the unit of momentum change." }
+					{ id: "substitute", title: "Substitute the values", explanation: `J = ${fmt(force)} N × ${fmt(time)} s = ${fmt(result.impulse)} N s.` },
+					{ id: "units", title: "Check the units", explanation: "N s is equivalent to kg m/s, the unit of momentum change." }
 				],
 				finalAnswer: `${fmt(result.impulse)} N*s`,
 				misconceptions: [
 					{ statement: "Impulse is a force.", correction: "Impulse is the product of force and time; it has units of momentum, not force." },
 					{ statement: "A larger force always gives a larger impulse.", correction: "Impulse also depends on how long the force acts." }
 				],
-				verification: `The impulse ${fmt(result.impulse)} N·s equals the momentum change the cart would experience.`,
+				verification: `The impulse ${fmt(result.impulse)} N s equals the momentum change the cart would experience.`,
 				difficulty: 0.3,
 				parameters: { force, time, impulse: result.impulse },
 				validation: ["impulse-definition", "unit-consistency"],
@@ -223,8 +223,8 @@ const impulseCase: QuestionFamily = {
 			answer: { type: "numeric", value: result.impulse, unit: "N*s", toleranceRelative: 0.02, sigFigs: 3 },
 			hints: ["Assign the westbound final velocity a negative sign.", "Impulse equals the change in momentum.", "A rebound gives a negative momentum change even though the speed may be similar."],
 			steps: [
-				{ id: "momenta", title: "Compute initial and final momentum", explanation: `p_i = ${fmt(result.initialMomentum)} kg·m/s and p_f = ${fmt(result.finalMomentum)} kg·m/s.`, latex: "p=mv" },
-				{ id: "change", title: "Subtract to find the impulse", explanation: `J = p_f - p_i = ${fmt(result.impulse)} N·s.`, latex: "J=\\Delta p" },
+				{ id: "momenta", title: "Compute initial and final momentum", explanation: `p_i = ${fmt(result.initialMomentum)} kg m/s and p_f = ${fmt(result.finalMomentum)} kg m/s.`, latex: "p=mv" },
+				{ id: "change", title: "Subtract to find the impulse", explanation: `J = p_f - p_i = ${fmt(result.impulse)} N s.`, latex: "J=\\Delta p" },
 				{ id: "sign", title: "Interpret the sign", explanation: "The negative sign means the impulse points west, opposite the initial velocity." }
 			],
 			finalAnswer: `${fmt(result.impulse)} N*s`,
@@ -232,7 +232,7 @@ const impulseCase: QuestionFamily = {
 				{ statement: "The impulse is zero because the ball's speed barely changes.", correction: "Velocity is a vector; reversing direction changes momentum by more than the speed difference suggests." },
 				{ statement: "Impulse points in the direction of motion.", correction: "Impulse points in the direction of the momentum change, which can oppose the initial motion." }
 			],
-			verification: `The final momentum ${fmt(result.finalMomentum)} kg·m/s minus the initial ${fmt(result.initialMomentum)} kg·m/s equals ${fmt(result.impulse)} N·s.`,
+			verification: `The final momentum ${fmt(result.finalMomentum)} kg m/s minus the initial ${fmt(result.initialMomentum)} kg m/s equals ${fmt(result.impulse)} N s.`,
 			difficulty: 0.5,
 			parameters: { mass, initialVelocity, finalVelocity, impulse: result.impulse },
 			validation: ["impulse-momentum-theorem", "signed-velocities"],

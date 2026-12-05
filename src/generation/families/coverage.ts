@@ -40,7 +40,7 @@ const centerOfMass: QuestionFamily = {
 				answer: numeric(center, "m"),
 				hints: ["The center of mass is a mass-weighted average of the positions.", "Compute the total mass first, then divide the weighted position sum by it.", "The center of mass must lie between the two objects."],
 				steps: [
-					{ id: "sum", title: "Compute the mass-weighted position sum", explanation: `m1x1 + m2x2 = (${fmt(mass1)})(${fmt(x1)}) + (${fmt(mass2)})(${fmt(x2)}) = ${fmt(mass1 * x1 + mass2 * x2)} kg·m.`, principle: "Center-of-mass definition" },
+					{ id: "sum", title: "Compute the mass-weighted position sum", explanation: `m1x1 + m2x2 = (${fmt(mass1)})(${fmt(x1)}) + (${fmt(mass2)})(${fmt(x2)}) = ${fmt(mass1 * x1 + mass2 * x2)} kg m.`, principle: "Center-of-mass definition" },
 					{ id: "mass", title: "Compute the total mass", explanation: `m1 + m2 = ${fmt(mass1)} + ${fmt(mass2)} = ${fmt(mass1 + mass2)} kg.` },
 					{ id: "divide", title: "Divide to locate the center of mass", explanation: `x_cm = ${fmt(mass1 * x1 + mass2 * x2)} / ${fmt(mass1 + mass2)} = ${fmt(center)} m.`, latex: "x_{\\mathrm{cm}}=\\frac{m_1x_1+m_2x_2}{m_1+m_2}" },
 					{ id: "check", title: "Check the location", explanation: `The result lies between ${fmt(x1)} m and ${fmt(x2)} m, at the mass-weighted balance point.` }
@@ -50,7 +50,7 @@ const centerOfMass: QuestionFamily = {
 					{ statement: "The center of mass is the midpoint between the objects.", correction: "The midpoint ignores the masses; the center of mass is pulled toward the larger mass." },
 					{ statement: "The center of mass must coincide with one of the objects.", correction: "For a system of separated particles the center of mass can lie in empty space between them." }
 				],
-				verification: `The weighted distances satisfy m1(x_cm - x1) = ${fmt(mass1 * (center - x1))} kg·m and m2(x2 - x_cm) = ${fmt(mass2 * (x2 - center))} kg·m, balancing about the center of mass.`,
+				verification: `The weighted distances satisfy m1(x_cm - x1) = ${fmt(mass1 * (center - x1))} kg m and m2(x2 - x_cm) = ${fmt(mass2 * (x2 - center))} kg m, balancing about the center of mass.`,
 				difficulty,
 				parameters: { mass1, mass2, x1, x2, center },
 				validation: ["center-of-mass-definition", "bounded-between-particles"],
@@ -70,7 +70,7 @@ const centerOfMass: QuestionFamily = {
 				answer: numeric(center, "m"),
 				hints: ["Treat each object as a point mass at its mark.", "Use x_cm = Σmx / Σm with distances measured from the left end.", "The answer must lie between 0 m and 1 m."],
 				steps: [
-					{ id: "weighted", title: "Sum the weighted positions", explanation: `The 0.0 m object contributes zero moment. The other terms give (${fmt(middle)})(0.50) + (${fmt(right)})(1.00) = ${fmt(middle * 0.5 + right)} kg·m.`, principle: "Center-of-mass definition" },
+					{ id: "weighted", title: "Sum the weighted positions", explanation: `The 0.0 m object contributes zero moment. The other terms give (${fmt(middle)})(0.50) + (${fmt(right)})(1.00) = ${fmt(middle * 0.5 + right)} kg m.`, principle: "Center-of-mass definition" },
 					{ id: "total", title: "Sum the masses", explanation: `Σm = ${fmt(left)} + ${fmt(middle)} + ${fmt(right)} = ${fmt(left + middle + right)} kg.` },
 					{ id: "locate", title: "Divide the moment by the total mass", explanation: `x_cm = ${fmt(middle * 0.5 + right)} / ${fmt(left + middle + right)} = ${fmt(center)} m.` },
 					{ id: "check", title: "Check the balance point", explanation: "The center of mass lies between the leftmost and rightmost objects, and the weighted moment balance is zero about that point." }
@@ -80,7 +80,7 @@ const centerOfMass: QuestionFamily = {
 					{ statement: "The center of mass is the average of the three positions.", correction: "The positions must be weighted by the corresponding masses, not averaged equally." },
 					{ statement: "A mass at the 0.0 m mark can be ignored.", correction: "It contributes to the total mass in the denominator even though its position term is zero." }
 				],
-				verification: `About x = ${fmt(center)} m, the left moment is ${fmt(left * center)} kg·m and the right moment is ${fmt(middle * (0.5 - center) + right * (1 - center))} kg·m, which balance.`,
+				verification: `About x = ${fmt(center)} m, the left moment is ${fmt(left * center)} kg m and the right moment is ${fmt(middle * (0.5 - center) + right * (1 - center))} kg m, which balance.`,
 				difficulty,
 				parameters: { left, middle, right, center },
 				validation: ["center-of-mass-definition", "moment-balance"],
@@ -100,7 +100,7 @@ const centerOfMass: QuestionFamily = {
 			answer: numeric(centerVelocity, "m/s"),
 			hints: ["The center of mass moves with the total momentum divided by the total mass.", "Keep the sign of each velocity.", "A negative result means the center of mass moves in the negative x direction."],
 			steps: [
-				{ id: "momentum", title: "Compute the total momentum", explanation: `p_total = m1v1 + m2v2 = (${fmt(mass1)})(${fmt(velocity1)}) + (${fmt(mass2)})(${fmt(velocity2)}) = ${fmt(mass1 * velocity1 + mass2 * velocity2)} kg·m/s.`, principle: "System momentum" },
+				{ id: "momentum", title: "Compute the total momentum", explanation: `p_total = m1v1 + m2v2 = (${fmt(mass1)})(${fmt(velocity1)}) + (${fmt(mass2)})(${fmt(velocity2)}) = ${fmt(mass1 * velocity1 + mass2 * velocity2)} kg m/s.`, principle: "System momentum" },
 				{ id: "mass", title: "Compute the total mass", explanation: `m_total = ${fmt(mass1)} + ${fmt(mass2)} = ${fmt(mass1 + mass2)} kg.` },
 				{ id: "velocity", title: "Divide momentum by total mass", explanation: `v_cm = p_total / m_total = ${fmt(centerVelocity)} m/s.`, latex: "v_{\\mathrm{cm}}=\\frac{m_1v_1+m_2v_2}{m_1+m_2}" },
 				{ id: "check", title: "Check the sign and size", explanation: `The center-of-mass speed lies between the two cart speeds in magnitude, and its sign follows the direction of the larger momentum.` }
@@ -110,7 +110,7 @@ const centerOfMass: QuestionFamily = {
 				{ statement: "The center-of-mass velocity is the average of the two velocities.", correction: "The velocities are weighted by mass; equal averaging would apply only to equal masses." },
 				{ statement: "Opposite velocities cancel regardless of mass.", correction: "Only equal-magnitude momenta cancel; unequal masses leave a net momentum." }
 			],
-			verification: `The total momentum computed from the center of mass, (${fmt(mass1 + mass2)})(${fmt(centerVelocity)}) = ${fmt((mass1 + mass2) * centerVelocity)} kg·m/s, matches the direct sum.`,
+			verification: `The total momentum computed from the center of mass, (${fmt(mass1 + mass2)})(${fmt(centerVelocity)}) = ${fmt((mass1 + mass2) * centerVelocity)} kg m/s, matches the direct sum.`,
 			difficulty,
 			parameters: { mass1, mass2, velocity1, velocity2, centerVelocity },
 			validation: ["center-of-mass-velocity", "signed-momentum"],
@@ -145,13 +145,13 @@ const gravitationalForce: QuestionFamily = {
 			return buildQuestion(context, gravitationalForce, {
 				suffix: "satellite-force",
 				title: "Gravitational force on a satellite",
-				prompt: `A satellite of mass ${fmt(satelliteMass)} kg orbits Earth at an altitude of ${fmt(altitude)} m above the surface. Earth's mass is 5.97×10^24 kg and its radius is 6.37×10^6 m. Use G = 6.67×10^-11 N·m²/kg². What is the magnitude of Earth's gravitational force on the satellite?`,
+				prompt: `A satellite of mass ${fmt(satelliteMass)} kg orbits Earth at an altitude of ${fmt(altitude)} m above the surface. Earth's mass is 5.97×10^24 kg and its radius is 6.37×10^6 m. Use G = 6.67×10^-11 N m²/kg². What is the magnitude of Earth's gravitational force on the satellite?`,
 				format: "numeric",
 				answer: numeric(force, "N"),
 				hints: ["The force law uses the center-to-center distance, not the altitude alone.", "Add Earth's radius to the altitude before squaring.", "Use F = GMm/r²."],
 				steps: [
 					{ id: "distance", title: "Find the center-to-center distance", explanation: `r = R_E + h = 6.37×10^6 + ${fmt(altitude)} = ${fmt(radius)} m.`, principle: "Inverse-square law" },
-					{ id: "substitute", title: "Substitute into Newton's law of gravitation", explanation: `F = GMm/r² with G = 6.67×10^-11 N·m²/kg², M = 5.97×10^24 kg, and m = ${fmt(satelliteMass)} kg.`, latex: "F=\\frac{GMm}{r^2}" },
+					{ id: "substitute", title: "Substitute into Newton's law of gravitation", explanation: `F = GMm/r² with G = 6.67×10^-11 N m²/kg², M = 5.97×10^24 kg, and m = ${fmt(satelliteMass)} kg.`, latex: "F=\\frac{GMm}{r^2}" },
 					{ id: "compute", title: "Compute the force", explanation: `F = (6.67×10^-11)(5.97×10^24)(${fmt(satelliteMass)}) / (${fmt(radius)})² = ${fmt(force)} N.` },
 					{ id: "check", title: "Check the size", explanation: "The force is smaller than the satellite's surface weight because the satellite is farther from Earth's center." }
 				],
@@ -172,7 +172,7 @@ const gravitationalForce: QuestionFamily = {
 			return buildQuestion(context, gravitationalForce, {
 				suffix: "field-strength",
 				title: "Gravitational field strength at altitude",
-				prompt: `A spacecraft is at an altitude of ${fmt(altitude)} m above Earth's surface. Earth's mass is 5.97×10^24 kg and its radius is 6.37×10^6 m. Use G = 6.67×10^-11 N·m²/kg². What is the gravitational field strength at the spacecraft's location?`,
+				prompt: `A spacecraft is at an altitude of ${fmt(altitude)} m above Earth's surface. Earth's mass is 5.97×10^24 kg and its radius is 6.37×10^6 m. Use G = 6.67×10^-11 N m²/kg². What is the gravitational field strength at the spacecraft's location?`,
 				format: "numeric",
 				answer: numeric(field, "m/s^2"),
 				hints: ["Field strength is the gravitational force per unit mass.", "Use g = GM/r² with the center-to-center distance.", "The result should be slightly less than 9.8 m/s²."],
@@ -200,7 +200,7 @@ const gravitationalForce: QuestionFamily = {
 		return buildQuestion(context, gravitationalForce, {
 			suffix: "earth-moon",
 			title: "Earth-Moon gravitational force",
-			prompt: `Earth has mass 5.97×10^24 kg and the Moon has mass 7.35×10^22 kg. Their centers are 3.84×10^8 m apart. Use G = 6.67×10^-11 N·m²/kg². What is the magnitude of the gravitational force Earth exerts on the Moon?`,
+			prompt: `Earth has mass 5.97×10^24 kg and the Moon has mass 7.35×10^22 kg. Their centers are 3.84×10^8 m apart. Use G = 6.67×10^-11 N m²/kg². What is the magnitude of the gravitational force Earth exerts on the Moon?`,
 			format: "numeric",
 			answer: numeric(force, "N"),
 			hints: ["Both masses enter the numerator.", "The separation is the center-to-center distance.", "The force is mutual: Earth pulls the Moon with the same magnitude that the Moon pulls Earth."],
@@ -357,14 +357,14 @@ const kineticEnergyFamily: QuestionFamily = {
 					{ id: "formula", title: "Write the kinetic-energy expression", explanation: "Translational kinetic energy is one half the mass times the square of the speed.", latex: "K=\\tfrac{1}{2}mv^2" },
 					{ id: "square", title: "Square the speed", explanation: `v² = (${fmt(speed)})² = ${fmt(speed * speed)} m²/s².` },
 					{ id: "compute", title: "Multiply by mass and one half", explanation: `K = ½(${fmt(mass)})(${fmt(speed * speed)}) = ${fmt(result.kineticEnergy)} J.` },
-					{ id: "check", title: "Check the units and sign", explanation: "kg·m²/s² is equivalent to joules, and kinetic energy is nonnegative." }
+					{ id: "check", title: "Check the units and sign", explanation: "kg m²/s² is equivalent to joules, and kinetic energy is nonnegative." }
 				],
 				finalAnswer: `${fmt(result.kineticEnergy)} J`,
 				misconceptions: [
 					{ statement: "Kinetic energy is proportional to speed.", correction: "Kinetic energy is proportional to the square of speed, so doubling speed quadruples it." },
 					{ statement: "Kinetic energy can be negative if the object moves backward.", correction: "Speed squared is nonnegative, and kinetic energy is a scalar with no direction." }
 				],
-				verification: `Using the equivalent form K = p²/(2m) with p = ${fmt(mass * speed)} kg·m/s gives the same ${fmt(result.kineticEnergy)} J.`,
+				verification: `Using the equivalent form K = p²/(2m) with p = ${fmt(mass * speed)} kg m/s gives the same ${fmt(result.kineticEnergy)} J.`,
 				difficulty,
 				parameters: { mass, speed, kineticEnergy: result.kineticEnergy },
 				validation: ["kinetic-energy-definition", "nonnegative-energy"],
@@ -413,7 +413,7 @@ const kineticEnergyFamily: QuestionFamily = {
 			answer: numeric(energyB, "J"),
 			hints: ["First compute the common momentum magnitude p = mv.", "Kinetic energy can be written K = p²/(2m).", "With equal momentum, the more massive cart has less kinetic energy."],
 			steps: [
-				{ id: "momentum", title: "Compute the common momentum", explanation: `p = m_A v_A = (${fmt(massA)})(${fmt(speedA)}) = ${fmt(momentum)} kg·m/s.`, principle: "Momentum-energy connection" },
+				{ id: "momentum", title: "Compute the common momentum", explanation: `p = m_A v_A = (${fmt(massA)})(${fmt(speedA)}) = ${fmt(momentum)} kg m/s.`, principle: "Momentum-energy connection" },
 				{ id: "formula", title: "Express kinetic energy in terms of momentum", explanation: "Substituting v = p/m into ½mv² gives K = p²/(2m).", latex: "K=\\frac{p^2}{2m}" },
 				{ id: "compute", title: "Evaluate cart B's kinetic energy", explanation: `K_B = (${fmt(momentum)})² / (2 × ${fmt(massB)}) = ${fmt(energyB)} J.` },
 				{ id: "check", title: "Compare the two energies", explanation: `Cart A has ${fmt(0.5 * massA * speedA * speedA)} J; the more massive cart B has less kinetic energy at the same momentum.` }
@@ -423,7 +423,7 @@ const kineticEnergyFamily: QuestionFamily = {
 				{ statement: "Equal momentum means equal kinetic energy.", correction: "Equal momentum with different masses gives different kinetic energies because K = p²/(2m)." },
 				{ statement: "The heavier cart must have more kinetic energy.", correction: "At fixed momentum, kinetic energy is inversely proportional to mass, so the heavier cart has less." }
 			],
-			verification: `Cart B's momentum from its energy and mass is √(2m_BK_B) = ${fmt(Math.sqrt(2 * massB * energyB))} kg·m/s, equal to cart A's momentum.`,
+			verification: `Cart B's momentum from its energy and mass is √(2m_BK_B) = ${fmt(Math.sqrt(2 * massB * energyB))} kg m/s, equal to cart A's momentum.`,
 			difficulty,
 			parameters: { massA, speedA, massB, momentum, energyB },
 			validation: ["momentum-energy-relation", "equal-momentum-comparison"],
@@ -457,12 +457,12 @@ const momentumDefinition: QuestionFamily = {
 				prompt: `A ${fmt(mass)} kg cart moves east at ${fmt(velocity)} m/s. Take east as positive. What is the cart's linear momentum?`,
 				format: "numeric",
 				answer: numeric(momentum, "kg*m/s"),
-				hints: ["Linear momentum is mass times velocity.", "Momentum is a vector, so the direction matters.", "The unit kg·m/s is equivalent to N·s."],
+				hints: ["Linear momentum is mass times velocity.", "Momentum is a vector, so the direction matters.", "The unit kg m/s is equivalent to N s."],
 				steps: [
 					{ id: "definition", title: "Write the definition of momentum", explanation: "Linear momentum is the product of mass and velocity and points along the velocity.", latex: "\\vec p=m\\vec v" },
 					{ id: "substitute", title: "Substitute the mass and velocity", explanation: `p = (${fmt(mass)} kg)(${fmt(velocity)} m/s east).` },
-					{ id: "compute", title: "Compute the momentum", explanation: `p = ${fmt(momentum)} kg·m/s east.` },
-					{ id: "check", title: "Check the units", explanation: "kg·m/s is the standard momentum unit and equals N·s." }
+					{ id: "compute", title: "Compute the momentum", explanation: `p = ${fmt(momentum)} kg m/s east.` },
+					{ id: "check", title: "Check the units", explanation: "kg m/s is the standard momentum unit and equals N s." }
 				],
 				finalAnswer: `${fmt(momentum)} kg*m/s east`,
 				misconceptions: [
@@ -494,17 +494,17 @@ const momentumDefinition: QuestionFamily = {
 				answer: numeric(total, "kg*m/s"),
 				hints: ["Total momentum is the vector sum of the individual momenta.", "Assign east as positive and west as negative.", "Add the signed momenta; do not add the masses first."],
 				steps: [
-					{ id: "individual", title: "Compute each momentum", explanation: `p1 = (${fmt(mass1)})(${fmt(velocity1)}) = ${fmt(mass1 * velocity1)} kg·m/s and p2 = (${fmt(mass2)})(${fmt(velocity2)}) = ${fmt(mass2 * velocity2)} kg·m/s.`, principle: "Vector addition" },
-					{ id: "sum", title: "Add the signed momenta", explanation: `p_total = p1 + p2 = ${fmt(mass1 * velocity1)} + (${fmt(mass2 * velocity2)}) = ${fmt(total)} kg·m/s.`, latex: "\\vec p_{\\mathrm{total}}=\\sum m_i\\vec v_i" },
+					{ id: "individual", title: "Compute each momentum", explanation: `p1 = (${fmt(mass1)})(${fmt(velocity1)}) = ${fmt(mass1 * velocity1)} kg m/s and p2 = (${fmt(mass2)})(${fmt(velocity2)}) = ${fmt(mass2 * velocity2)} kg m/s.`, principle: "Vector addition" },
+					{ id: "sum", title: "Add the signed momenta", explanation: `p_total = p1 + p2 = ${fmt(mass1 * velocity1)} + (${fmt(mass2 * velocity2)}) = ${fmt(total)} kg m/s.`, latex: "\\vec p_{\\mathrm{total}}=\\sum m_i\\vec v_i" },
 					{ id: "interpret", title: "Interpret the sign", explanation: total > 0 ? "The total momentum points in the positive x direction." : "The total momentum points in the negative x direction because cart 2's momentum is larger in magnitude." },
-					{ id: "check", title: "Check the arithmetic", explanation: `The momentum magnitudes are ${fmt(Math.abs(mass1 * velocity1))} and ${fmt(Math.abs(mass2 * velocity2))} kg·m/s; their signed combination gives ${fmt(total)} kg·m/s.` }
+					{ id: "check", title: "Check the arithmetic", explanation: `The momentum magnitudes are ${fmt(Math.abs(mass1 * velocity1))} and ${fmt(Math.abs(mass2 * velocity2))} kg m/s; their signed combination gives ${fmt(total)} kg m/s.` }
 				],
 				finalAnswer: `${fmt(total)} kg*m/s`,
 				misconceptions: [
 					{ statement: "The total momentum is the sum of the speeds times the total mass.", correction: "Each cart's momentum must be computed with its own velocity before adding as a vector." },
 					{ statement: "Opposite momenta always give zero total momentum.", correction: "They cancel only when their magnitudes are equal; otherwise the larger momentum determines the direction." }
 				],
-				verification: `The center-of-mass velocity times the total mass gives (${fmt(total / (mass1 + mass2))})(${fmt(mass1 + mass2)}) = ${fmt(total)} kg·m/s, matching the signed sum.`,
+				verification: `The center-of-mass velocity times the total mass gives (${fmt(total / (mass1 + mass2))})(${fmt(mass1 + mass2)}) = ${fmt(total)} kg m/s, matching the signed sum.`,
 				difficulty,
 				parameters: { mass1, velocity1, mass2, velocity2, total },
 				validation: ["momentum-definition", "signed-vector-sum"],
@@ -517,7 +517,7 @@ const momentumDefinition: QuestionFamily = {
 		return buildQuestion(context, momentumDefinition, {
 			suffix: "speed",
 			title: "Speed from momentum",
-			prompt: `A ${fmt(mass)} kg object has a momentum magnitude of ${fmt(momentum)} kg·m/s. What is its speed?`,
+			prompt: `A ${fmt(mass)} kg object has a momentum magnitude of ${fmt(momentum)} kg m/s. What is its speed?`,
 			format: "numeric",
 			answer: numeric(speed, "m/s"),
 			hints: ["Momentum magnitude is p = mv.", "Divide the momentum magnitude by the mass.", "Speed is nonnegative."],
@@ -525,14 +525,14 @@ const momentumDefinition: QuestionFamily = {
 				{ id: "definition", title: "Start from p = mv", explanation: "The magnitude of momentum is the product of mass and speed.", latex: "p=mv" },
 				{ id: "rearrange", title: "Solve for speed", explanation: "Divide the momentum magnitude by the mass.", latex: "v=\\frac{p}{m}" },
 				{ id: "compute", title: "Substitute the values", explanation: `v = ${fmt(momentum)} / ${fmt(mass)} = ${fmt(speed)} m/s.` },
-				{ id: "check", title: "Recompute the momentum", explanation: `(${fmt(mass)})(${fmt(speed)}) = ${fmt(momentum)} kg·m/s, matching the given value.` }
+				{ id: "check", title: "Recompute the momentum", explanation: `(${fmt(mass)})(${fmt(speed)}) = ${fmt(momentum)} kg m/s, matching the given value.` }
 			],
 			finalAnswer: `${fmt(speed)} m/s`,
 			misconceptions: [
 				{ statement: "Speed is momentum times mass.", correction: "Momentum is mass times speed, so speed is momentum divided by mass." },
 				{ statement: "Momentum and speed are interchangeable for different masses.", correction: "At a fixed momentum, a larger mass moves more slowly." }
 			],
-			verification: `The product of the recovered speed and the mass is (${fmt(mass)})(${fmt(speed)}) = ${fmt(momentum)} kg·m/s.`,
+			verification: `The product of the recovered speed and the mass is (${fmt(mass)})(${fmt(speed)}) = ${fmt(momentum)} kg m/s.`,
 			difficulty,
 			parameters: { mass, speed, momentum },
 			validation: ["momentum-definition", "positive-speed"],
@@ -668,12 +668,12 @@ const rotationalInertiaFamily: QuestionFamily = {
 				steps: [
 					{ id: "point", title: "Write the point-mass contribution", explanation: "A point mass at perpendicular distance r from the axis contributes mr².", latex: "I=mr^2" },
 					{ id: "sum", title: "Add both masses", explanation: `I = m r² + m r² = 2m r².`, principle: "Additive rotational inertia" },
-					{ id: "compute", title: "Substitute and evaluate", explanation: `I = 2(${fmt(mass)})(${fmt(radius)})² = ${fmt(inertia)} kg·m².` },
+					{ id: "compute", title: "Substitute and evaluate", explanation: `I = 2(${fmt(mass)})(${fmt(radius)})² = ${fmt(inertia)} kg m².` },
 					{ id: "check", title: "Check the axis dependence", explanation: "Moving the axis closer to one mass would change the contributions because each distance would change." }
 				],
 				finalAnswer: `${fmt(inertia)} kg*m^2`,
 				misconceptions: [
-					{ statement: "Rotational inertia is just the total mass.", correction: "Rotational inertia depends on how far the mass is from the axis; it has units of kg·m²." },
+					{ statement: "Rotational inertia is just the total mass.", correction: "Rotational inertia depends on how far the mass is from the axis; it has units of kg m²." },
 					{ statement: "The light rod contributes significantly because it is long.", correction: "An ideal light rod has negligible mass, so its contribution is neglected." }
 				],
 				verification: `Dividing the result by the total mass ${fmt(2 * mass)} kg gives an effective radius squared of ${fmt(inertia / (2 * mass))} m², equal to r² = ${fmt(radius * radius)} m².`,
@@ -697,15 +697,15 @@ const rotationalInertiaFamily: QuestionFamily = {
 				steps: [
 					{ id: "formula", title: "Select the disk formula", explanation: "A uniform solid disk about its central axis has rotational inertia one half of MR².", latex: "I=\\tfrac{1}{2}MR^2" },
 					{ id: "substitute", title: "Substitute the mass and radius", explanation: `I = ½(${fmt(mass)})(${fmt(radius)})².` },
-					{ id: "compute", title: "Evaluate the rotational inertia", explanation: `I = ${fmt(result.momentOfInertia)} kg·m².` },
-					{ id: "check", title: "Compare with a hoop", explanation: `A hoop of the same mass and radius would have ${fmt(mass * radius * radius)} kg·m², twice as much, because its mass is concentrated at the rim.` }
+					{ id: "compute", title: "Evaluate the rotational inertia", explanation: `I = ${fmt(result.momentOfInertia)} kg m².` },
+					{ id: "check", title: "Compare with a hoop", explanation: `A hoop of the same mass and radius would have ${fmt(mass * radius * radius)} kg m², twice as much, because its mass is concentrated at the rim.` }
 				],
 				finalAnswer: `${fmt(result.momentOfInertia)} kg*m^2`,
 				misconceptions: [
 					{ statement: "A solid disk has I = MR².", correction: "The disk formula is ½MR²; the mass closer to the axis reduces the rotational inertia relative to a hoop." },
 					{ statement: "Rotational inertia is independent of the axis.", correction: "The same object has different rotational inertias about different axes." }
 				],
-				verification: `The result is half of MR² = ${fmt(mass * radius * radius)} kg·m², as required by the disk formula.`,
+				verification: `The result is half of MR² = ${fmt(mass * radius * radius)} kg m², as required by the disk formula.`,
 				difficulty,
 				parameters: { mass, radius, inertia: result.momentOfInertia },
 				validation: ["standard-shape-formula", "disk-inertia"],
@@ -725,15 +725,15 @@ const rotationalInertiaFamily: QuestionFamily = {
 			steps: [
 				{ id: "formula", title: "Select the rod formula", explanation: "A uniform rod about its center has rotational inertia one twelfth of ML².", latex: "I=\\tfrac{1}{12}ML^2" },
 				{ id: "substitute", title: "Substitute the mass and length", explanation: `I = (1/12)(${fmt(mass)})(${fmt(length)})².` },
-				{ id: "compute", title: "Evaluate the rotational inertia", explanation: `I = ${fmt(result.momentOfInertia)} kg·m².` },
-				{ id: "check", title: "Compare with an end axis", explanation: `About one end the same rod would have ${fmt((1 / 3) * mass * length * length)} kg·m², four times larger.` }
+				{ id: "compute", title: "Evaluate the rotational inertia", explanation: `I = ${fmt(result.momentOfInertia)} kg m².` },
+				{ id: "check", title: "Compare with an end axis", explanation: `About one end the same rod would have ${fmt((1 / 3) * mass * length * length)} kg m², four times larger.` }
 			],
 			finalAnswer: `${fmt(result.momentOfInertia)} kg*m^2`,
 			misconceptions: [
 				{ statement: "A rod about its center has I = (1/3)ML².", correction: "The center formula is (1/12)ML²; the (1/3)ML² result applies about one end." },
 				{ statement: "The rod's thickness must be included.", correction: "For a thin uniform rod the standard formula depends on mass and length, not thickness." }
 			],
-			verification: `The value is one twelfth of ML² = ${fmt(mass * length * length)} kg·m², namely ${fmt(result.momentOfInertia)} kg·m².`,
+			verification: `The value is one twelfth of ML² = ${fmt(mass * length * length)} kg m², namely ${fmt(result.momentOfInertia)} kg m².`,
 			difficulty,
 			parameters: { mass, length, inertia: result.momentOfInertia },
 			validation: ["standard-shape-formula", "rod-inertia"],
@@ -774,17 +774,17 @@ const rotationalSecondLawFamily: QuestionFamily = {
 				answer: numeric(alphaSolution.angularAcceleration, "rad/s^2"),
 				hints: ["Compute the torque first, then divide by the rotational inertia.", "The tangential force at the rim gives τ = RF.", "The disk's rotational inertia is ½MR²."],
 				steps: [
-					{ id: "torque", title: "Compute the net torque", explanation: `The force is tangent to the rim, so the lever arm is the radius: τ = RF = (${fmt(radius)})(${fmt(force)}) = ${fmt(netTorque)} N·m.`, latex: "\\tau=RF" },
-					{ id: "inertia", title: "Compute the disk's rotational inertia", explanation: `I = ½MR² = ½(${fmt(mass)})(${fmt(radius)})² = ${fmt(inertia)} kg·m².`, latex: "I=\\tfrac{1}{2}MR^2" },
+					{ id: "torque", title: "Compute the net torque", explanation: `The force is tangent to the rim, so the lever arm is the radius: τ = RF = (${fmt(radius)})(${fmt(force)}) = ${fmt(netTorque)} N m.`, latex: "\\tau=RF" },
+					{ id: "inertia", title: "Compute the disk's rotational inertia", explanation: `I = ½MR² = ½(${fmt(mass)})(${fmt(radius)})² = ${fmt(inertia)} kg m².`, latex: "I=\\tfrac{1}{2}MR^2" },
 					{ id: "alpha", title: "Apply the rotational second law", explanation: `α = τ/I = ${fmt(netTorque)} / ${fmt(inertia)} = ${fmt(alphaSolution.angularAcceleration)} rad/s².`, latex: "\\alpha=\\frac{\\tau_{\\mathrm{net}}}{I}" },
-					{ id: "check", title: "Check the torque-inertia balance", explanation: `Multiplying α by I recovers ${fmt(alphaSolution.angularAcceleration * inertia)} N·m, the applied torque.` }
+					{ id: "check", title: "Check the torque-inertia balance", explanation: `Multiplying α by I recovers ${fmt(alphaSolution.angularAcceleration * inertia)} N m, the applied torque.` }
 				],
 				finalAnswer: `${fmt(alphaSolution.angularAcceleration)} rad/s^2`,
 				misconceptions: [
 					{ statement: "Angular acceleration equals force divided by mass.", correction: "For rotation, torque replaces force and rotational inertia replaces mass." },
 					{ statement: "The radius cancels, so α is independent of the disk size.", correction: "The torque grows with R while the inertia grows with R², so α is inversely proportional to R." }
 				],
-				verification: `The torque recomputed from Iα is (${fmt(inertia)})(${fmt(alphaSolution.angularAcceleration)}) = ${fmt(netTorque)} N·m, matching RF.`,
+				verification: `The torque recomputed from Iα is (${fmt(inertia)})(${fmt(alphaSolution.angularAcceleration)}) = ${fmt(netTorque)} N m, matching RF.`,
 				difficulty,
 				parameters: { mass, radius, force, inertia, netTorque, angularAcceleration: alphaSolution.angularAcceleration },
 				validation: ["rotational-second-law", "tangential-torque"],
@@ -802,17 +802,17 @@ const rotationalSecondLawFamily: QuestionFamily = {
 				answer: numeric(requiredForce, "N"),
 				hints: ["A thin hoop has rotational inertia MR².", "The required torque is Iα.", "The tangential force at the rim is τ/R."],
 				steps: [
-					{ id: "inertia", title: "Compute the hoop's rotational inertia", explanation: `For a thin hoop, I = MR² = (${fmt(mass)})(${fmt(radius)})² = ${fmt(hoopInertia)} kg·m².`, latex: "I=MR^2" },
-					{ id: "torque", title: "Compute the required torque", explanation: `τ = Iα = (${fmt(hoopInertia)})(${fmt(alphaSolution.angularAcceleration)}) = ${fmt(hoopInertia * alphaSolution.angularAcceleration)} N·m.`, latex: "\\tau=I\\alpha" },
+					{ id: "inertia", title: "Compute the hoop's rotational inertia", explanation: `For a thin hoop, I = MR² = (${fmt(mass)})(${fmt(radius)})² = ${fmt(hoopInertia)} kg m².`, latex: "I=MR^2" },
+					{ id: "torque", title: "Compute the required torque", explanation: `τ = Iα = (${fmt(hoopInertia)})(${fmt(alphaSolution.angularAcceleration)}) = ${fmt(hoopInertia * alphaSolution.angularAcceleration)} N m.`, latex: "\\tau=I\\alpha" },
 					{ id: "force", title: "Convert torque to tangential force", explanation: `F = τ/R = ${fmt(hoopInertia * alphaSolution.angularAcceleration)} / ${fmt(radius)} = ${fmt(requiredForce)} N.`, latex: "F=\\frac{\\tau}{R}" },
-					{ id: "check", title: "Check with the torque formula", explanation: `The force at the rim produces RF = (${fmt(radius)})(${fmt(requiredForce)}) = ${fmt(radius * requiredForce)} N·m, equal to Iα.` }
+					{ id: "check", title: "Check with the torque formula", explanation: `The force at the rim produces RF = (${fmt(radius)})(${fmt(requiredForce)}) = ${fmt(radius * requiredForce)} N m, equal to Iα.` }
 				],
 				finalAnswer: `${fmt(requiredForce)} N`,
 				misconceptions: [
 					{ statement: "A hoop and a disk of equal mass and radius need the same torque.", correction: "The hoop has I = MR² while the disk has I = ½MR², so the hoop needs twice the torque for the same α." },
 					{ statement: "The required force is independent of the radius.", correction: "The torque needed is fixed by I and α, so a larger radius requires a smaller tangential force." }
 				],
-				verification: `The applied force produces torque ${fmt(radius * requiredForce)} N·m; dividing by the hoop inertia ${fmt(hoopInertia)} kg·m² gives ${fmt((radius * requiredForce) / hoopInertia)} rad/s², the requested angular acceleration.`,
+				verification: `The applied force produces torque ${fmt(radius * requiredForce)} N m; dividing by the hoop inertia ${fmt(hoopInertia)} kg m² gives ${fmt((radius * requiredForce) / hoopInertia)} rad/s², the requested angular acceleration.`,
 				difficulty,
 				parameters: { mass, radius, inertia: hoopInertia, angularAcceleration: alphaSolution.angularAcceleration, requiredForce },
 				validation: ["rotational-second-law", "hoop-inertia"],
@@ -822,15 +822,15 @@ const rotationalSecondLawFamily: QuestionFamily = {
 		return buildQuestion(context, rotationalSecondLawFamily, {
 			suffix: "net-torque",
 			title: "Net torque from angular acceleration",
-			prompt: `A rotating rigid body has a rotational inertia of ${fmt(inertia)} kg·m² about its fixed axis. It accelerates angularly at ${fmt(alphaSolution.angularAcceleration)} rad/s². What net torque acts on it?`,
+			prompt: `A rotating rigid body has a rotational inertia of ${fmt(inertia)} kg m² about its fixed axis. It accelerates angularly at ${fmt(alphaSolution.angularAcceleration)} rad/s². What net torque acts on it?`,
 			format: "numeric",
 			answer: numeric(netTorque, "N*m"),
 			hints: ["Use the rotational form of Newton's second law.", "Net torque equals rotational inertia times angular acceleration.", "The torque direction matches the angular acceleration direction."],
 			steps: [
 				{ id: "law", title: "Write the rotational second law", explanation: "The net torque about the axis equals the rotational inertia about that axis times the angular acceleration.", latex: "\\tau_{\\mathrm{net}}=I\\alpha" },
-				{ id: "substitute", title: "Substitute the inertia and angular acceleration", explanation: `τ_net = (${fmt(inertia)} kg·m²)(${fmt(alphaSolution.angularAcceleration)} rad/s²).` },
-				{ id: "compute", title: "Evaluate the torque", explanation: `τ_net = ${fmt(netTorque)} N·m.` },
-				{ id: "check", title: "Check the units", explanation: "kg·m² multiplied by rad/s² gives kg·m²/s², equivalent to N·m." }
+				{ id: "substitute", title: "Substitute the inertia and angular acceleration", explanation: `τ_net = (${fmt(inertia)} kg m²)(${fmt(alphaSolution.angularAcceleration)} rad/s²).` },
+				{ id: "compute", title: "Evaluate the torque", explanation: `τ_net = ${fmt(netTorque)} N m.` },
+				{ id: "check", title: "Check the units", explanation: "kg m² multiplied by rad/s² gives kg m²/s², equivalent to N m." }
 			],
 			finalAnswer: `${fmt(netTorque)} N*m`,
 			misconceptions: [
@@ -869,22 +869,22 @@ const torqueWorkFamily: QuestionFamily = {
 			return buildQuestion(context, torqueWorkFamily, {
 				suffix: "work",
 				title: "Work done by a constant torque",
-				prompt: `A constant torque of ${fmt(netTorque)} N·m acts on a wheel through an angular displacement of ${fmt(angularDisplacement)} rad. What work does the torque do?`,
+				prompt: `A constant torque of ${fmt(netTorque)} N m acts on a wheel through an angular displacement of ${fmt(angularDisplacement)} rad. What work does the torque do?`,
 				format: "numeric",
 				answer: numeric(work, "J"),
 				hints: ["Rotational work is torque times angular displacement.", "The angular displacement must be in radians.", "A torque in the direction of rotation does positive work."],
 				steps: [
 					{ id: "formula", title: "Write the rotational work relation", explanation: "For a constant torque, work equals torque multiplied by angular displacement in radians.", latex: "W=\\tau\\Delta\\theta" },
-					{ id: "substitute", title: "Substitute the values", explanation: `W = (${fmt(netTorque)} N·m)(${fmt(angularDisplacement)} rad).` },
+					{ id: "substitute", title: "Substitute the values", explanation: `W = (${fmt(netTorque)} N m)(${fmt(angularDisplacement)} rad).` },
 					{ id: "compute", title: "Evaluate the work", explanation: `W = ${fmt(work)} J.` },
-					{ id: "check", title: "Check the units", explanation: "N·m times rad reduces to N·m, which is a joule." }
+					{ id: "check", title: "Check the units", explanation: "N m times rad reduces to N m, which is a joule." }
 				],
 				finalAnswer: `${fmt(work)} J`,
 				misconceptions: [
 					{ statement: "Work is torque times angular velocity.", correction: "Torque times angular velocity is power; work uses angular displacement." },
 					{ statement: "Angular displacement in degrees can be substituted directly.", correction: "The relation W = τΔθ requires Δθ in radians." }
 				],
-				verification: `Dividing the work by the angular displacement gives ${fmt(work / angularDisplacement)} N·m, matching the applied torque.`,
+				verification: `Dividing the work by the angular displacement gives ${fmt(work / angularDisplacement)} N m, matching the applied torque.`,
 				difficulty,
 				parameters: { netTorque, angularDisplacement, work },
 				validation: ["rotational-work", "radian-measure"],
@@ -896,13 +896,13 @@ const torqueWorkFamily: QuestionFamily = {
 			return buildQuestion(context, torqueWorkFamily, {
 				suffix: "power",
 				title: "Rotational power from torque and angular velocity",
-				prompt: `A motor supplies a constant torque of ${fmt(netTorque)} N·m to a shaft rotating at ${fmt(angularVelocity)} rad/s. What power does the motor deliver?`,
+				prompt: `A motor supplies a constant torque of ${fmt(netTorque)} N m to a shaft rotating at ${fmt(angularVelocity)} rad/s. What power does the motor deliver?`,
 				format: "numeric",
 				answer: numeric(power, "W"),
-				hints: ["Rotational power is torque times angular velocity.", "Use consistent SI units: N·m and rad/s.", "The result is in watts, or joules per second."],
+				hints: ["Rotational power is torque times angular velocity.", "Use consistent SI units: N m and rad/s.", "The result is in watts, or joules per second."],
 				steps: [
 					{ id: "formula", title: "Write the rotational power relation", explanation: "Instantaneous rotational power is the product of torque and angular velocity.", latex: "P=\\tau\\omega" },
-					{ id: "substitute", title: "Substitute the torque and angular velocity", explanation: `P = (${fmt(netTorque)} N·m)(${fmt(angularVelocity)} rad/s).` },
+					{ id: "substitute", title: "Substitute the torque and angular velocity", explanation: `P = (${fmt(netTorque)} N m)(${fmt(angularVelocity)} rad/s).` },
 					{ id: "compute", title: "Evaluate the power", explanation: `P = ${fmt(power)} W.` },
 					{ id: "check", title: "Check with work over time", explanation: `In one second the shaft turns ${fmt(angularVelocity)} rad, so the work done is ${fmt(power)} J, consistent with ${fmt(power)} W.` }
 				],
@@ -924,7 +924,7 @@ const torqueWorkFamily: QuestionFamily = {
 		return buildQuestion(context, torqueWorkFamily, {
 			suffix: "work-energy",
 			title: "Angular speed from rotational work",
-			prompt: `A wheel with rotational inertia ${fmt(inertia)} kg·m² starts from rest. A constant torque of ${fmt(netTorque)} N·m acts through ${fmt(angularDisplacement)} rad. What is the wheel's final angular speed?`,
+			prompt: `A wheel with rotational inertia ${fmt(inertia)} kg m² starts from rest. A constant torque of ${fmt(netTorque)} N m acts through ${fmt(angularDisplacement)} rad. What is the wheel's final angular speed?`,
 			format: "numeric",
 			answer: numeric(finalAngularVelocity, "rad/s"),
 			hints: ["The net work done by torque equals the change in rotational kinetic energy.", "The wheel starts from rest, so the change equals the final kinetic energy.", "Use W = ½Iω² and solve for ω."],
@@ -970,7 +970,7 @@ const rotationalKineticEnergyFamily: QuestionFamily = {
 			return buildQuestion(context, rotationalKineticEnergyFamily, {
 				suffix: "spinning",
 				title: "Rotational kinetic energy of a spinning body",
-				prompt: `A rigid body with rotational inertia ${fmt(inertia)} kg·m² spins about a fixed axis at ${fmt(angularVelocity)} rad/s. What is its rotational kinetic energy?`,
+				prompt: `A rigid body with rotational inertia ${fmt(inertia)} kg m² spins about a fixed axis at ${fmt(angularVelocity)} rad/s. What is its rotational kinetic energy?`,
 				format: "numeric",
 				answer: numeric(energy, "J"),
 				hints: ["Rotational kinetic energy uses the rotational inertia, not the mass.", "Use K_rot = ½Iω².", "The angular speed must be in rad/s."],
@@ -985,7 +985,7 @@ const rotationalKineticEnergyFamily: QuestionFamily = {
 					{ statement: "Rotational kinetic energy is ½mv² using the body's mass.", correction: "For rotation the inertia and angular speed replace mass and linear speed." },
 					{ statement: "Rotational kinetic energy can be negative.", correction: "It is one half a positive inertia times a squared angular speed, so it is nonnegative." }
 				],
-				verification: `Using the angular momentum L = Iω = ${fmt(inertia * angularVelocity)} kg·m²/s, the equivalent form L²/(2I) gives the same ${fmt(energy)} J.`,
+				verification: `Using the angular momentum L = Iω = ${fmt(inertia * angularVelocity)} kg m²/s, the equivalent form L²/(2I) gives the same ${fmt(energy)} J.`,
 				difficulty,
 				parameters: { inertia, angularVelocity, energy },
 				validation: ["rotational-kinetic-energy", "nonnegative-energy"],
@@ -999,7 +999,7 @@ const rotationalKineticEnergyFamily: QuestionFamily = {
 			return buildQuestion(context, rotationalKineticEnergyFamily, {
 				suffix: "angular-speed",
 				title: "Angular speed from rotational kinetic energy",
-				prompt: `A rotor with rotational inertia ${fmt(inertia)} kg·m² has ${fmt(energy)} J of rotational kinetic energy. What is its angular speed?`,
+				prompt: `A rotor with rotational inertia ${fmt(inertia)} kg m² has ${fmt(energy)} J of rotational kinetic energy. What is its angular speed?`,
 				format: "numeric",
 				answer: numeric(angularVelocity, "rad/s"),
 				hints: ["Start from K_rot = ½Iω².", "Solve for ω before substituting numbers.", "Take the positive square root for angular speed."],
