@@ -182,6 +182,7 @@ test.describe("RandPhyQuGeA static application", () => {
 
 	test("exports and restores a profile backup", async ({ page }) => {
 		await page.goto("/#/library?tab=notebook");
+		await expect(page.getByRole("button", { name: "New entry" })).toBeEnabled();
 		await page.getByRole("button", { name: "New entry" }).click();
 		const noteDialog = page.getByRole("dialog", { name: "New notebook entry" });
 		await noteDialog.getByLabel("Title").fill("Restore target");
