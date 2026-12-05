@@ -177,6 +177,15 @@ describe("AP Physics 1 blueprints", () => {
 		expect(mixed.kind).toBe("mixed");
 		expect(mixed.sections.every((section) => section.unitIds?.includes("unit.1") && section.unitIds?.includes("unit.3"))).toBe(true);
 	});
+
+	it("builds a usable topic examination for every installed unit", () => {
+		for (const unitId of ["ap1.u1", "ap1.u2", "ap1.u3", "ap1.u4", "ap1.u5", "ap1.u6", "ap1.u7", "ap1.u8"]) {
+			const blueprint = createTopicBlueprint({ unitId });
+			const exam = createExam(blueprint, `unit-${unitId}`, { now: NOW });
+			expect(exam.ok, unitId).toBe(true);
+			if (exam.ok) expect(exam.value.questions.length, unitId).toBeGreaterThan(0);
+		}
+	});
 });
 
 describe("exam scoring", () => {

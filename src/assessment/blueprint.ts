@@ -1,4 +1,5 @@
 import { stableId } from "../core/ids";
+import { listFamilies } from "../generation/api";
 import type { ExamBlueprint, ExamSectionBlueprint } from "./types";
 
 export const AP_PHYSICS_1_CURRICULUM_ID = "ap-physics-1";
@@ -64,27 +65,35 @@ export function createTopicBlueprint(options: TopicBlueprintOptions): ExamBluepr
 	const durationMinutes = options.durationMinutes ?? 20;
 	const freeResponseCount = options.freeResponseCount ?? 1;
 	const freeResponseMinutes = options.freeResponseMinutes ?? 25;
+	const formats = new Set(listFamilies({ unitIds: [options.unitId] }).flatMap((family) => family.formats));
+	const hasKnownFamilies = formats.size > 0;
+	const hasChoice = !hasKnownFamilies || formats.has("multiple-choice") || formats.has("multi-select");
+	const hasFreeResponse = !hasKnownFamilies || formats.has("free-response");
 	const sections: readonly ExamSectionBlueprint[] = [
 		{
-			id: "mcq",
-			title: "Multiple Choice",
-			kind: "multiple-choice",
+			id: hasChoice ? "mcq" : "calc",
+			title: hasChoice ? "Multiple Choice" : "Calculations",
+			kind: hasChoice ? "multiple-choice" : "calculation",
 			questionCount,
 			durationMinutes,
 			pointsPerQuestion: 1,
 			familyIds: options.familyIds,
 			unitIds: [options.unitId]
 		},
-		{
-			id: "frq",
-			title: "Free Response",
-			kind: "free-response",
-			questionCount: freeResponseCount,
-			durationMinutes: freeResponseMinutes,
-			pointsPerQuestion: 10.5,
-			familyIds: options.familyIds,
-			unitIds: [options.unitId]
-		}
+		...(hasFreeResponse
+			? [
+					{
+						id: "frq",
+						title: "Free Response",
+						kind: "free-response" as const,
+						questionCount: freeResponseCount,
+						durationMinutes: freeResponseMinutes,
+						pointsPerQuestion: 10.5,
+						familyIds: options.familyIds,
+						unitIds: [options.unitId]
+					}
+				]
+			: [])
 	];
 	return finalize({
 		id: stableId("ap-physics-1.topic", options.unitId),

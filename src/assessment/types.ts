@@ -1,7 +1,7 @@
 import type { GeneratedQuestion } from "../generation/types";
 
 export type ExamKind = "full" | "topic" | "mixed" | "custom";
-export type ExamSectionKind = "multiple-choice" | "free-response";
+export type ExamSectionKind = "multiple-choice" | "calculation" | "free-response";
 
 export interface ExamSectionBlueprint {
 	readonly id: string;

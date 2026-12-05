@@ -95,9 +95,9 @@ const scalarVectorMultiSelect: QuestionFamily = {
 					{ id: "quadrant", title: "Locate the velocity vector", explanation: "The direction is below the positive x-axis, so the vector lies in the fourth quadrant.", principle: "Vector representation" },
 					{ id: "components", title: "Compute the signed components", explanation: `vx = v cos θ = ${fmt(speed * Math.cos((angle * Math.PI) / 180))} m/s and vy = -v sin θ = ${fmt(-speed * Math.sin((angle * Math.PI) / 180))} m/s.` },
 					{ id: "speed", title: "Distinguish speed from components", explanation: `The speed is √(vx² + vy²) = ${fmt(speed)} m/s, not the sum of the component magnitudes.` },
-					{ id: "select", title: "Choose the correct statements", explanation: "The positive-x, negative-y, and sine-magnitude statements are correct; the scalar-sum statement is not." }
+					{ id: "select", title: "Choose the correct statements", explanation: "Only the positive-x and negative-y statements are correct; the scalar-sum and cosine-for-y statements are misconceptions." }
 				],
-				finalAnswer: "The x-component is positive, the y-component is negative, and the y-component magnitude is v sin θ.",
+				finalAnswer: "The x-component is positive and the y-component is negative; the y-component magnitude is v sin θ, not v cos θ.",
 				misconceptions: [
 					{ statement: "A negative component means the vector has negative magnitude.", correction: "The magnitude of a vector is nonnegative; a negative component only indicates direction along the chosen axis." },
 					{ statement: "Speed equals the sum of the component magnitudes.", correction: "For perpendicular components, speed is the Pythagorean combination." }
