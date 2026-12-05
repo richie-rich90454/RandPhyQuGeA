@@ -1,11 +1,18 @@
 [package]
-name = "physics-question-generator"
+name = "randphyqugea"
 version = "0.1.0"
-edition = "2021"
+description = "An offline physics learning environment with a textbook, question generator, simulations, and laboratories. The first curriculum is AP Physics 1."
+authors = ["RandPhyQuGeA contributors"]
 license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.77"
+homepage = "https://richie-rich90454.github.io/RandPhyQuGeA/"
+repository = "https://github.com/richie-rich90454/RandPhyQuGeA"
+keywords = ["physics", "education", "simulation", "offline", "tauri"]
+categories = ["education", "science"]
 
 [lib]
-name = "physics_question_generator_lib"
+name = "randphyqugea_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -16,11 +23,9 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-[profile.dev]
-incremental = true
-
 [profile.release]
+panic = "abort"
 codegen-units = 1
 lto = true
 opt-level = "s"
-panic = "abort"
+strip = true

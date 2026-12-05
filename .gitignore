@@ -1,59 +1,17 @@
-# Rust / Tauri
-# Cargo.lock IS committed: src-tauri is a binary application crate, and the
-# lockfile must be checked in per the Cargo convention for binaries.
-target/
-src-tauri/gen/
-
-# WASM
-*.wasm
-*.wasm.map
-src/wasm/*
-!src/wasm/.gitkeep
-
-# Dependencies
 node_modules/
-
-# Build output
 dist/
-build/
-src/solid/dist/
-
-# Test coverage
 coverage/
-
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# Caches
-.eslintcache
 .vite/
-.cache/
-.lightningcss/
-
-# Build info
-*.tsbuildinfo
-
-# Environment
-.env
-.env.local
-.env.*.local
 *.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
 .DS_Store
 Thumbs.db
-Desktop.ini
+playwright-report/
+test-results/
+src-tauri/target/
+src-tauri/gen/
+RandPhyQuGeA_Master_Specification.md
+src-tauri/icons/android/
+src-tauri/icons/ios/
 
-# Spec files (local)
-specifications/
-.trae/
+# Authoritative specification is kept locally and intentionally not tracked
+/RandPhyQuGeA_Master_Specification.md

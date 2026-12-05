@@ -1,0 +1,13 @@
+import type { QuestionFamily } from "../types";
+import { dynamicsFamilies } from "./dynamics";
+import { energyFamilies } from "./energy";
+import { fluidFamilies } from "./fluids";
+import { coverageFamilies } from "./coverage";
+import { freeResponseFamilies } from "./free-response";
+import { kinematicsFamilies } from "./kinematics";
+import { momentumFamilies } from "./momentum";
+import { multiSelectFamilies } from "./multi-select";
+import { oscillationFamilies } from "./oscillations";
+import { rotationFamilies } from "./rotation";
+export const ALL_FAMILIES: readonly QuestionFamily[] = [...kinematicsFamilies, ...dynamicsFamilies, ...energyFamilies, ...momentumFamilies, ...rotationFamilies, ...oscillationFamilies, ...fluidFamilies, ...coverageFamilies, ...multiSelectFamilies, ...freeResponseFamilies];
+export { coverageFamilies, dynamicsFamilies, energyFamilies, fluidFamilies, freeResponseFamilies, kinematicsFamilies, momentumFamilies, multiSelectFamilies, oscillationFamilies, rotationFamilies };

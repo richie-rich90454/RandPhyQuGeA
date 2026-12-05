@@ -1,3 +1,22 @@
+# Agent Instructions
+
+## Documentation location
+
+All project documentation lives under `docs/`. Do not create new documentation files in the repository root. The only root entry points are `README.md`, `CONTINUE_HERE.md`, `AGENTS.md`, and the local (untracked) master specification.
+
+Start with:
+
+- `CONTINUE_HERE.md` for the exact continuation point.
+- `docs/IMPLEMENTATION_STATUS.md` for subsystem status and release blockers.
+- `docs/REMAINING_WORK.md` for unfinished requirements.
+- `docs/LEGAL.md` for trademark, non-endorsement, educational, and liability disclaimers.
+- `docs/ARCHITECTURE.md` and `docs/TESTING.md` for engineering and verification context.
+- `docs/SECURITY.md`, `docs/PERFORMANCE.md`, and `docs/KNOWN_LIMITATIONS.md` before making release claims.
+
+Do not claim human scientific review, release readiness, platform support, or legal approval that has not been recorded. Keep `CONTINUE_HERE.md` current.
+
+## Formatting rules for provided code files
+
 The formatting rules applied to the provided code files are as follows:
 
 ### 1. **No Blank Lines**

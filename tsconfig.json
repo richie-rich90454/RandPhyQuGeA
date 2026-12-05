@@ -1,22 +1,29 @@
 {
-    "compilerOptions": {
-        "target": "ES6",
-        "useDefineForClassFields": true,
-        "lib": ["ESNext", "DOM", "DOM.Iterable"],
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "jsx": "react-jsx",
-        "allowImportingTsExtensions": false,
-        "resolveJsonModule": true,
-        "isolatedModules": true,
-        "noEmit": true,
-        "skipLibCheck": true,
-        "strict": true,
-        "noImplicitAny": true,
-        "strictNullChecks": true,
-        "noUncheckedIndexedAccess": true
-    },
-    "include": ["src"],
-    "exclude": ["src/solid/**"],
-    "references": [{"path": "./tsconfig.node.json"}]
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+		"jsx": "preserve",
+		"jsxImportSource": "@solidjs/web",
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": false,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUnusedLocals": false,
+		"noUnusedParameters": false,
+		"isolatedModules": true,
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"resolveJsonModule": true,
+		"allowImportingTsExtensions": false,
+		"noEmit": true,
+		"types": ["vite/client"],
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
+	"include": ["src", "tests", "vite.config.ts", "vitest.config.ts"],
+	"exclude": ["node_modules", "dist", "coverage", "tests/**/_*.test.ts"]
 }

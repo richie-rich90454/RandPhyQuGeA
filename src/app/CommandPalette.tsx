@@ -1,104 +1,135 @@
-import {useEffect, useMemo, useRef, useState} from "react";
-import {useNavigate} from "react-router-dom";
-import {MagnifyingGlass} from "@phosphor-icons/react";
-import {Modal, Input} from "../components/ui";
-import {useUiStore} from "../stores/uiStore";
-import {filterCommands, navigationTargets, type Command} from "./commands";
-/**
- * Ctrl/Cmd+K command palette. Lists navigation targets (profile-gated) and
- * modal actions; filters as the user types and runs the highlighted command
- * on Enter.
- */
-export function CommandPalette() {
-	const [open, setOpen] = useState(false);
-	const [query, setQuery] = useState("");
-	const [highlight, setHighlight] = useState(0);
-	const navigate = useNavigate();
-	const inputRef = useRef<HTMLInputElement | null>(null);
-	const openModal = useUiStore(state => state.openModal);
-	useEffect(() => {
-		if (open) {
-			inputRef.current?.focus();
-		}
-	}, [open]);
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if ((event.ctrlKey || event.metaKey) && (event.key === "k" || event.key === "K")) {
-				event.preventDefault();
-				setOpen(previous => !previous);
-				setQuery("");
-				setHighlight(0);
-			}
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, []);
-	const commands = useMemo<Command[]>(() => {
-		const items: Command[] = navigationTargets().map(target => ({
-			id: `nav:${target.path}`,
-			label: target.label,
-			run: () => navigate(target.path),
-		}));
-		items.push({id: "modal:settings", label: "Open Settings", run: () => openModal("settings")});
-		items.push({id: "modal:shortcuts", label: "Show Keyboard Shortcuts", run: () => openModal("shortcuts")});
-		return items;
-	}, [navigate, openModal]);
-	const filtered = filterCommands(commands, query);
-	const close = () => {
-		setOpen(false);
-		setQuery("");
-		setHighlight(0);
+import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal, For, Show } from "solid-js";
+import { navigate } from "./router";
+import { SearchIcon } from "../ui/icons";
+import { searchContent } from "./search";
+
+export interface Command {
+	readonly id: string;
+	readonly label: string;
+	readonly hint?: string;
+	readonly path?: string;
+	readonly action?: () => void;
+	readonly group: string;
+}
+
+export interface CommandPaletteProps {
+	readonly open: boolean;
+	readonly onClose: () => void;
+	readonly commands: readonly Command[];
+}
+
+export function CommandPalette(props: CommandPaletteProps): JSX.Element {
+	const [query, setQuery] = createSignal("");
+	const [activeIndex, setActiveIndex] = createSignal(0);
+	let input: HTMLInputElement | undefined;
+
+	const filtered = () => {
+		const term = query().trim().toLowerCase();
+		const base = props.commands.filter((command) => !term || `${command.label} ${command.hint ?? ""} ${command.group}`.toLowerCase().includes(term));
+		const content: Command[] =
+			term.length > 1
+				? searchContent(term)
+						.slice(0, 10)
+						.map((result) => ({
+							id: `content.${result.id}`,
+							label: result.title,
+							hint: result.kind,
+							path: result.href,
+							group: "Content"
+						}))
+				: [];
+		return [...base, ...content].slice(0, 30);
 	};
-	const runCommand = (command: Command | undefined) => {
+
+	const run = (command: Command | undefined) => {
 		if (!command) return;
-		close();
-		command.run();
+		props.onClose();
+		if (command.action) command.action();
+		else if (command.path) navigate(command.path);
 	};
+
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (open) {
+				setQuery("");
+				setActiveIndex(0);
+				queueMicrotask(() => input?.focus());
+			}
+		}
+	);
+
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.key === "Escape") {
+			event.preventDefault();
+			props.onClose();
+			return;
+		}
+		if (event.key === "ArrowDown") {
+			event.preventDefault();
+			setActiveIndex((index) => Math.min(index + 1, filtered().length - 1));
+			return;
+		}
+		if (event.key === "ArrowUp") {
+			event.preventDefault();
+			setActiveIndex((index) => Math.max(index - 1, 0));
+			return;
+		}
+		if (event.key === "Enter") {
+			event.preventDefault();
+			run(filtered()[activeIndex()]);
+		}
+	};
+
 	return (
-		<Modal open={open} onClose={close} title="Command palette" ariaLabel="Command palette">
-			<div className="command-palette">
-				<div className="command-palette-input">
-					<MagnifyingGlass weight="regular" size={16} aria-hidden="true" />
-					<Input
-						ref={inputRef}
-						value={query}
-						onChange={event => {
-							setQuery(event.target.value);
-							setHighlight(0);
-						}}
-						onKeyDown={event => {
-							if (event.key === "ArrowDown") {
-								event.preventDefault();
-								setHighlight(index => Math.min(index + 1, filtered.length - 1));
-							} else if (event.key === "ArrowUp") {
-								event.preventDefault();
-								setHighlight(index => Math.max(index - 1, 0));
-							} else if (event.key === "Enter") {
-								event.preventDefault();
-								runCommand(filtered[highlight]);
-							}
-						}}
-						placeholder="Type a command…"
-						aria-label="Search commands"
-					/>
+		<Show when={props.open}>
+			<div class="command-backdrop" onClick={() => props.onClose()}>
+				<div
+					class="command-panel"
+					role="dialog"
+					aria-modal="true"
+					aria-label="Command palette"
+					onClick={(event) => event.stopPropagation()}
+					onKeyDown={onKeyDown}
+				>
+					<div style={{ display: "flex", "align-items": "center", gap: "10px", "padding-left": "14px" }}>
+						<SearchIcon size={17} />
+						<input
+							ref={input}
+							class="command-input"
+							type="search"
+							placeholder="Search pages, curriculum, and commands"
+							aria-label="Search commands"
+							value={query()}
+							onInput={(event) => {
+								setQuery(event.currentTarget.value);
+								setActiveIndex(0);
+							}}
+						/>
+					</div>
+					<div class="command-results" role="listbox" aria-label="Command results">
+						<Show when={filtered().length > 0} fallback={<div class="empty-state">No matching commands.</div>}>
+							<For each={filtered()}>
+								{(command, index) => (
+									<button
+										type="button"
+										class="command-item"
+										role="option"
+										aria-selected={index() === activeIndex() ? "true" : "false"}
+										data-active={index() === activeIndex() ? "true" : "false"}
+										onMouseEnter={() => setActiveIndex(index())}
+										onClick={() => run(command)}
+									>
+										<span>{command.label}</span>
+										<small>{command.hint ?? command.group}</small>
+									</button>
+								)}
+							</For>
+						</Show>
+					</div>
 				</div>
-				<ul className="command-palette-list" aria-label="Commands">
-					{filtered.map((command, index) => (
-						<li key={command.id}>
-							<button
-								type="button"
-								aria-pressed={index === highlight}
-								className={index === highlight ? "command-palette-item active" : "command-palette-item"}
-								onMouseEnter={() => setHighlight(index)}
-								onClick={() => runCommand(command)}
-							>
-								{command.label}
-							</button>
-						</li>
-					))}
-					{filtered.length === 0 && <li className="command-palette-empty">No matching commands</li>}
-				</ul>
 			</div>
-		</Modal>
+		</Show>
 	);
 }

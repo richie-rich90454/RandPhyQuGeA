@@ -1,164 +1,196 @@
 # RandPhyQuGeA
 
-A pure-TypeScript physics practice question generator with a SolidJS + CSS Modules liquid/glassmorphism UI. The app generates random physics questions from a specification file (`part_one.txt`), supports focused (Single) and timed (Mental) practice modes, renders math with KaTeX, tracks progress, exports worksheets, and ships as a web app built with Vite. An optional Tauri shell wraps the same web bundle for desktop builds but contains no domain logic and no offline-exclusive affordances.
+**An offline, open-source physics learning environment.** RandPhyQuGeA (Random Physics Question Generator) combines a digital textbook, a procedural question generator, mathematical grading, examination practice, interactive simulations, and synthetic laboratory investigations in one static web application. The first complete curriculum is AP Physics 1: Algebra-Based; the scientific core and content model are designed to support additional curricula. No account, backend, telemetry, or mandatory AI service is required.
 
-## Features
+[![CI](https://github.com/richie-rich90454/RandPhyQuGeA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/richie-rich90454/RandPhyQuGeA/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![PWA offline](https://img.shields.io/badge/PWA-offline--ready-5A7FA3)](docs/ARCHITECTURE.md)
+[![Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-24C8DB)](src-tauri)
+[![Preview release](https://img.shields.io/github/v/release/richie-rich90454/RandPhyQuGeA?include_prereleases&label=preview)](https://github.com/richie-rich90454/RandPhyQuGeA/releases)
 
-- **Pure-TypeScript physics core** (no WASM, no Rust domain logic, zero JSX) under `src/lib/physics/`
-- **MCQ/FRQ decoupling** — every question type can be rendered and graded as either multiple-choice or free-response at runtime via an orthogonal `ResponseMode` dimension
-- **Specification parser** for the `part_one.txt` format (Units, Topics, Skills, Templates, Variables)
-- **Expression evaluator** with arithmetic, trigonometric, logarithmic, power, rounding, and unit-conversion functions (shunting-yard + RPN)
-- **Pluggable question-type handlers** (Multiple Choice, Short Answer, True/False, Fill-in-the-Blank, Numeric Entry, Matching, Ordering, Multiple Response) registered via Strategy + Registry patterns
-- **Pluggable exporters** (HTML, PDF, Markdown, Text, JSON, CSV, LaTeX, Anki, Quizlet) registered the same way
-- **Curated physics formula library** with KaTeX rendering
-- **SolidJS UI** with liquid animated background, glassmorphism surfaces, control toolbar, math toolbar, and modals
-- **Two practice modes**: Single (focused, immediate feedback) and Mental (timed, batched, auto-advancing)
-- **Response-mode toggle** available for all question types; universal distractor generation with significant-figures awareness
-- **Smart answer checking** — `ExpressionNormalizer` recognizes equivalence (commutative reordering, fraction↔decimal, `2x`↔`2*x`) without math.js; feedback shows the correct answer in KaTeX plus a plain-text alternate
-- **Command palette** (Ctrl+K) with fuzzy search for quick actions and navigation
-- **Theme toggle** (system/light/dark/dim), font-size control, reduced-data mode
-- **Onboarding, keyboard shortcuts, settings, print worksheet, weak-topic recommendations, manage-data, and resume-session modals**
-- **Progress tracking** with per-topic accuracy, streaks, and session history
-- **Accessibility**: ARIA labels, focus management, focus-trapped modals, reduced-motion support, keyboard navigation, skip-link, landmarks
-- **Responsive** down to mobile; touch targets ≥44px where space allows
-- **DX routes**: component playground (`/playground`), live spec editor (`/spec-editor`), template-authoring wizard (`/wizard`), and coverage/perf dashboard (`/dx`)
+[**Live demo**](https://richie-rich90454.github.io/RandPhyQuGeA/) | [Documentation](docs/README.md) | [Releases](https://github.com/richie-rich90454/RandPhyQuGeA/releases) | [Report an issue](https://github.com/richie-rich90454/RandPhyQuGeA/issues)
 
-## Tech Stack
+![Projectile motion diagram with launch angle, initial velocity, maximum height, and range](docs/assets/social-preview.png)
 
-| Layer            | Technology                          | Description                                                                                                                 |
-| ---------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **UI**           | SolidJS + TypeScript                | Signals, `createStore`, `Show`/`For`/`Portal`/`Dynamic`, CSS Modules per component                                          |
-| **Styling**      | Vanilla CSS + CSS Modules           | Co-located `*.module.css`; design tokens as CSS custom properties in `globals.css` (light/dark/dim/system). No Tailwind.    |
-| **State**        | Zustand (vanilla) + Solid bridge    | `practiceStore`, `progressStore`, `settingsStore`, `specStore`, `uiStore` consumed via a `createSolidStore` accessor bridge |
-| **Math**         | KaTeX                               | Fast LaTeX rendering; single engine on main + print                                                                         |
-| **Motion**       | GSAP + CSS transitions              | `prefers-reduced-motion` guarded                                                                                            |
-| **Physics core** | Pure TypeScript (OOP)               | `src/lib/physics/` — zero JSX, zero Solid imports                                                                           |
-| **Build**        | Vite                                | Web build and dev server; `vite-plugin-solid` for the Solid app                                                             |
-| **Testing**      | Vitest + `@solidjs/testing-library` | Unit tests for the core; smoke tests for Solid components                                                                   |
-| **Linting**      | oxlint                              | `oxlint src` with a `src/solid/**` override                                                                                 |
-| **Formatting**   | oxfmt                               | `oxfmt .`                                                                                                                   |
+## What the application contains
 
-## Quick Start
+| Environment | What it provides |
+|---|---|
+| **Learn** | The complete first curriculum: 24 lessons across 8 units, with definitions, derivations, worked examples, diagrams, equations, and misconception notes |
+| **Practice** | 38 seeded question families covering every topic in the current curriculum, with hints, worked solutions, units-aware grading, and reproducible seeds |
+| **Examine** | AP Physics 1 blueprint practice: 42 multiple-choice questions in 85 minutes and 4 free-response questions in 95 minutes, equally weighted; plus mixed, unit, and custom papers |
+| **Explore** | 7 interactive simulation models with RK4 integration and 6 synthetic experiments with instrument resolution, seeded noise, regression, uncertainty, and CSV export |
+| **Library** | Local profiles, mastery evidence, recommendations, spaced review, saved questions, collections, notebooks, experiment records, and backup/restore |
+| **Create** | Versioned content-package authoring, schema validation, integrity checking, import/export, and printable worksheets |
 
-### Prerequisites
+Additional capabilities:
 
-- [Node.js](https://nodejs.org) (20+)
-- [npm](https://npmjs.com) (comes with Node)
+- The first curriculum covers 8 units, 40 topics, 80 project-authored learning objectives, 73 equations, and 39 misconceptions mapped to the AP Physics 1 course framework.
+- A typed expression engine with exact rationals, complex and interval arithmetic, arbitrary-precision evaluation, safe parsing, simplification, calculus, linear algebra, polynomial roots, and LaTeX output.
+- An installable PWA with responsive layouts, keyboard navigation, reduced-motion support, high-contrast themes, and self-hosted KaTeX.
+- A Tauri 2 desktop shell for Windows and Linux that shares the same web build.
 
-### Install and Run
+## How generated problems work
 
-```bash
-npm install
-npm run dev          # Start the Vite dev server (Solid root entry)
-npm run dev:solid    # Start the Solid preview at /src/solid/index.html
-```
+Most physics practice is a fixed question bank. RandPhyQuGeA generates each problem from a physical model, records the seed, family, and parameters, and checks the answer against the same model. A fixed seed reproduces the same problem and solution. Numeric, symbolic, multi-select, and multi-part free-response questions use units, dimensional analysis, uncertainty, algebraic equivalence, and rubric-based review. Every generated question carries provenance, assumptions, a solution graph, misconceptions, and validation findings.
 
-### Build
+## Screenshots
 
-```bash
-npm run build        # Type-check (tsc) + production build (vite build) into dist/
-npm run build:solid  # Build the Solid app into dist/
-npm run preview      # Preview the production build locally
-```
+| Learn and practice | Simulations and experiments |
+|---|---|
+| ![AP Physics 1 practice question with a numerical response, a progressive hint, and model context](docs/assets/practice.png) | ![Projectile motion simulation with a trajectory plot and parameter controls](docs/assets/simulation.png) |
 
-### Quality Checks
+| Home | Examination practice |
+|---|---|
+| ![RandPhyQuGeA home page with the course contents and study tools](docs/assets/home.png) | ![AP Physics 1 exam setup with multiple-choice and free-response sections](docs/assets/exam.png) |
+
+Screenshots are from the production build. The interface uses the first-party design system described in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+
+## Quick start
+
+### Use the hosted app
+
+Open the [live demo](https://richie-rich90454.github.io/RandPhyQuGeA/). Install it from your browser menu to run it as an offline PWA.
+
+### Run the web app locally
+
+Requirements: Node.js 22.12 or newer and pnpm 12 or newer.
 
 ```bash
-npm run typecheck        # tsc --noEmit (base tsconfig)
-npm run typecheck:solid  # tsc --noEmit -p tsconfig.solid.json (Solid tsconfig)
-npm run lint             # oxlint src
-npm run lint:fix         # oxlint src --fix
-npm run format:check     # oxfmt --check .
-npm run format:write     # oxfmt --write .
-npm test                 # vitest run
-npm run test:coverage    # vitest run --coverage
-npm run test:watch       # vitest (watch mode)
+git clone https://github.com/richie-rich90454/RandPhyQuGeA.git
+cd RandPhyQuGeA
+pnpm install
+pnpm dev
 ```
 
-CI runs typecheck, lint, format check, and tests on every push and pull request (see `.github/workflows/code-quality.yml`).
+Build the static site with `pnpm build`; the output in `dist/` can be hosted at a domain root or subdirectory. No rewrite rules are required because routes are hash-based.
+
+### Build the desktop app
+
+Rust 1.77 or newer is also required.
+
+```bash
+pnpm tauri:dev
+pnpm tauri:build
+```
+
+## Curriculum
+
+The curriculum model separates universal physical concepts from the framework that presents them. A curriculum supplies objectives, depth, mathematical requirements, representations, prerequisites, exclusions, and assessment expectations; the underlying models, mathematics, and units remain shared.
+
+The first complete curriculum is AP Physics 1: Algebra-Based, following the eight-unit structure of the College Board Course and Exam Description effective Fall 2024:
+
+1. Kinematics
+2. Force and Translational Dynamics
+3. Work, Energy, and Power
+4. Linear Momentum
+5. Torque and Rotational Dynamics
+6. Energy and Momentum of Rotating Systems
+7. Oscillations
+8. Fluids
+
+Objective wording and identifiers are project-authored and mapped to topics. They are not official College Board objective identifiers. See [docs/AP_PHYSICS_1.md](docs/AP_PHYSICS_1.md) and [docs/CURRICULUM.md](docs/CURRICULUM.md).
+
+### Planned curricula
+
+The current release includes the AP Physics 1 curriculum. The planned sequence is:
+
+1. AP Physics 2
+2. AP Physics C: Mechanics
+3. AP Physics C: Electricity and Magnetism
+4. Middle-school physics
+5. High-school honors physics
+6. University introductory physics
+7. Advanced classical mechanics
+8. Advanced electromagnetism
+9. Thermodynamics and statistical mechanics
+10. Quantum mechanics
+11. Relativity and gravitation
+12. Advanced mathematical physics
+13. Research-level physics
+
+Each curriculum must reuse the scientific core, carry a versioned curriculum package, provide complete coverage evidence, and pass the same scientific, accessibility, platform, and review gates before it is advertised. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Architecture
 
-The codebase is split into three layers:
-
-1. **Core** (`src/lib/physics/`) — pure-TypeScript OOP classes. Specification parser, expression evaluator, variable generator, question generator, MCQ assembler, universal distractor generator, answer grader, expression normalizer, exporters, formula library. Zero JSX, zero Solid imports. Extensible via `interface`-defined contracts and registries (Strategy + Registry pattern). The `PhysicsCore` facade wires the collaborators.
-2. **Services** (`src/services/`) — a singleton `PhysicsCore.default()` exposed through an async service facade (`parseSpecification`, `generateQuestion`, `generateBatch`, `exportQuestions`, `getFormulaLibrary`, `loadDefaultSpec`). The public extension point is `configureCore(options)`, which rebuilds the singleton from injected collaborators.
-3. **Solid UI** (`src/solid/`) — SolidJS components + co-located CSS Modules. Stores (Zustand-vanilla bridged to Solid accessors), primitives (`createShortcut`, `createTheme`, `createPersistedSignal`, …), `ServiceProvider` context, presentational `ui/` primitives, `practice/` toolbars and content, `modals/`, and DX pages (`/playground`, `/spec-editor`, `/wizard`, `/dx`).
-
-**Data flow:** Spec → `PhysicsCore` → `GeneratedQuestion` → Solid Component → User → `AnswerGrader` → Feedback.
-
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full system overview, data-flow diagram, and key design decisions.
-
-## Specification File
-
-Questions are defined in `.txt` specification files (see `src/assets/part_one.txt`). The format uses `[SECTION]` headers with inline key-value attributes:
-
-```
-[UNIT id:kinematics name:Kinematics]
-[TOPIC id:proj-motion name:"Projectile Motion" unit:kinematics]
-[SKILL id:calc-trajectory name:"Calculate Trajectory" topic:proj-motion]
-[TEMPLATE id:t1 skill:calc-trajectory type:MC difficulty:3 ...]
+```text
+SolidJS 2 + Vite 8 + strict TypeScript
+        |
+        +-- Typed mathematics, units, uncertainty
+        +-- Physics models and solvers
+        +-- Seeded question generation and validation
+        +-- Grading, exams, simulations, experiments
+        +-- Dexie / IndexedDB persistence
+        |
+        +-- Static PWA (Workbox)  ->  GitHub Pages
+        +-- Tauri 2 shell         ->  Windows / Linux desktop
 ```
 
-The TypeScript parser preserves the same format the original Rust crate accepted, so existing specs continue to parse unchanged. The live spec editor at `/spec-editor` lets you edit a spec and preview generated questions in real time.
+There is no application server. All computation and persistence run in the browser or the Tauri webview. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and decisions.
 
-## Project Structure
+## Verification
 
-```
-src/
-  lib/
-    physics/                  # Pure-TypeScript physics core (OOP, zero JSX)
-      PhysicsCore.ts          # Facade wiring parser, evaluator, RNG, generator, exporters
-      SpecificationParser.ts  # part_one.txt parser
-      ExpressionEvaluator.ts  # Math expression evaluator (shunting-yard + functions)
-      FormulaLibrary.ts       # Curated physics formula entries
-      contracts.ts            # Interface contracts (handlers/exporters/variables/strategies)
-      types.ts                # Domain types (ResponseMode, GeneratedQuestion, etc.)
-      generator/              # QuestionGenerator + McqAssembler + handlers + registry
-      grader/                 # AnswerGrader (per mode/type dispatch)
-      normalizer/             # ExpressionNormalizer (equivalence without math.js)
-      random/                 # RNG + SeededRandom + variable-type handlers + registry
-      exporters/              # HTML, PDF, Markdown, Text, JSON, CSV, LaTeX, Anki, Quizlet + registry
-      __tests__/              # Vitest unit tests for every collaborator
-  services/
-    physicsCore.ts            # Singleton PhysicsCore instance + configureCore() extension point
-  solid/
-    App.tsx                   # Solid root: ErrorBoundary + ToastProvider + CommandPalette + router
-    main.tsx                  # Solid entry (render into #root)
-    styles/                   # globals.css (design tokens) + glass.css + motion.css
-    components/
-      layout/                 # AppShell, AppTopBar, Footer
-      ui/                     # Presentational primitives (Button, Card, Modal, Input, …)
-      practice/               # ControlToolbarTop/Bottom, MainContent, QuestionCard, AnswerCard, MathToolbar, …
-      modals/                 # Onboarding, Settings, Print, Recommend, ManageData, Shortcuts, ResumeSession
-      CommandPalette.tsx      # Ctrl+K command palette
-    primitives/               # createShortcut, createTheme, createPersistedSignal, createSpecLoader, …
-    providers/                # ServiceProvider (PhysicsCore/stores via context)
-    stores/                   # practiceStore, progressStore, settingsStore, specStore, uiStore (Solid bridges)
-    pages/                    # Playground, SpecEditor, Wizard, DxDashboard (DX routes)
-  types/
-    models.ts                 # Shared UI-facing types (PracticeResult, ResponseMode, etc.)
-
-.vscode/                      # Recommended extensions + workspace settings (force-shared)
-.github/workflows/            # CI: code-quality, security-audit, release, version-bump
+```bash
+pnpm typecheck
+pnpm test          # unit, scientific, generation, grading, storage, and curriculum tests
+pnpm build
+pnpm test:e2e      # Playwright: static site, offline, mobile, accessibility, performance
+pnpm audit
 ```
 
-## Keyboard Shortcuts
+Current automated status: strict TypeScript pass, 217 Vitest tests pass, 133 Playwright project runs pass (18 Chromium-only accessibility entries skip by design on other browsers), zero dependency advisories, and a successful production build. A scientific audit independently recomputes every numeric and symbolic answer across all 38 question families.
 
-| Shortcut       | Action                |
-| -------------- | --------------------- |
-| `Ctrl+K`       | Open command palette  |
-| `Ctrl+G`       | Generate new question |
-| `Shift+Enter`  | Check answer          |
-| `Ctrl+1`       | Switch to Single mode |
-| `Ctrl+2`       | Switch to Mental mode |
-| `Ctrl+,`       | Open Settings         |
-| `Ctrl+Shift+T` | Toggle theme          |
+Automated checks are not a substitute for human review. Independent scientific, educational, accessibility, and legal review is still outstanding, so no subsystem is claimed release-ready. See [docs/TESTING.md](docs/TESTING.md), [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
+## FAQ
+
+### Is RandPhyQuGeA affiliated with the College Board?
+
+No. RandPhyQuGeA is an independent open-source project. It is not affiliated with, authorized by, sponsored by, or endorsed by the College Board. AP and Advanced Placement are registered trademarks of the College Board. References to AP Physics 1 identify the curriculum context only. No official AP exam questions or proprietary College Board content are reproduced.
+
+### Does it work offline?
+
+Yes. The web build precaches application assets and content with a service worker. After the first successful load, essential routes work without a network. Progress is stored locally in IndexedDB.
+
+### Are these real AP exam questions?
+
+No. Questions are generated from physical models and project-authored content. Practice scores are not predicted AP scores. The examination environment is independent practice, not the official College Board delivery platform.
+
+### Do I need an account, API key, or internet connection?
+
+No account or API key is required. All core features run locally. A network connection is only needed for the initial download, updates, or optional links to external resources.
+
+### Does it run on phones and tablets?
+
+The PWA is responsive and installable on modern Android and iOS browsers. Emulated mobile Chrome and Safari workflows pass automated tests; physical-device acceptance and manual screen-reader review are still pending.
+
+### Can I use it in a classroom?
+
+The Apache 2.0 license permits reuse and adaptation. The project provides no warranty and is not a substitute for laboratory work, instruction, or professional academic advice. Review [docs/LEGAL.md](docs/LEGAL.md) before distribution.
+
+## Documentation
+
+All project documentation lives in [`docs/`](docs/). Start with the [documentation index](docs/README.md).
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Testing](docs/TESTING.md)
+- [Curriculum architecture](docs/CURRICULUM.md)
+- [AP Physics 1 coverage](docs/AP_PHYSICS_1.md)
+- [Physics engine](docs/PHYSICS_ENGINE.md)
+- [Question generation](docs/GENERATION.md)
+- [Simulations](docs/SIMULATION.md) and [experiments](docs/EXPERIMENTS.md)
+- [Security](docs/SECURITY.md), [privacy](docs/PRIVACY.md), and [legal notices](docs/LEGAL.md)
+- [Packaging report](docs/packaging-report.md) and [known limitations](docs/KNOWN_LIMITATIONS.md)
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup, code-style rules (AGENTS.md), how to add a new physics topic or UI component, testing requirements, and the pull-request process.
+Issues and pull requests are welcome. Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) and [docs/CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md) before contributing. Scientific corrections should include a reproducible seed, the expected model behavior, and a derivation or source.
 
-## License
+## License and disclaimers
 
-Licensed under Apache 2.0 — see [LICENSE](LICENSE).
+RandPhyQuGeA is released under the [Apache License 2.0](LICENSE). Third-party software and fonts remain under their respective licenses; see [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) and `release/sbom.cdx.json`.
+
+The application is provided on an "AS IS" basis, without warranties or conditions of any kind. Nothing in the application or repository is legal, medical, financial, or professional academic advice. Generated content may contain errors. Virtual experiments do not satisfy hands-on laboratory requirements. This project is independent and is not endorsed by the College Board or any educational institution. See the full [legal notices](docs/LEGAL.md).

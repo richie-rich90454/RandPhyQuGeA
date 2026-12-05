@@ -1,34 +1,87 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>RandPhyQuGeA</title>
-        <meta name="application-name" content="RandPhyQuGeA" />
-        <meta name="theme-color" content="#28465C" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <script>
-            (function () {
-                try {
-                    var raw = localStorage.getItem("physics-quest-settings");
-                    var state = raw ? JSON.parse(raw) : {};
-                    var mode = (state && ((state.state && state.state.themeMode) || state.themeMode)) || "system";
-                    var isDark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-                    document.documentElement.classList.toggle("dark", isDark);
-                } catch (e) {
-                    document.documentElement.classList.toggle("dark", window.matchMedia("(prefers-color-scheme: dark)").matches);
-                }
-            })();
-        </script>
-    </head>
-    <body>
-        <div id="root"></div>
-        <noscript>
-            <div style="font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 1.5rem; text-align: center; color: #1e293b">
-                <h1>JavaScript Required</h1>
-                <p>RandPhyQuGeA needs JavaScript to run. Please enable JavaScript in your browser settings and reload this page.</p>
-            </div>
-        </noscript>
-        <script type="module" src="/src/solid/main.tsx"></script>
-    </body>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#1f1f21" />
+		<meta name="description" content="A free, offline physics learning environment: textbook, procedural question generator, examination practice, simulations, and laboratory. The first curriculum is AP Physics 1. No account, backend, or mandatory AI." />
+		<meta name="keywords" content="physics, physics learning, physics textbook, physics practice, physics question generator, physics simulations, physics laboratory, offline learning, open source education, AP Physics 1, PWA" />
+		<meta name="author" content="RandPhyQuGeA contributors" />
+		<meta name="robots" content="index, follow" />
+		<meta name="application-name" content="RandPhyQuGeA" />
+		<meta name="apple-mobile-web-app-title" content="RandPhyQuGeA" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<link rel="canonical" href="https://richie-rich90454.github.io/RandPhyQuGeA/" />
+		<link rel="apple-touch-icon" href="./icon-192.png" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="RandPhyQuGeA" />
+		<meta property="og:title" content="RandPhyQuGeA — Offline Physics Learning Environment" />
+		<meta property="og:description" content="A physics textbook, procedural question generator, examination practice, simulations, and laboratory. The first curriculum is AP Physics 1." />
+		<meta property="og:url" content="https://richie-rich90454.github.io/RandPhyQuGeA/" />
+		<meta property="og:image" content="https://richie-rich90454.github.io/RandPhyQuGeA/social-preview.png" />
+		<meta property="og:image:width" content="1280" />
+		<meta property="og:image:height" content="640" />
+		<meta property="og:image:alt" content="Projectile motion diagram showing launch angle, initial velocity, maximum height, and range, with the RandPhyQuGeA wordmark." />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="RandPhyQuGeA — Offline Physics Learning Environment" />
+		<meta name="twitter:description" content="A physics textbook, procedural question generator, examination practice, simulations, and laboratory. The first curriculum is AP Physics 1." />
+		<meta name="twitter:image" content="https://richie-rich90454.github.io/RandPhyQuGeA/social-preview.png" />
+		<meta name="twitter:image:alt" content="Projectile motion diagram showing launch angle, initial velocity, maximum height, and range." />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ws: wss:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		/>
+		<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+		<title>RandPhyQuGeA — Offline Physics Learning Environment</title>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						"@id": "https://richie-rich90454.github.io/RandPhyQuGeA/#website",
+						"url": "https://richie-rich90454.github.io/RandPhyQuGeA/",
+						"name": "RandPhyQuGeA",
+						"description": "An offline physics learning environment.",
+						"inLanguage": "en-US"
+					},
+					{
+						"@type": ["WebApplication", "LearningResource"],
+						"@id": "https://richie-rich90454.github.io/RandPhyQuGeA/#app",
+						"name": "RandPhyQuGeA",
+						"url": "https://richie-rich90454.github.io/RandPhyQuGeA/",
+						"description": "A free, static, offline physics textbook, procedural question generator, examination environment, simulation suite, and experimental laboratory.",
+						"applicationCategory": "EducationalApplication",
+						"operatingSystem": "Any",
+						"browserRequirements": "Requires JavaScript and a modern browser. Installable as a PWA.",
+						"isAccessibleForFree": true,
+						"educationalLevel": "High school and undergraduate",
+						"learningResourceType": ["Textbook", "Question generator", "Simulation", "Assessment"],
+						"about": [
+							{ "@type": "Thing", "name": "Physics" },
+							{ "@type": "Thing", "name": "AP Physics 1: Algebra-Based" }
+						],
+						"offers": {
+							"@type": "Offer",
+							"price": "0",
+							"priceCurrency": "USD"
+						},
+						"license": "https://www.apache.org/licenses/LICENSE-2.0",
+						"codeRepository": "https://github.com/richie-rich90454/RandPhyQuGeA"
+					}
+				]
+			}
+		</script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<noscript>
+			<p style="max-width: 42rem; margin: 3rem auto; font-family: sans-serif">
+				RandPhyQuGeA requires JavaScript because all scientific computation and local storage run in the browser. No account or network connection is required after the application is installed.
+			</p>
+		</noscript>
+		<script type="module" src="/src/index.tsx"></script>
+	</body>
 </html>
