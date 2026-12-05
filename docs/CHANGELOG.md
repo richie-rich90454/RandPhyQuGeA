@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The project follows Conve
 
 ## Unreleased
 
+### Added
+
+- Custom examinations with selectable scope, multiple-choice and free-response counts, and per-section durations.
+- Authoring publication that turns validated question, lesson, and collection drafts into library records, plus in-place draft updates.
+- Package import now installs collections as well as questions and lessons, and imported content refreshes the offline search index.
+- Saved-question annotations, editable notebook entries, collection worksheets and answer keys, storage integrity checks, and all-profile backup export.
+- Practice question flags, repeat-configuration sessions, and misconception summaries linked to topic practice.
+- Concept and misconception entries in global search, concept cross-links on lessons, and recorded-state CSV export for simulations.
+- Saved examination questions and readable answer summaries in examination review.
+
 ### Changed
 
 - Rebuilt the interface as a scientific editorial system with a pure-white light surface, independent graphite dark mode, vermilion accent, tighter radii, and theme-aware scientific plots.
