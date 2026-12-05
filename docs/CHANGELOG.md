@@ -6,7 +6,8 @@ All notable changes to this project are recorded here. The project follows Conve
 
 ### Added
 
-- Custom examinations with selectable scope, multiple-choice and free-response counts, and per-section durations.
+- Custom examinations with selectable scope, multiple-choice and free-response counts, per-section durations, and an untimed mode that disables countdown and automatic submission.
+- A home study record with attempts, due reviews, saved questions, collections, and explainable recommendations.
 - Authoring publication that turns validated question, lesson, and collection drafts into library records, plus in-place draft updates.
 - Package import now installs collections as well as questions and lessons, and imported content refreshes the offline search index.
 - Saved-question annotations, editable notebook entries, collection worksheets and answer keys, storage integrity checks, and all-profile backup export.
