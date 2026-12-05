@@ -25,6 +25,7 @@ import { restorePracticeSession } from "./practice";
 import { examSession, finishExam, remainingExamSeconds, resumeExam } from "./exam-session";
 import { installImportedLessons } from "../content";
 import { listExamAttempts, listImportedLessons } from "../storage";
+import { invalidateSearchIndex } from "./search";
 
 const navigationCommands: readonly Command[] = [
 	{ id: "nav.home", label: "Home", hint: "Overview", path: "/", group: "Navigate" },
@@ -61,7 +62,10 @@ export function App(): JSX.Element {
 		void initializeProfile().then(async () => {
 			await restorePracticeSession();
 			const installed = await listImportedLessons();
-			if (installed.ok) installImportedLessons(installed.value.map((record) => record.lesson));
+			if (installed.ok) {
+				installImportedLessons(installed.value.map((record) => record.lesson));
+				invalidateSearchIndex();
+			}
 			const profile = activeProfile();
 			if (profile) {
 				const exams = await listExamAttempts(profile.id);

@@ -1,13 +1,15 @@
-import { curriculum, equationById, equations } from "../curriculum";
+import { curriculum, equationById, equations, misconceptions, topicById } from "../curriculum";
 import { allLessonsIncludingImported } from "../content";
 import { allFamilies } from "../generation/api";
 
 export type SearchKind =
 	| "unit"
 	| "topic"
+	| "concept"
 	| "lesson"
 	| "objective"
 	| "equation"
+	| "misconception"
 	| "question-family"
 	| "saved-question"
 	| "collection"
@@ -32,6 +34,7 @@ function stripMath(text: string): string {
 export function searchIndex(): readonly SearchResult[] {
 	if (cachedIndex) return cachedIndex;
 	const results: SearchResult[] = [];
+	const seenConcepts = new Set<string>();
 
 	for (const unit of curriculum.units) {
 		results.push({
@@ -51,6 +54,19 @@ export function searchIndex(): readonly SearchResult[] {
 				href: `/learn/${unit.id}`,
 				keywords: `${topic.code} ${topic.title} ${topic.summary}`
 			});
+			for (const conceptId of topic.conceptIds) {
+				if (seenConcepts.has(conceptId)) continue;
+				seenConcepts.add(conceptId);
+				const label = conceptId.split(".").slice(-1).join(" ").replace(/-/g, " ");
+				results.push({
+					id: conceptId,
+					kind: "concept",
+					title: label,
+					snippet: topic.summary,
+					href: `/learn/${unit.id}`,
+					keywords: `${conceptId} ${label} ${topic.title}`
+				});
+			}
 		}
 	}
 	for (const objective of curriculum.objectives) {
@@ -61,6 +77,17 @@ export function searchIndex(): readonly SearchResult[] {
 			snippet: objective.essentialKnowledge.join(" "),
 			href: `/learn/${objective.topicId.split(".").slice(0, 2).join(".")}`,
 			keywords: objective.statement
+		});
+	}
+	for (const record of misconceptions) {
+		const topic = topicById.get(record.topicId);
+		results.push({
+			id: record.id,
+			kind: "misconception",
+			title: record.statement,
+			snippet: record.correction,
+			href: `/learn/${topic?.unitId ?? "ap1"}`,
+			keywords: `${record.id} ${record.statement} ${record.correction} ${topic?.title ?? record.topicId}`
 		});
 	}
 	for (const lesson of allLessonsIncludingImported()) {

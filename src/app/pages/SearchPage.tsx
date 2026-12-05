@@ -3,16 +3,18 @@ import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { PageHeader } from "../../ui/PageHeader";
 import { Badge, EmptyState } from "../../ui/Feedback";
 import { searchContent, type SearchKind, type SearchResult } from "../search";
-import { linkTo } from "../router";
+import { currentRoute, linkTo } from "../router";
 import { activeProfile } from "../profile";
 import { listCollections, listExperiments, listNotebookEntries, listSavedQuestions } from "../../storage";
 
 const kindLabels: Readonly<Record<SearchKind, string>> = {
 	unit: "Unit",
 	topic: "Topic",
+	concept: "Concept",
 	lesson: "Lesson",
 	objective: "Objective",
 	equation: "Equation",
+	misconception: "Misconception",
 	"question-family": "Question family",
 	"saved-question": "Saved question",
 	collection: "Collection",
@@ -21,9 +23,16 @@ const kindLabels: Readonly<Record<SearchKind, string>> = {
 };
 
 export function SearchPage(): JSX.Element {
-	const [query, setQuery] = createSignal("");
+	const [query, setQuery] = createSignal(currentRoute().query.q ?? "");
 	const [kind, setKind] = createSignal<SearchKind | "all">("all");
 	const [library, setLibrary] = createSignal<readonly SearchResult[]>([]);
+
+	createEffect(
+		() => currentRoute().query.q,
+		(value) => {
+			setQuery(value ?? "");
+		}
+	);
 
 	createEffect(
 		() => activeProfile()?.id,
@@ -105,7 +114,7 @@ export function SearchPage(): JSX.Element {
 			<PageHeader
 				eyebrow="Search"
 				title="Search physics content"
-				lede="Search units, topics, objectives, lessons, equations, and question families. Search runs against the installed content and does not use a network service."
+				lede="Search units, topics, concepts, objectives, lessons, equations, misconceptions, question families, and saved work. Search runs against the installed content and does not use a network service."
 			/>
 			<div class="field">
 				<label class="field-label" for="global-search">

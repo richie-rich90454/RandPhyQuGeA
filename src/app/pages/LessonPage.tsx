@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import { Breadcrumbs } from "../../ui/PageHeader";
 import { Button } from "../../ui/Button";
 import { LessonView } from "../../ui/LessonView";
@@ -64,6 +64,24 @@ export function LessonPage(props: { unitId: string; lessonId: string }): JSX.Ele
 										return <li>{objective?.statement ?? objectiveId}</li>;
 									})}
 								</ul>
+							</div>
+							<div class="workspace-panel">
+								<h2 class="card-title">Concepts</h2>
+								<div style={{ display: "flex", "flex-wrap": "wrap", gap: "6px", "font-size": "var(--text-sm)" }}>
+									<For
+										each={[
+											...new Set(
+												resolved()
+													.topicIds.flatMap((topicId) => curriculum.units.flatMap((entry) => entry.topics).find((topic) => topic.id === topicId)?.conceptIds ?? [])
+											)
+										]}
+									>
+										{(conceptId) => {
+											const label = conceptId.split(".").slice(-1).join(" ").replace(/-/g, " ");
+											return <a href={linkTo(`/search?q=${encodeURIComponent(label)}`)}>{label}</a>;
+										}}
+									</For>
+								</div>
 							</div>
 							<div class="workspace-panel">
 								<h2 class="card-title">In this unit</h2>
